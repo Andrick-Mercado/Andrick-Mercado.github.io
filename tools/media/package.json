@@ -5,7 +5,9 @@
   "description": "Re-runnable conversion of wwwroot media into modern web formats.",
   "type": "module",
   "scripts": {
-    "convert": "node convert-media.mjs"
+    "convert": "node convert-media.mjs",
+    "reencode": "node convert-media.mjs reencode",
+    "chart": "node build-level-chart.mjs"
   },
   "dependencies": {
     "ffmpeg-static": "^5.2.0",

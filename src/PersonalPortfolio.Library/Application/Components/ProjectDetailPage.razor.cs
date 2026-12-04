@@ -118,7 +118,7 @@ public partial class ProjectDetailPage
         if (IsYouTube(url)) return "Loaded from YouTube once you ask for it.";
         if (IsItch(url)) return "Playable build hosted on itch.io.";
         return IsLocalDocument(url)
-            ? "Interactive charts, a few megabytes in size."
+            ? "Interactive charts of time spent on each level."
             : "Loaded from an external site once you ask for it.";
     }
 

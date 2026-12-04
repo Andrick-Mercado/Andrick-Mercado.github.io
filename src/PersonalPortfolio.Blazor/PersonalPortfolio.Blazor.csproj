@@ -5,6 +5,8 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <WasmEnableSIMD>false</WasmEnableSIMD>
         <WasmEnableExceptionHandling>false</WasmEnableExceptionHandling>
+        <!-- English-only site: skips the ~550 KB ICU locale bundle the runtime would otherwise download. -->
+        <InvariantGlobalization>true</InvariantGlobalization>
     </PropertyGroup>
 
     <ItemGroup>
