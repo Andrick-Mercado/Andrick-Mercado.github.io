@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://andrick-mercado.github.io/sitemap.xml
+Sitemap: https://andrick-mercado.dev/sitemap.xml

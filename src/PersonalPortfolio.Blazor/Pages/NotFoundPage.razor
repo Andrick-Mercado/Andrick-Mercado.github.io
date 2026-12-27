@@ -1,12 +1,7 @@
 ﻿@page "/not-found"
 @layout PersonalPortfolio.Library.Application.Components.MainLayoutPage
 
-<PageTitle>Not found — Andrick Mercado</PageTitle>
-
-@* Unknown URLs should not appear in search results. *@
-<HeadContent>
-    <meta name="robots" content="noindex"/>
-</HeadContent>
+<PersonalPortfolio.Library.Application.Components.SeoHead Title="Page not found (404) — Andrick Mercado" NoIndex="true"/>
 
 <PersonalPortfolio.Library.Application.Components.NotFoundContent
     Message="There is no page at this address. It may have moved, or the link may be mistyped."/>

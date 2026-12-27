@@ -20,12 +20,28 @@ public partial class DisplayAllCardsPage
     [Inject] private NavigationManager Navigation { get; set; } = default!;
     [Inject] private IWebsiteRepo WebsiteRepo { get; set; } = default!;
 
-    private string PageTitleText =>
-        $"{_currentPage?.Title ?? ClientRouteName.FirstCharToUpper()} — {SeoConstants.SiteName}";
+    private string PageTitleText => $"{_currentPage.Title} — {SeoConstants.SiteName}";
 
-    private string PageDescription =>
-        $"{_currentPage?.Title ?? ClientRouteName.FirstCharToUpper()} — portfolio of {SeoConstants.SiteName}, software engineer in San Diego, CA."
-            .ToMetaDescription();
+    private string PageDescription => (_currentPage.PageFormat switch
+    {
+        CardType.Experience =>
+            $"Work experience of {SeoConstants.SiteName}: {JoinWithAnd(_currentPage.Cards.Select(DescribePosition))}. Skills: {string.Join(", ", _currentPage.Cards.SelectMany(c => c.Tags).Distinct())}.",
+        CardType.Education =>
+            $"Education of {SeoConstants.SiteName}: {JoinWithAnd(_currentPage.Cards.Select(DescribePosition))}. {_currentPage.Cards.FirstOrDefault()?.Body}",
+        CardType.Project =>
+            $"{_currentPage.Cards.Count} projects by {SeoConstants.SiteName}, including {JoinWithAnd(_currentPage.Cards.Where(c => string.IsNullOrEmpty(c.Slug) is false).Take(3).Select(c => c.Title))}. Built with {string.Join(", ", _availableFilterTags)}.",
+        _ => $"{_currentPage.Title} of {SeoConstants.SiteName}."
+    }).ToMetaDescription();
+
+    // Subtitles read "Organization · City"; the city would only use up the snippet.
+    private static string DescribePosition(Card card) =>
+        $"{card.Title} at {card.Subtitle?.Split(" · ")[0]}";
+
+    private static string JoinWithAnd(IEnumerable<string> values)
+    {
+        var items = values.ToList();
+        return items.Count < 2 ? string.Concat(items) : $"{string.Join(", ", items[..^1])} and {items[^1]}";
+    }
 
     protected override async Task OnParametersSetAsync()
     {
