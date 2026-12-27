@@ -48,7 +48,7 @@ Andrick-Mercado.github.io/
 ├── global.json                    # Pins the .NET SDK feature band for CI and local builds
 ├── .github/
 │   └── workflows/
-│       ├── ci.yml                    # Pull request CI (build + publish)
+│       ├── ci.yml                    # Pull request CI (build + UI tests)
 │       └── deploy.yml                # Deploy on push to main
 ├── prerender/
 │   └── package.json               # react-snap configuration
@@ -151,7 +151,7 @@ npm ci
 npm test
 ```
 
-See `tests/e2e/README.md` for options. CI does not run it yet.
+See `tests/e2e/README.md` for options. CI runs the suite on every pull request.
 
 ## CI/CD
 
@@ -165,7 +165,7 @@ Runs on every pull request targeting `main`:
 4. Restore workloads with `dotnet workload restore`.
 5. Build and publish the Blazor project in Release configuration.
 
-This provides fast feedback on PRs without running the full prerender/deploy path.
+A second job then prerenders that build with `react-snap` and runs the UI tests in `tests/e2e` against it. If a test fails, its screenshots are attached to the run as `ui-test-results`. Nothing is deployed.
 
 ### Deploy (`.github/workflows/deploy.yml`)
 Runs on every push to `main`:
