@@ -26,13 +26,13 @@
                 {
                     <MudButton Variant="Variant.Outlined" Color="Color.Primary"
                                StartIcon="@Icons.Material.Filled.Download"
-                               Href="@DownloadUrl" Target="_blank">Download</MudButton>
+                               Href="@DownloadUrl" Target="_blank">Download<span class="mud-sr-only"> @Title</span></MudButton>
                 }
                 @if (string.IsNullOrEmpty(OpenUrl) is false)
                 {
                     <MudButton Variant="Variant.Text" Color="Color.Primary"
                                StartIcon="@Icons.Material.Filled.OpenInNew"
-                               Href="@OpenUrl" Target="_blank">Open in new tab</MudButton>
+                               Href="@OpenUrl" Target="_blank">Open in new tab<span class="mud-sr-only">: @Title</span></MudButton>
                 }
             </MudStack>
         </MudStack>

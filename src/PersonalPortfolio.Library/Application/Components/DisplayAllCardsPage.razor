@@ -31,12 +31,16 @@
         <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="140px" Class="rounded-xl"/>
     </MudContainer>
 }
+else if (_currentPage is null)
+{
+    <NotFoundContent Message="There is no page at this address. It may have moved, or the link may be mistyped."/>
+}
 else if (_currentPage?.PageFormat is CardType.Experience or CardType.Education)
 {
     <MudContainer MaxWidth="MaxWidth.Medium">
         <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-2">
             <MudIcon Icon="@IconMapper.GetIcon(_currentPage.Icon)" Color="Color.Primary" Size="Size.Large"/>
-            <MudText Typo="Typo.h4"><b>@_currentPage.Title</b></MudText>
+            <MudText Typo="Typo.h4" HtmlTag="h1"><b>@_currentPage.Title</b></MudText>
         </MudStack>
         <MudDivider Class="mb-8"/>
 
@@ -51,7 +55,7 @@ else if (_currentPage?.PageFormat is CardType.Experience or CardType.Education)
                                 {
                                     <MudChip T="string" Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" Class="ml-n1 mb-2">@card.Period</MudChip>
                                 }
-                                <MudText Typo="Typo.h6"><b>@card.Title</b></MudText>
+                                <MudText Typo="Typo.h6" HtmlTag="h2"><b>@card.Title</b></MudText>
                                 @if (string.IsNullOrEmpty(card.Subtitle) is false)
                                 {
                                     <MudText Typo="Typo.subtitle2" Color="Color.Secondary" Class="mb-2">@card.Subtitle</MudText>
@@ -72,7 +76,7 @@ else if (_currentPage?.PageFormat is CardType.Experience or CardType.Education)
                             {
                                 <MudCardActions>
                                     <MudButton Variant="Variant.Text" Color="Color.Primary" EndIcon="@Icons.Material.Filled.OpenInNew"
-                                               Href="@card.LearnMoreUrl" Target="_blank">Learn More</MudButton>
+                                               Href="@card.LearnMoreUrl" Target="_blank">More about @card.Title<span class="mud-sr-only"> (opens in new tab)</span></MudButton>
                                 </MudCardActions>
                             }
                         </MudCard>
@@ -84,16 +88,19 @@ else if (_currentPage?.PageFormat is CardType.Experience or CardType.Education)
 }
 else if (_currentPage?.PageFormat is CardType.Project)
 {
+    var filteredProjects = GetFilteredProjects();
+
     <MudContainer MaxWidth="MaxWidth.Large">
         <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-2">
             <MudIcon Icon="@IconMapper.GetIcon(_currentPage.Icon)" Color="Color.Primary" Size="Size.Large"/>
-            <MudText Typo="Typo.h4"><b>@_currentPage.Title</b></MudText>
+            <MudText Typo="Typo.h4" HtmlTag="h1"><b>@_currentPage.Title</b></MudText>
         </MudStack>
         <MudDivider Class="mb-4"/>
 
         @if (_availableFilterTags.Count > 0)
         {
-            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-4 flex-wrap">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-2 flex-wrap"
+                      role="group" aria-label="Filter projects by technology">
                 <MudIcon Icon="@Icons.Material.Filled.FilterList" Size="Size.Small" Color="Color.Default"/>
                 @foreach (var tag in _availableFilterTags)
                 {
@@ -101,19 +108,31 @@ else if (_currentPage?.PageFormat is CardType.Project)
                     <MudChip T="string"
                              Variant="@(isSelected ? Variant.Filled : Variant.Outlined)"
                              Color="@(isSelected ? Color.Primary : Color.Default)"
-                             Size="Size.Small"
+                             Size="Size.Medium"
+                             aria-pressed="@(isSelected ? "true" : "false")"
                              OnClick="@(() => ToggleTag(tag))">@tag</MudChip>
                 }
                 @if (_selectedTags.Count > 0)
                 {
                     <MudButton Variant="Variant.Text" Color="Color.Secondary" Size="Size.Small"
-                               StartIcon="@Icons.Material.Filled.Clear" OnClick="ClearFilters">Clear</MudButton>
+                               StartIcon="@Icons.Material.Filled.Clear" OnClick="ClearFilters">Clear<span class="mud-sr-only"> filters</span></MudButton>
                 }
             </MudStack>
+
+            <MudText Typo="Typo.body2" Class="mb-4" role="status">
+                @(_selectedTags.Count > 0
+                    ? $"Showing {filteredProjects.Count} of {_currentPage.Cards.Count} projects"
+                    : $"{_currentPage.Cards.Count} projects")
+            </MudText>
+        }
+
+        @if (filteredProjects.Count == 0)
+        {
+            <MudText Typo="Typo.body1" Align="Align.Center" Class="py-8">No projects use the selected technologies yet.</MudText>
         }
 
         <MudGrid Spacing="4" Style="align-items:start;">
-            @foreach (var project in GetFilteredProjects())
+            @foreach (var project in filteredProjects)
             {
                 <MudItem xs="12" sm="6" md="4">
                     <MudCard Elevation="1" Class="rounded-xl d-flex flex-column">
@@ -131,7 +150,7 @@ else if (_currentPage?.PageFormat is CardType.Project)
                                     <MudIcon Icon="@IconMapper.GetIcon(project.Icon)"/>
                                 </MudAvatar>
                             }
-                            <MudText Typo="Typo.h6"><b>@project.Title</b></MudText>
+                            <MudText Typo="Typo.h6" HtmlTag="h2"><b>@project.Title</b></MudText>
                             @if (string.IsNullOrEmpty(project.Subtitle) is false)
                             {
                                 <MudText Typo="Typo.subtitle2" Color="Color.Secondary" Class="mb-2">@project.Subtitle</MudText>
@@ -152,14 +171,14 @@ else if (_currentPage?.PageFormat is CardType.Project)
                         {
                             <MudCardActions>
                                 <MudButton Variant="Variant.Text" Color="Color.Primary" EndIcon="@Icons.Material.Filled.ArrowForward"
-                                           Href="@RouteMapper.GetProjectDetailRoute(_currentPage.Endpoint, project.Slug)">Learn More</MudButton>
+                                           Href="@RouteMapper.GetProjectDetailRoute(_currentPage.Endpoint, project.Slug)">View Project<span class="mud-sr-only">: @project.Title</span></MudButton>
                             </MudCardActions>
                         }
                         else if (string.IsNullOrEmpty(project.LearnMoreUrl) is false)
                         {
                             <MudCardActions>
                                 <MudButton Variant="Variant.Text" Color="Color.Primary" EndIcon="@Icons.Material.Filled.OpenInNew"
-                                           Href="@project.LearnMoreUrl" Target="_blank">Learn More</MudButton>
+                                           Href="@project.LearnMoreUrl" Target="_blank">@GetExternalLinkText(project.LearnMoreUrl)<span class="mud-sr-only">: @project.Title (opens in new tab)</span></MudButton>
                             </MudCardActions>
                         }
                     </MudCard>
@@ -173,7 +192,7 @@ else if (_currentPage?.PageFormat is CardType.Pdf)
     <MudContainer MaxWidth="MaxWidth.Large">
         <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-2">
             <MudIcon Icon="@IconMapper.GetIcon(_currentPage.Icon)" Color="Color.Primary" Size="Size.Large"/>
-            <MudText Typo="Typo.h4"><b>@_currentPage.Title</b></MudText>
+            <MudText Typo="Typo.h4" HtmlTag="h1"><b>@_currentPage.Title</b></MudText>
         </MudStack>
         <MudDivider Class="mb-8"/>
 
@@ -183,7 +202,7 @@ else if (_currentPage?.PageFormat is CardType.Pdf)
                 <MudToolBar Class="px-4">
                     <MudIcon Icon="@IconMapper.GetIcon(document.Icon)" Color="Color.Primary" Class="mr-3"/>
                     <MudStack Spacing="0">
-                        <MudText Typo="Typo.subtitle1"><b>@document.Title</b></MudText>
+                        <MudText Typo="Typo.subtitle1" HtmlTag="h2"><b>@document.Title</b></MudText>
                         @if (string.IsNullOrEmpty(document.Subtitle) is false)
                         {
                             <MudText Typo="Typo.caption" Color="Color.Secondary">@document.Subtitle</MudText>
@@ -194,14 +213,16 @@ else if (_currentPage?.PageFormat is CardType.Pdf)
                     {
                         <MudTooltip Text="Download PDF">
                             <MudIconButton Icon="@Icons.Material.Filled.Download" Color="Color.Primary"
-                                           Href="@document.DownloadUrl" Target="_blank"/>
+                                           Href="@document.DownloadUrl" Target="_blank"
+                                           aria-label="@($"Download {document.Title} PDF")"/>
                         </MudTooltip>
                     }
                     @if (string.IsNullOrEmpty(document.LearnMoreUrl) is false)
                     {
                         <MudTooltip Text="Open in new tab">
                             <MudIconButton Icon="@Icons.Material.Filled.OpenInNew" Color="Color.Primary"
-                                           Href="@document.LearnMoreUrl" Target="_blank"/>
+                                           Href="@document.LearnMoreUrl" Target="_blank"
+                                           aria-label="@($"Open {document.Title} in new tab")"/>
                         </MudTooltip>
                     }
                 </MudToolBar>

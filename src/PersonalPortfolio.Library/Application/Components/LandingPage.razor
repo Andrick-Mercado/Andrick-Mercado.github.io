@@ -31,13 +31,13 @@
                 <MudAvatar Style="height:220px; width:220px; font-size:2rem;" Elevation="4">
                     @* The only eagerly loaded image on the site: it is the largest element above
                        the fold, so lazy-loading it would delay the largest contentful paint. *@
-                    <MediaFrame Src="@_mainPage?.ImageRoute" Alt="Headshot" Eager="true" Height="220"/>
+                    <MediaFrame Src="@_mainPage?.ImageRoute" Alt="Pixel-art portrait of Andrick Mercado" Eager="true" Height="220"/>
                 </MudAvatar>
             </MudItem>
 
             <MudItem xs="12" sm="8">
-                <MudText Typo="Typo.h3" Class="fw-bold" GutterBottom="true"><b>@_mainPage?.Headline</b></MudText>
-                <MudText Typo="Typo.h6" Color="Color.Primary" GutterBottom="true">@_mainPage?.Tagline</MudText>
+                <MudText Typo="Typo.h3" HtmlTag="h1" Class="fw-bold" GutterBottom="true"><b>@_mainPage?.Headline</b></MudText>
+                <MudText Typo="Typo.h6" HtmlTag="p" Color="Color.Primary" GutterBottom="true">@_mainPage?.Tagline</MudText>
 
                 @if (string.IsNullOrEmpty(_mainPage?.Location) is false)
                 {
@@ -56,17 +56,17 @@
                     @if (string.IsNullOrEmpty(_personalInformation?.SocialMediaLinks.Github) is false)
                     {
                         <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Custom.Brands.GitHub"
-                                   Href="@UriMapper.GetGitHubUri(_personalInformation.SocialMediaLinks.Github)" Target="_blank">GitHub</MudButton>
+                                   Href="@UriMapper.GetGitHubUri(_personalInformation.SocialMediaLinks.Github)" Target="_blank">GitHub<span class="mud-sr-only"> (opens in new tab)</span></MudButton>
                     }
                     @if (string.IsNullOrEmpty(_personalInformation?.SocialMediaLinks.LinkedIn) is false)
                     {
                         <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Custom.Brands.LinkedIn"
-                                   Href="@UriMapper.GetLinkedInUri(_personalInformation.SocialMediaLinks.LinkedIn)" Target="_blank">LinkedIn</MudButton>
+                                   Href="@UriMapper.GetLinkedInUri(_personalInformation.SocialMediaLinks.LinkedIn)" Target="_blank">LinkedIn<span class="mud-sr-only"> (opens in new tab)</span></MudButton>
                     }
                     @if (string.IsNullOrEmpty(_personalInformation?.SocialMediaLinks.Itch) is false)
                     {
                         <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.SportsEsports"
-                                   Href="@_personalInformation.SocialMediaLinks.Itch" Target="_blank">itch.io</MudButton>
+                                   Href="@_personalInformation.SocialMediaLinks.Itch" Target="_blank">itch.io<span class="mud-sr-only"> (opens in new tab)</span></MudButton>
                     }
                     @if (string.IsNullOrEmpty(_personalInformation?.SocialMediaLinks.Mail) is false)
                     {
@@ -95,7 +95,7 @@
                 <MudToolBar Class="px-4">
                     <MudIcon Icon="@IconMapper.GetIcon(_resume.Icon)" Color="Color.Primary" Class="mr-3"/>
                     <MudStack Spacing="0">
-                        <MudText Typo="Typo.subtitle1"><b>@_resume.Title</b></MudText>
+                        <MudText Typo="Typo.subtitle1" HtmlTag="h2"><b>@_resume.Title</b></MudText>
                         @if (string.IsNullOrEmpty(_resume.Subtitle) is false)
                         {
                             <MudText Typo="Typo.caption" Color="Color.Secondary">@_resume.Subtitle</MudText>
@@ -106,14 +106,16 @@
                     {
                         <MudTooltip Text="Download PDF">
                             <MudIconButton Icon="@Icons.Material.Filled.Download" Color="Color.Primary"
-                                           Href="@_resume.DownloadUrl" Target="_blank"/>
+                                           Href="@_resume.DownloadUrl" Target="_blank"
+                                           aria-label="Download resume PDF"/>
                         </MudTooltip>
                     }
                     @if (string.IsNullOrEmpty(_resume.LearnMoreUrl) is false)
                     {
                         <MudTooltip Text="Open in new tab">
                             <MudIconButton Icon="@Icons.Material.Filled.OpenInNew" Color="Color.Primary"
-                                           Href="@_resume.LearnMoreUrl" Target="_blank"/>
+                                           Href="@_resume.LearnMoreUrl" Target="_blank"
+                                           aria-label="Open resume in new tab"/>
                         </MudTooltip>
                     }
                 </MudToolBar>

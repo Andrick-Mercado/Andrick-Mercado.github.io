@@ -32,7 +32,7 @@ public partial class DisplayAllCardsPage
         _websiteDatabaseData = await WebsiteRepo.GetWebsiteData();
         _currentPage = _websiteDatabaseData.OtherPages.FirstOrDefault(x => x.Endpoint == ClientRouteName);
 
-        _hasLoaded = _currentPage is not null;
+        _hasLoaded = true;
         BuildFilterTags();
         StateHasChanged();
     }
@@ -53,7 +53,7 @@ public partial class DisplayAllCardsPage
             _currentPage ??= _websiteDatabaseData.OtherPages.FirstOrDefault(x => x.Endpoint == ClientRouteName);
         }
 
-        _hasLoaded = _currentPage is not null;
+        _hasLoaded = true;
         BuildFilterTags();
         StateHasChanged();
     }
@@ -80,6 +80,13 @@ public partial class DisplayAllCardsPage
         }
 
         _selectedTags.IntersectWith(_availableFilterTags);
+    }
+
+    private static string GetExternalLinkText(string url)
+    {
+        if (url.Contains("github.com", StringComparison.OrdinalIgnoreCase)) return "View on GitHub";
+        if (url.Contains("itch.io", StringComparison.OrdinalIgnoreCase)) return "View on itch.io";
+        return "View Website";
     }
 
     private void ToggleTag(string tag)

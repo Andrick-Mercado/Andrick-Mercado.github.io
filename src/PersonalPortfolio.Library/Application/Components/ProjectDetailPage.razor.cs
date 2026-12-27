@@ -87,6 +87,10 @@ public partial class ProjectDetailPage
     private static bool HasMedia(string imageUrl, string videoUrl)
         => string.IsNullOrEmpty(imageUrl) is false || string.IsNullOrEmpty(videoUrl) is false;
 
+    // The JSON stores "no caption" as an empty string, which would leave the media without a name.
+    private string GetMediaAlt(BlogSection section)
+        => string.IsNullOrEmpty(section.ImageCaption) ? $"{_project.Title}: {section.Title}" : section.ImageCaption;
+
     // Every embed here is a multi-megabyte third-party page, so the placeholder has to say
     // what is about to be loaded rather than showing a generic spinner.
     private static bool IsYouTube(string url)
