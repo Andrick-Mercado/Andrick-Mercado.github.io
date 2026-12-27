@@ -63,10 +63,6 @@
     <!-- Every page waits on this file, but it is only discoverable after the WebAssembly
          runtime has booted, so fetch it in parallel with the framework download instead. -->
     <link rel="preload" href="database/websiteData.json" as="fetch" crossorigin="anonymous"/>
-    <!-- Landing-page headshot: the largest element above the fold. -->
-    <link rel="preload" href="images/headshot_01.webp" as="image" fetchpriority="high"/>
-    <!-- The resume iframe is mounted on demand; warm the connection so the click feels instant. -->
-    <link rel="preconnect" href="https://drive.google.com"/>
     <style>
         /* Darkens the browser canvas that is painted before MudBlazor's palette variables resolve. */
         html.mud-preload-dark {
@@ -86,6 +82,27 @@
 
         html.mud-preload-dark .mud-preload-dark-only {
             display: inline-flex;
+        }
+
+        /* Shown when a button is pressed before the app has loaded; see the script at the end of the body. */
+        html.app-pending {
+            cursor: progress;
+        }
+
+        html.app-pending::before {
+            content: "";
+            position: fixed;
+            inset: 0 0 auto 0;
+            z-index: 2000;
+            height: 3px;
+            background: var(--mud-palette-secondary);
+            animation: app-pending 1s ease-in-out infinite alternate;
+        }
+
+        @keyframes app-pending {
+            from {
+                opacity: 0.25;
+            }
         }
 
         /* MediaFrame: the box is sized from aspect-ratio or an explicit height before anything
@@ -116,28 +133,12 @@
             width: 100%;
             height: 100%;
             border: 0;
-            animation: media-frame-fade 350ms ease-out;
         }
 
         /* Clip aspect ratios vary from 1.1:1 to 2.1:1, so they are letterboxed rather than
            cropped; a dark matte makes that read as deliberate. */
         .media-frame--video {
             background: #000;
-        }
-
-        @keyframes media-frame-fade {
-            from {
-                opacity: 0;
-            }
-            to {
-                opacity: 1;
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .media-frame__media {
-                animation: none;
-            }
         }
 
         /* DeferredEmbed: reserves the iframe's box and shows a call to action until the reader
@@ -194,8 +195,73 @@
         <a href="" class="reload">Reload</a>
         <span class="dismiss">🗙</span>
     </div>
-    <script src="_framework/blazor.webassembly.js"></script>
-    <script src="_content/MudBlazor/MudBlazor.min.js"></script>
+    <script defer src="_content/MudBlazor/MudBlazor.min.js"></script>
+    <script defer src="_framework/blazor.webassembly.js" autostart="false"></script>
+    <script>
+        // The page is already on screen as static HTML while the WebAssembly app downloads. This script
+        // starts the app as soon as that HTML has been painted, and keeps the wait from swallowing input:
+        // links work natively, and a button pressed too early is pressed again once the app has taken over.
+        (function () {
+            var app = document.getElementById('app');
+            var controls = 'button, .mud-clickable, [role="button"]';
+            var pending = null;
+
+            function describe(element) {
+                return (element.getAttribute('aria-label') || '') + '|' + (element.title || '') + '|' + element.textContent.trim();
+            }
+
+            function onEarlyClick(event) {
+                var control = event.target.closest && event.target.closest(controls);
+                if (!control || control.closest('a[href]') || !app.contains(control)) return;
+                // Only the latest press is kept: repeated taps on an unresponsive button mean one press.
+                pending = {
+                    index: Array.prototype.indexOf.call(app.querySelectorAll(controls), control),
+                    label: describe(control)
+                };
+                document.documentElement.classList.add('app-pending');
+            }
+
+            function takeOver() {
+                document.removeEventListener('click', onEarlyClick, true);
+                document.documentElement.classList.remove('app-pending');
+                if (!pending) return;
+                var matches = Array.prototype.filter.call(app.querySelectorAll(controls), function (element) {
+                    return describe(element) === pending.label;
+                });
+                var samePlace = app.querySelectorAll(controls)[pending.index];
+                var target = matches.indexOf(samePlace) >= 0 ? samePlace : matches[0];
+                if (target) target.click();
+            }
+
+            document.addEventListener('click', onEarlyClick, true);
+
+            // The first render swaps the static markup out; the app is ready once that settles.
+            var snapshot = app.firstChild;
+            var settled;
+            var observer = new MutationObserver(function () {
+                if (snapshot.parentNode === app) return;
+                clearTimeout(settled);
+                settled = setTimeout(function () {
+                    observer.disconnect();
+                    takeOver();
+                }, 150);
+            });
+            observer.observe(app, { childList: true, subtree: true });
+
+            var started = false;
+            function start() {
+                if (started) return;
+                started = true;
+                Blazor.start();
+            }
+
+            // Runs after the deferred scripts above. Animation frames pause in background tabs, hence the timer.
+            document.addEventListener('DOMContentLoaded', function () {
+                requestAnimationFrame(function () { setTimeout(start, 0); });
+                setTimeout(start, 500);
+            });
+        })();
+    </script>
 </body>
 
 </html>
