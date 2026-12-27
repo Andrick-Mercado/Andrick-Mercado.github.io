@@ -20,7 +20,7 @@ PortfolioV2/
 ├── global.json                    # Pins .NET 10 SDK (rollForward: latestFeature)
 ├── .github/
 │   └── workflows/
-│       ├── ci.yml                    # PR CI: build + publish
+│       ├── ci.yml                    # PR CI: build + UI tests
 │       └── deploy.yml                # Deploy on push to main
 ├── prerender/
 │   └── package.json
@@ -80,7 +80,7 @@ dotnet publish src/PersonalPortfolio.Blazor/PersonalPortfolio.Blazor.csproj -c R
 
 Two workflows:
 
-- **`.github/workflows/ci.yml`** — Runs on pull requests to `main`. Builds and publishes the Blazor project. Provides fast feedback without prerendering or deploying.
+- **`.github/workflows/ci.yml`** — Runs on pull requests to `main`. Builds and publishes the Blazor project, then prerenders it with react-snap and runs the Playwright suite in `tests/e2e`. Does not deploy.
 - **`.github/workflows/deploy.yml`** — Runs on push to `main`. Builds, publishes, prerenders with react-snap, and deploys to the `deployment-branch`.
 
 Both use:

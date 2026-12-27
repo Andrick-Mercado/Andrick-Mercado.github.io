@@ -43,3 +43,63 @@ jobs:
 
       - name: Publish
         run: dotnet publish src/PersonalPortfolio.Blazor/PersonalPortfolio.Blazor.csproj -c Release -o prerender/output --nologo --no-restore
+
+      - name: Upload publish artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: published-site
+          path: prerender/output
+          retention-days: 1
+
+  ui-tests:
+    name: UI Tests
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download publish artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: published-site
+          path: prerender/output
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/e2e/package-lock.json
+
+      - name: Setup Chrome
+        id: chrome
+        uses: browser-actions/setup-chrome@v2
+        with:
+          chrome-version: stable
+
+      # Same step as deploy.yml, so the tests see what would be published.
+      - name: Prerender Blazor client
+        working-directory: prerender
+        env:
+          PUPPETEER_EXECUTABLE_PATH: ${{ steps.chrome.outputs.chrome-path }}
+        run: npx --yes react-snap
+
+      - name: Install test dependencies
+        working-directory: tests/e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run UI tests
+        working-directory: tests/e2e
+        run: npm test
+
+      - name: Upload failure screenshots
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-test-results
+          path: tests/e2e/test-results
+          if-no-files-found: ignore
+          retention-days: 7
