@@ -2,25 +2,20 @@
 @using PersonalPortfolio.Library.Domain.Mappers
 @using PersonalPortfolio.Library.Infrastructure.Extensions
 
-<PageTitle>@PageTitleText</PageTitle>
-
-@* Canonical, description, and Open Graph tags are per-page; react-snap bakes them into the
-   prerendered snapshot so crawlers and link previews see them without running the app. *@
-<HeadContent>
-    <meta name="description" content="@PageDescription"/>
-    <link rel="canonical" href="@SeoConstants.Canonical(RouteMapper.GetProjectDetailRoute(PageEndpoint, Slug))"/>
-    <meta property="og:type" content="article"/>
-    <meta property="og:site_name" content="@SeoConstants.SiteName"/>
-    <meta property="og:title" content="@PageTitleText"/>
-    <meta property="og:description" content="@PageDescription"/>
-    <meta property="og:url" content="@SeoConstants.Canonical(RouteMapper.GetProjectDetailRoute(PageEndpoint, Slug))"/>
-    <meta property="og:image" content="@PageImage"/>
-    <meta property="og:image:alt" content="@(_project?.Title ?? PageTitleText)"/>
-    <meta name="twitter:card" content="summary_large_image"/>
-    <meta name="twitter:title" content="@PageTitleText"/>
-    <meta name="twitter:description" content="@PageDescription"/>
-    <meta name="twitter:image" content="@PageImage"/>
-</HeadContent>
+@if (_project is not null)
+{
+    <SeoHead Title="@PageTitleText"
+             Description="@PageDescription"
+             Url="@SeoConstants.Canonical(RouteMapper.GetProjectDetailRoute(_parentPage.Endpoint, _project.Slug))"
+             OgType="article"
+             Image="@SeoConstants.ProjectShareImage(_project.Slug)"
+             ImageAlt="@_project.Title"
+             JsonLd="@StructuredData.ForProject(_parentPage, _project, PageTitleText, PageDescription)"/>
+}
+else if (_hasLoaded)
+{
+    <SeoHead Title="@($"Project not found — {SeoConstants.SiteName}")" NoIndex="true"/>
+}
 
 @if (_hasLoaded is false)
 {

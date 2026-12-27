@@ -51,11 +51,14 @@ PortfolioV2/
 
 ## SEO notes
 
+- The canonical host is the custom domain `https://andrick-mercado.dev` (`andrick-mercado.github.io` redirects to it). Its `CNAME` file lives only on `deployment-branch`, where the deploy action preserves it.
+- Page URLs end in a slash (`RouteMapper`), because GitHub Pages redirects the slashless form.
 - `wwwroot/robots.txt` and `wwwroot/sitemap.xml` list all crawlable routes.
 - `index.html` holds site-wide meta tags and JSON-LD (`Person` + `WebSite`).
-- Each page component sets its own title, meta description, canonical link, and Open Graph/Twitter tags via `HeadContent`; react-snap bakes them into the prerendered HTML.
+- Each page renders the `SeoHead` component for its title, robots, meta description, canonical link, Open Graph/Twitter tags, and JSON-LD (`Domain/StructuredData.cs`); react-snap bakes them into the prerendered HTML, and `SeoHead.razor.js` removes the baked copies after boot. Unknown pages pass `NoIndex`.
 - Shared URL/description helpers: `PersonalPortfolio.Library/Domain/SeoConstants.cs` and `MiExtensions.ToMetaDescription`.
 - The `reactSnap.include` array in `prerender/package.json` must stay in sync with `sitemap.xml` whenever `websiteData.json` adds or removes an `otherPages` endpoint or a card `slug`.
+- Every card `slug` also needs a social card at `wwwroot/images/og/<slug>.jpg`; rerun `npm run og` in `tools/seo` to generate them.
 
 ## Build / run notes
 

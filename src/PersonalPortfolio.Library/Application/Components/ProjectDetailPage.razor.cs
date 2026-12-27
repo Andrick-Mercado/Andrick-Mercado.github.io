@@ -16,15 +16,31 @@ public partial class ProjectDetailPage
     [Parameter] public string Slug { get; set; } = default!;
     [Inject] private IWebsiteRepo WebsiteRepo { get; set; } = default!;
 
-    private string PageTitleText =>
-        $"{_project?.Title ?? Slug.FirstCharToUpper()} — {SeoConstants.SiteName}";
+    // The subtitle ("Unity · 3D Multiplayer") says what a name like "SpaceCraft" does not, but only
+    // helps while the whole title still fits a search result.
+    private string PageTitleText
+    {
+        get
+        {
+            var title = $"{_project.Title} — {_project.Subtitle} | {SeoConstants.SiteName}";
+            return string.IsNullOrEmpty(_project.Subtitle) || title.Length > 65
+                ? $"{_project.Title} — {SeoConstants.SiteName}"
+                : title;
+        }
+    }
 
-    private string PageDescription =>
-        (_project?.Body ?? string.Empty).ToMetaDescription() is { Length: > 0 } body
-            ? body
-            : $"{_project?.Title ?? Slug.FirstCharToUpper()} — a project by {SeoConstants.SiteName}.";
+    private string PageDescription
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(_project.Body))
+                return $"{_project.Title} — a project by {SeoConstants.SiteName}.";
 
-    private string PageImage => SeoConstants.AbsoluteImage(_project?.ImageUrl);
+            return (_project.Body.Contains(_project.Title, StringComparison.OrdinalIgnoreCase)
+                ? _project.Body
+                : $"{_project.Title}: {_project.Body}").ToMetaDescription();
+        }
+    }
 
     protected override async Task OnParametersSetAsync()
     {

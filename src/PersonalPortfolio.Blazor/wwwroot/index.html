@@ -7,11 +7,10 @@
     <title>Andrick Mercado — Software Engineer</title>
     <base href="/"/>
 
-    <!-- Per-page meta descriptions, canonical links, and Open Graph tags are rendered by the
-         page components via HeadContent (see SeoConstants); react-snap bakes them into the
-         prerendered HTML. Only site-wide tags that never vary per page live here. -->
+    <!-- Robots, meta descriptions, canonical links, Open Graph tags, and page-level structured data
+         are rendered per page by the SeoHead component; react-snap bakes them into the prerendered
+         HTML. Only site-wide tags that never vary per page live here. -->
     <meta name="author" content="Andrick Mercado"/>
-    <meta name="robots" content="index, follow"/>
     <meta name="theme-color" content="#1b5e20"/>
     <link rel="icon" type="image/x-icon" href="favicon.ico"/>
 
@@ -42,10 +41,15 @@
                     "addressRegion": "CA",
                     "addressCountry": "US"
                 },
-                "knowsAbout": [ "C#", ".NET", "ASP.NET Core", "Blazor", "Azure Functions", "Cosmos DB", "Unity" ],
+                "alumniOf": {
+                    "@type": "CollegeOrUniversity",
+                    "name": "San Diego State University"
+                },
+                "knowsAbout": [ "C#", ".NET", "ASP.NET Core", "Blazor", "Azure Functions", "Cosmos DB", "Unity", "Git" ],
                 "sameAs": [
                     "https://github.com/Andrick-Mercado",
-                    "https://www.linkedin.com/in/andrick-mercado"
+                    "https://www.linkedin.com/in/andrick-mercado",
+                    "https://andrick-mercado.itch.io"
                 ]
             },
             {
@@ -54,6 +58,7 @@
                 "url": "https://andrick-mercado.dev/",
                 "name": "Andrick Mercado — Software Engineer",
                 "description": "Portfolio of Andrick Mercado, a software engineer in San Diego specializing in C# and .NET, building web applications, backend services, and games.",
+                "inLanguage": "en",
                 "author": { "@id": "https://andrick-mercado.dev/#person" }
             }
         ]
