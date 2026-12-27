@@ -199,7 +199,7 @@
     <script defer src="_framework/blazor.webassembly.js" autostart="false"></script>
     <script>
         // The page is already on screen as static HTML while the WebAssembly app downloads. This script
-        // starts the app as soon as that HTML has been painted, and keeps the wait from swallowing input:
+        // starts the app as soon as that HTML has finished loading, and keeps the wait from swallowing input:
         // links work natively, and a button pressed too early is pressed again once the app has taken over.
         (function () {
             var app = document.getElementById('app');
@@ -255,11 +255,10 @@
                 Blazor.start();
             }
 
-            // Runs after the deferred scripts above. Animation frames pause in background tabs, hence the timer.
-            document.addEventListener('DOMContentLoaded', function () {
-                requestAnimationFrame(function () { setTimeout(start, 0); });
-                setTimeout(start, 500);
-            });
+            // The load event means the fonts, styles and the main image are in, so the app's two megabytes no
+            // longer compete with them. A slow image must not hold the app back, hence the timer.
+            window.addEventListener('load', function () { setTimeout(start, 0); });
+            document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 1500); });
         })();
     </script>
 </body>
