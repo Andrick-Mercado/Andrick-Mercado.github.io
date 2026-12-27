@@ -12,11 +12,11 @@
             @foreach (var item in row.Items)
             {
                 <li>
-                    <a class="tile" href="@($"{Url}#{item.Id}")" data-item="@item.Id" aria-label="@item.Title"
+                    <a class="tile" href="@($"{Url}#{item.Id}")" data-item="@item.Id" aria-label="@item.Label"
                        aria-current="@(item == _initialItem ? "true" : null)">
                         @if (string.IsNullOrEmpty(item.TileLabel) is false)
                         {
-                            <span aria-hidden="true">@item.TileLabel</span>
+                            <span>@item.TileLabel</span>
                         }
                         else if (string.IsNullOrEmpty(item.ImageUrl) is false)
                         {
@@ -26,7 +26,7 @@
                         }
                         else
                         {
-                            <span aria-hidden="true">@item.Title</span>
+                            <span>@item.Title</span>
                         }
                     </a>
                 </li>

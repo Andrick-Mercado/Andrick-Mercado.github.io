@@ -18,6 +18,9 @@ public sealed record ConsoleItem
     /// <summary>Shown on the tile instead of a picture.</summary>
     public string TileLabel { get; init; }
 
+    /// <summary>Name of the tile for screen readers and voice control: has to contain the text on it.</summary>
+    public string Label => string.IsNullOrEmpty(TileLabel) ? Title : $"{TileLabel}: {Title}";
+
     public string ImageUrl { get; init; }
     public string VideoUrl { get; init; }
 

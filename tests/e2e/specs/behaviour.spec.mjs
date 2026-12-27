@@ -39,7 +39,7 @@ async function browse(page, isMobile) {
 
 test.describe('before the app has booted', () => {
   test('tiles, tabs and keys work', async ({ page, isMobile }) => {
-    await page.route('**/_framework/**', (route) => route.abort());
+    await page.route('**/_framework/blazor.webassembly.js', (route) => route.abort());
     await page.goto('/');
     await browse(page, isMobile);
 
@@ -88,7 +88,7 @@ test.describe('navigation', () => {
       await expect(currentTab(page)).toBeInViewport({ ratio: 1 });
       await expect(title(page)).toHaveText(cards[0].title);
       expect(await page.locator('.tile:visible').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label'))))
-        .toEqual(cards.map((card) => card.title));
+        .toEqual(cards.map((card) => (card.tileLabel ? `${card.tileLabel}: ${card.title}` : card.title)));
     }
     expect(problems).toEqual([]);
   });
@@ -225,6 +225,8 @@ test.describe('videos', () => {
     if (videos.length < 2) continue;
 
     test(`videos of ${card.slug} load when scrolled to`, async ({ page, open }) => {
+      // Low enough that two clips never share the screen.
+      await page.setViewportSize({ width: page.viewportSize().width, height: 600 });
       const requested = new Set();
       page.on('request', (request) => {
         const { pathname } = new URL(request.url());

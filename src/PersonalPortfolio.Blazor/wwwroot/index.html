@@ -229,7 +229,7 @@
     <script>
         // The page is already on screen as static HTML while the WebAssembly app downloads. This script
         // starts the app, and keeps the wait from swallowing input: links work natively, and a button pressed
-        // too early is pressed again once the app has taken over. The menu and theme buttons do not need the app.
+        // too early is pressed again once the app has taken over. Browsing the tiles does not need the app at all.
         // Booting blocks the main thread for seconds on a phone. The static page looks the same as the running
         // one, so touch devices download the app up front but boot it only when the visitor does something.
         (function () {
@@ -246,16 +246,6 @@
                 // The app is already rendered and has handled this press itself.
                 if (snapshot.parentNode !== app || !event.target.closest) return;
                 var control = event.target.closest(controls);
-                if (event.target.closest('.mud-overlay-drawer') || isNarrow() && control === menuButton()) {
-                    event.stopPropagation();
-                    toggleMenu();
-                    return;
-                }
-                if (!started && control && control.getAttribute('aria-label') === 'Dark theme') {
-                    event.stopPropagation();
-                    toggleTheme();
-                    return;
-                }
                 if (!control || control.closest('a[href]') || !app.contains(control)) return;
                 // Only the latest press is kept: repeated taps on an unresponsive button mean one press.
                 pending = {
@@ -266,49 +256,9 @@
                 start();
             }
 
-            // Where MudDrawer's responsive variant covers the page instead of sitting beside it.
-            function isNarrow() {
-                return window.innerWidth < 960;
-            }
-
-            function menuButton() {
-                return app.querySelector('[aria-label="Navigation menu"]');
-            }
-
-            // Same classes and overlay as MudDrawer. The static page was captured on a wide screen, where the
-            // drawer is open; on a narrow one MudBlazor hides it for as long as it has the 'initial' class.
-            var menuOpen = false;
-            function toggleMenu() {
-                var drawer = app.querySelector('.mud-drawer');
-                menuOpen = !menuOpen;
-                menuButton().setAttribute('aria-expanded', menuOpen);
-                if (menuOpen) {
-                    drawer.classList.remove('mud-drawer--initial');
-                    drawer.classList.replace('mud-drawer--open', 'mud-drawer--closed');
-                    drawer.getBoundingClientRect(); // Makes the drawer slide in from its closed position.
-                    drawer.classList.replace('mud-drawer--closed', 'mud-drawer--open');
-                    drawer.insertAdjacentHTML('afterend', '<div aria-hidden="true" class="mud-overlay mud-overlay-drawer">'
-                        + '<div class="mud-overlay-scrim mud-overlay-dark"></div></div>');
-                } else {
-                    drawer.classList.replace('mud-drawer--open', 'mud-drawer--closed');
-                    app.querySelector('.mud-overlay-drawer').remove();
-                }
-            }
-
-            // The static page carries both palettes. Stores what ProfileService would, for the next page and the app.
-            function toggleTheme() {
-                var dark = document.documentElement.classList.toggle('mud-preload-dark');
-                try {
-                    localStorage.setItem('Preferences', JSON.stringify({ DarkMode: dark }));
-                } catch (e) {
-                    // Storage is blocked: the choice lasts until the next page.
-                }
-            }
-
             function takeOver() {
                 document.removeEventListener('click', onEarlyClick, true);
                 document.documentElement.classList.remove('app-pending');
-                if (menuOpen) menuButton().click();
                 if (!pending) return;
                 var matches = Array.prototype.filter.call(app.querySelectorAll(controls), function (element) {
                     return describe(element) === pending.label;
@@ -319,11 +269,6 @@
             }
 
             document.addEventListener('click', onEarlyClick, true);
-            if (isNarrow() && menuButton()) menuButton().setAttribute('aria-expanded', 'false');
-            // The browser can bring this page back as it was left, with the menu that led away still open.
-            window.addEventListener('pagehide', function () {
-                if (menuOpen && snapshot.parentNode === app) toggleMenu();
-            });
 
             // The first render swaps the static markup out; the app is ready once that settles.
             var settled;
@@ -344,18 +289,10 @@
                 Blazor.start();
             }
 
-            var started = false;
-            function start() {
-                if (started) return;
-                started = true;
-                Blazor.start();
-            }
-
             // True when the static page can stand in for the app until the visitor does something.
             function canWait() {
                 return window.matchMedia('(pointer: coarse)').matches
                     && app.firstElementChild // Not the bare "Loading..." shell.
-                    && !location.search // Filters in the address are not part of the static page.
                     && !Array.prototype.some.call(app.querySelectorAll('video'), isOnScreen);
             }
 
@@ -374,7 +311,7 @@
                     start();
                 }
                 events.forEach(function (name) { window.addEventListener(name, onEngaged, { passive: true }); });
-                // The page can already be scrolled, by a '#resume' address or a restored position.
+                // The page can already be scrolled, by a restored position.
                 if (window.scrollY > 0) start();
             }
 

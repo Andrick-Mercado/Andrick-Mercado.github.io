@@ -46,7 +46,6 @@ PortfolioV2/
 - `Microsoft.AspNetCore.Components.WebAssembly.DevServer`
 - `Microsoft.AspNetCore.Components.Web`
 - `MudBlazor`
-- `Blazored.LocalStorage`
 - `react-snap` via `npx` for prerendering
 
 ## SEO notes
@@ -60,10 +59,16 @@ PortfolioV2/
 - The `reactSnap.include` array in `prerender/package.json` must stay in sync with `sitemap.xml` whenever `websiteData.json` adds or removes an `otherPages` endpoint or a card `slug`.
 - Every card `slug` also needs a social card at `wwwroot/images/og/<slug>.jpg`; rerun `npm run og` in `tools/seo` to generate them.
 
+## Design notes
+
+- The site is a dark-only game console home screen. Colors and layout live in `wwwroot/css/console.css`; `ThemeManager.cs` gives the MudBlazor embeds and media the same palette.
+- Tabs, tiles and panels are built from `websiteData.json` by `ConsoleContent.cs`. A project's `group` must be one of its page's `groups`; jobs and degrees use `tileLabel`.
+- Fonts are self-hosted; `tools/media/fetch-fonts.mjs` downloads them.
+
 ## Startup notes
 
 - Touch devices (`pointer: coarse`) boot the WebAssembly app on the first scroll, key press or tap, not on page load. The script at the end of `wwwroot/index.html` decides; `canWait()` lists the pages that must boot right away.
-- Until the app takes over, that script handles the menu and theme buttons with MudBlazor's own class names, so check it when upgrading MudBlazor or changing `MainLayoutPage`. `tests/e2e/specs/startup.spec.mjs` covers it.
+- Browsing the tiles must work without the app. `ConsoleStage.razor` renders every tile and panel once and `wwwroot/js/console.js` alone moves the selection; do not move that state into Blazor. `tests/e2e/specs/startup.spec.mjs` and `behaviour.spec.mjs` cover it.
 - A component that has to do something before the visitor scrolls or taps will not run in time on phones. Add its page to `canWait()`.
 
 ## Build / run notes

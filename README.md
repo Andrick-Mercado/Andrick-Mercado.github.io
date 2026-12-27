@@ -12,15 +12,15 @@ Live site: [andrick-mercado.dev](https://andrick-mercado.dev/)
 
 ## Overview
 
-This repository is the source for my personal portfolio site. It is a single-page Blazor WebAssembly application that renders resume and portfolio content from a JSON data file, styled with the MudBlazor component library, and prerendered to static HTML so that the published pages load fast and are crawlable by search engines and link previews.
+This repository is the source for my personal portfolio site. It is a single-page Blazor WebAssembly application that renders resume and portfolio content from a JSON data file as a game console home screen, and prerendered to static HTML so that the published pages load fast and are crawlable by search engines and link previews.
 
 Because the repository is named `Andrick-Mercado.github.io`, GitHub Pages serves it as a user site. It is published at the custom domain [andrick-mercado.dev](https://andrick-mercado.dev/) (with the original `andrick-mercado.github.io` address still available as a fallback).
 
 ## Features
 
 * **.NET 10 Blazor WebAssembly.** A client-side single-page application running entirely in the browser via WebAssembly, with no server-side runtime to host or pay for.
-* **Responsive UI with MudBlazor.** Material-style layout and components that adapt from desktop down to mobile.
-* **Dark mode with persistent state.** The selected theme is stored in the browser via [Blazored.LocalStorage](https://github.com/Blazored/LocalStorage) so it survives reloads and return visits.
+* **Console interface.** Every project and job is a tile; the selected one fills the screen with its picture or clip. Works with mouse, touch and arrow keys, from desktop down to mobile. MudBlazor provides the embeds, media placeholders and buttons inside it.
+* **Browsing without WebAssembly.** All tiles and panels are in the prerendered HTML and a small script moves the selection, so the site responds before the app has booted.
 * **Static prerendering with react-snap.** Published output is crawled and prerendered by [react-snap](https://github.com/stereobooster/react-snap) so visitors and crawlers get meaningful HTML before the WASM payload finishes downloading.
 * **Data-driven content.** Resume and portfolio content lives in `wwwroot/database/websiteData.json`, loaded through a repository/service layer, so updating the site is mostly a matter of editing data rather than markup.
 * **Layered class library.** Domain, application, and infrastructure concerns are separated into `PersonalPortfolio.Library` and wired up with a single dependency-injection extension method.
@@ -33,7 +33,6 @@ Because the repository is named `Andrick-Mercado.github.io`, GitHub Pages serves
 | Framework | .NET 10 / Blazor WebAssembly |
 | Language | C# 14 |
 | UI components | MudBlazor 9.17.0 |
-| Client storage | Blazored.LocalStorage 4.5.0 |
 | Prerendering | react-snap via `npx` (Puppeteer + Chrome stable) |
 | CI/CD | GitHub Actions |
 | Hosting | GitHub Pages |
@@ -75,9 +74,11 @@ Andrick-Mercado.github.io/
 
 `PersonalPortfolio.Blazor` is the WebAssembly entry point. `Program.cs` registers the root `App` component and a `HeadOutlet`, adds a scoped `HttpClient` bound to the host base address, registers MudBlazor services, and then calls the library's `AddBlazorLibraryAsync` extension.
 
-`PersonalPortfolio.Library` is a Razor class library split into `Domain` (models), `Application` (service abstractions such as `IProfileService`), and `Infrastructure` (data access such as `WebDatabaseService` and `WebsiteRepo`). `AddBlazorLibraryAsync` eagerly initializes the website repository over HTTP, registers it as a singleton alongside `IProfileService`, and adds Blazored.LocalStorage as a singleton. Initializing the repository during startup means content is available before the first component renders, which is what makes the prerendered output meaningful.
+`PersonalPortfolio.Library` is a Razor class library split into `Domain` (models), `Application` (components), and `Infrastructure` (data access such as `WebDatabaseService` and `WebsiteRepo`). `AddBlazorLibraryAsync` eagerly initializes the website repository over HTTP and registers it as a singleton. Initializing the repository during startup means content is available before the first component renders, which is what makes the prerendered output meaningful.
 
-On touch devices the app does not boot when a page loads, because that blocks a phone's main thread for seconds. The script at the end of `wwwroot/index.html` downloads the app in the background and boots it on the first scroll, key press or tap. The prerendered page handles links, the menu and the theme button itself until then. Pages the static HTML cannot stand in for (an address with a query string, a video on the first screen, a page that was not prerendered) boot right away, as every page does on a desktop.
+The console has three parts. `ConsoleContent` turns `websiteData.json` into tabs, tiles and panels; `ConsoleStage.razor` renders all of them at once, with only the selected ones visible; `wwwroot/js/console.js` moves the selection, changes the backdrop and handles the keyboard. Blazor never re-renders the stage, so the script works the same on the prerendered page and in the running app. The selected item is kept in the address (`/card/projects/#gravity`). Styles are in `wwwroot/css/console.css`.
+
+On touch devices the app does not boot when a page loads, because that blocks a phone's main thread for seconds. The script at the end of `wwwroot/index.html` downloads the app in the background and boots it on the first scroll, key press or tap. Browsing the tiles does not count, because it needs only links and `console.js`. Pages the static HTML cannot stand in for (a video on the first screen, a page that was not prerendered) boot right away, as every page does on a desktop.
 
 ## Getting started
 
@@ -135,9 +136,10 @@ Most content changes do not require touching Razor markup:
 1. Edit `src/PersonalPortfolio.Blazor/wwwroot/database/websiteData.json`.
 2. Add or replace any accompanying images under `tools/media/` and the app's `wwwroot` assets.
 3. Run the site locally to confirm the new content renders correctly.
-4. If you added or removed a page (`otherPages` endpoint) or a card with a `slug`, update the route lists in `src/PersonalPortfolio.Blazor/wwwroot/sitemap.xml` and the `reactSnap.include` array in `prerender/package.json` so crawlers and the prerender step see the new routes.
-5. New project images need a phone-sized copy (`npm run small-images` in `tools/media`), and each new `slug` needs a social card (`npm run og` in `tools/seo`).
-6. Run the end-to-end suite (below), then commit and push to `main`; the deployment workflow handles the rest.
+4. A project appears under the tab named by its `group`, which has to be one of the page's `groups`. Jobs and degrees show their `tileLabel` on the tile. An `imageUrl` becomes the tile and the backdrop.
+5. If you added or removed a page (`otherPages` endpoint) or a card with a `slug`, update the route lists in `src/PersonalPortfolio.Blazor/wwwroot/sitemap.xml` and the `reactSnap.include` array in `prerender/package.json` so crawlers and the prerender step see the new routes.
+6. New project images need a phone-sized copy (`npm run small-images` in `tools/media`), and each new `slug` needs a social card (`npm run og` in `tools/seo`).
+7. Run the end-to-end suite (below), then commit and push to `main`; the deployment workflow handles the rest.
 
 SEO infrastructure: `wwwroot/robots.txt` and `wwwroot/sitemap.xml` guide crawlers, `index.html` carries the site-wide JSON-LD structured data, and each page renders the `SeoHead` component for its title, meta description, canonical link, Open Graph tags, and page-level structured data. The canonical host is `https://andrick-mercado.dev`, set in `PersonalPortfolio.Library/Domain/SeoConstants.cs`.
 
@@ -145,7 +147,7 @@ The `websiteData.json` file is marked `CopyToOutputDirectory=PreserveNewest`, so
 
 ## End-to-end tests
 
-`tests/e2e` holds a Playwright suite that checks the prerendered site: every route, SEO tags, navigation, theme, filters, media, not-found pages, and accessibility. Publish and prerender first, then:
+`tests/e2e` holds a Playwright suite that checks the prerendered site: every route, SEO tags, navigation, startup, media, not-found pages, and accessibility. Publish and prerender first, then:
 
 ```bash
 cd tests/e2e
