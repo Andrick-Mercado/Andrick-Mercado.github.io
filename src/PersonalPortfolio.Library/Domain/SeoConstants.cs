@@ -6,7 +6,7 @@ namespace PersonalPortfolio.Library.Domain;
 /// </summary>
 public static class SeoConstants
 {
-    public const string SiteUrl = "https://andrick-mercado.github.io";
+    public const string SiteUrl = "https://andrick-mercado.dev";
     public const string SiteName = "Andrick Mercado";
     public const string DefaultImage = SiteUrl + "/images/headshot_01.webp";
 

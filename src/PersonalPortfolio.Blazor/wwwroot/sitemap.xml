@@ -4,57 +4,57 @@
      when pages or project slugs are added or removed. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
-        <loc>https://andrick-mercado.github.io/</loc>
-        <lastmod>2026-09-07</lastmod>
+        <loc>https://andrick-mercado.dev/</loc>
+        <lastmod>2026-12-27</lastmod>
         <changefreq>monthly</changefreq>
         <priority>1.0</priority>
     </url>
     <url>
-        <loc>https://andrick-mercado.github.io/card/experience</loc>
-        <lastmod>2026-09-07</lastmod>
+        <loc>https://andrick-mercado.dev/card/experience/</loc>
+        <lastmod>2026-12-27</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
-        <loc>https://andrick-mercado.github.io/card/education</loc>
-        <lastmod>2026-09-07</lastmod>
+        <loc>https://andrick-mercado.dev/card/education/</loc>
+        <lastmod>2026-12-27</lastmod>
         <changefreq>yearly</changefreq>
         <priority>0.6</priority>
     </url>
     <url>
-        <loc>https://andrick-mercado.github.io/card/projects</loc>
-        <lastmod>2026-09-07</lastmod>
+        <loc>https://andrick-mercado.dev/card/projects/</loc>
+        <lastmod>2026-12-27</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
-        <loc>https://andrick-mercado.github.io/card/projects/mcp-builder</loc>
-        <lastmod>2026-09-07</lastmod>
+        <loc>https://andrick-mercado.dev/card/projects/mcp-builder/</loc>
+        <lastmod>2026-12-27</lastmod>
         <priority>0.7</priority>
     </url>
     <url>
-        <loc>https://andrick-mercado.github.io/card/projects/portfolio-website</loc>
-        <lastmod>2026-09-07</lastmod>
+        <loc>https://andrick-mercado.dev/card/projects/portfolio-website/</loc>
+        <lastmod>2026-12-27</lastmod>
         <priority>0.7</priority>
     </url>
     <url>
-        <loc>https://andrick-mercado.github.io/card/projects/pestilence-game</loc>
-        <lastmod>2026-09-07</lastmod>
+        <loc>https://andrick-mercado.dev/card/projects/pestilence-game/</loc>
+        <lastmod>2026-12-27</lastmod>
         <priority>0.7</priority>
     </url>
     <url>
-        <loc>https://andrick-mercado.github.io/card/projects/safe-routes-to-school-vr-app</loc>
-        <lastmod>2026-09-07</lastmod>
+        <loc>https://andrick-mercado.dev/card/projects/safe-routes-to-school-vr-app/</loc>
+        <lastmod>2026-12-27</lastmod>
         <priority>0.7</priority>
     </url>
     <url>
-        <loc>https://andrick-mercado.github.io/card/projects/spacecraft-game</loc>
-        <lastmod>2026-09-07</lastmod>
+        <loc>https://andrick-mercado.dev/card/projects/spacecraft-game/</loc>
+        <lastmod>2026-12-27</lastmod>
         <priority>0.7</priority>
     </url>
     <url>
-        <loc>https://andrick-mercado.github.io/card/projects/traversial-game</loc>
-        <lastmod>2026-09-07</lastmod>
+        <loc>https://andrick-mercado.dev/card/projects/traversial-game/</loc>
+        <lastmod>2026-12-27</lastmod>
         <priority>0.7</priority>
     </url>
 </urlset>
