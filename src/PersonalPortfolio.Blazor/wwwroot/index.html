@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="utf-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>Andrick Mercado — Software Engineer</title>
     <base href="/"/>
 
@@ -163,26 +163,125 @@
             height: 100%;
             border: none;
         }
+
+        /* Lightened so the prompt's text and buttons keep a 4.5:1 contrast on top of it. */
+        .deferred-embed__skeleton {
+            opacity: 0.4;
+        }
+
+        /* Off screen until it receives keyboard focus. */
+        .skip-link {
+            position: fixed;
+            top: 8px;
+            left: 8px;
+            z-index: 2000;
+            padding: 12px 20px;
+            border-radius: 12px;
+            background: var(--mud-palette-primary);
+            color: var(--mud-palette-primary-text);
+            transform: translateY(-200%);
+        }
+
+        .skip-link:focus {
+            transform: none;
+        }
+
+        /* Both only receive focus from script, to move the reading position. */
+        #main-content:focus,
+        #main-content h1:focus {
+            outline: none;
+        }
+
+        /* Keeps in-page jumps clear of the fixed app bar. */
+        #resume {
+            scroll-margin-top: 80px;
+        }
+
+        /* The full name does not fit next to the icons on a phone, so let it wrap compactly. */
+        @media (max-width: 599.98px) {
+            .app-title {
+                font-size: 1rem !important;
+                line-height: 1.2 !important;
+            }
+
+            /* MudTimeline reserves 96px for its line, a quarter of a phone screen. */
+            .mud-timeline-vertical .mud-timeline-item .mud-timeline-item-divider {
+                min-width: 32px;
+            }
+
+            .mud-timeline-vertical.mud-timeline-position-start::before {
+                left: 15px;
+            }
+
+            .mud-timeline-vertical.mud-timeline-position-start .mud-timeline-item-content {
+                max-width: calc(100% - 32px);
+            }
+        }
+
+        /* Reached by zooming in as well: without the name every icon stays on screen. */
+        @media (max-width: 359.98px) {
+            .app-title {
+                display: none;
+            }
+        }
+
+        /* A closed drawer only slides off screen; hiding it keeps its links out of the tab order. */
+        .mud-drawer--closed {
+            visibility: hidden;
+            transition: visibility 0s 225ms;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .mud-skeleton-wave::after,
+            .mud-skeleton-pulse {
+                animation: none !important;
+            }
+        }
     </style>
     <script>
         // Runs before the first paint so the prerendered snapshot is shown with the same theme the
         // WebAssembly app will render once it has booted, which avoids a flash of the wrong theme.
+        // An explicit choice stored by ProfileService wins; otherwise the operating system decides.
+        // MainLayoutPage starts from whatever is resolved here, so this is the only place that decides.
         // The dark palette is not duplicated here: MainLayoutPage renders it into the snapshot scoped
         // to ':root.mud-preload-dark', so adding that class is all it takes to switch it on. The app
         // removes the class again once it has rendered the resolved preference itself.
         (function () {
+            var dark;
             try {
-                var preferences = localStorage.getItem('Preferences');
-                if (preferences) {
-                    var parsed = JSON.parse(preferences);
-                    if (parsed.DarkMode === true || parsed.darkMode === true) {
-                        document.documentElement.classList.add('mud-preload-dark');
-                    }
-                }
+                var preferences = JSON.parse(localStorage.getItem('Preferences'));
+                dark = preferences && (preferences.DarkMode !== undefined ? preferences.DarkMode : preferences.darkMode);
             } catch (e) {
-                // localStorage can be unavailable (private mode, blocked storage); fall back to the light theme.
+                // localStorage can be unavailable (private mode, blocked storage) or hold something unreadable.
+            }
+            if (typeof dark !== 'boolean') {
+                dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            }
+            if (dark) {
+                document.documentElement.classList.add('mud-preload-dark');
             }
         })();
+
+        // Moves the reading position for keyboard and screen reader users. MainLayoutPage calls it after
+        // a route change; the skip link uses it because '#main-content' would resolve against <base>.
+        window.focusPageStart = function () {
+            var target = document.querySelector('#main-content h1') || document.getElementById('main-content');
+            if (!target) return;
+            target.tabIndex = -1;
+            target.focus({ preventScroll: true });
+        };
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest || !event.target.closest('.skip-link')) return;
+            event.preventDefault();
+            window.focusPageStart();
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') return;
+            var overlay = document.querySelector('.mud-overlay-drawer');
+            if (!overlay) return;
+            overlay.click();
+            document.querySelector('[aria-label="Navigation menu"]').focus();
+        });
     </script>
 </head>
 

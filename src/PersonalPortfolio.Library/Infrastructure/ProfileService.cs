@@ -4,7 +4,8 @@ namespace PersonalPortfolio.Library.Infrastructure;
 
 public interface IProfileService
 {
-    Task<bool> ToggleDarkMode();
+    /// <summary>Flips the theme that is currently on screen and stores the result as an explicit choice.</summary>
+    Task<bool> ToggleDarkMode(bool isDarkMode);
     Task<Preferences> GetPreferences();
 }
 
@@ -19,12 +20,12 @@ public class ProfileService : IProfileService
         _localStorageService = localStorageService;
     }
 
-    public async Task<bool> ToggleDarkMode()
+    public async Task<bool> ToggleDarkMode(bool isDarkMode)
     {
         var preferences = await GetPreferences();
         var newPreferences = preferences with
         {
-            DarkMode = !preferences.DarkMode
+            DarkMode = !isDarkMode
         };
 
         await _localStorageService.SetItemAsync(PreferencesKey, newPreferences);
