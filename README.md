@@ -6,7 +6,7 @@ A personal portfolio and interactive resume website built with .NET 10 Blazor We
 [![Deploy](https://github.com/Andrick-Mercado/Andrick-Mercado.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/Andrick-Mercado/Andrick-Mercado.github.io/actions/workflows/deploy.yml)
 [![GitHub issues](https://img.shields.io/github/issues/Andrick-Mercado/Andrick-Mercado.github.io)](https://github.com/Andrick-Mercado/Andrick-Mercado.github.io/issues)
 [![.NET](https://img.shields.io/badge/.NET-10.0-512BD4)](https://dotnet.microsoft.com/)
-[![MudBlazor](https://img.shields.io/badge/MudBlazor-9.14.0-594AE2)](https://mudblazor.com/)
+[![MudBlazor](https://img.shields.io/badge/MudBlazor-9.17.0-594AE2)](https://mudblazor.com/)
 
 Live site: [andrick-mercado.dev](https://andrick-mercado.dev/)
 
@@ -32,7 +32,7 @@ Because the repository is named `Andrick-Mercado.github.io`, GitHub Pages serves
 | --- | --- |
 | Framework | .NET 10 / Blazor WebAssembly |
 | Language | C# 14 |
-| UI components | MudBlazor 9.14.0 |
+| UI components | MudBlazor 9.17.0 |
 | Client storage | Blazored.LocalStorage 4.5.0 |
 | Prerendering | react-snap via `npx` (Puppeteer + Chrome stable) |
 | CI/CD | GitHub Actions |
