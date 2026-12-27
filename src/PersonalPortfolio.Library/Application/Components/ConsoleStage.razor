@@ -1,0 +1,96 @@
+@* Every row and panel is in the HTML; js/console.js shows the selected one. Blazor renders this once
+   and never again, so the prerendered page can be browsed before the app has booted. *@
+<div class="stage" data-stage data-initial="@InitialItem" @key="Url">
+    @if (string.IsNullOrEmpty(Heading) is false)
+    {
+        <h1 class="mud-sr-only">@Heading</h1>
+    }
+
+    @foreach (var row in Rows)
+    {
+        <ul class="tiles" data-tab="@row.Tab" aria-label="@row.Label" hidden="@(row != _initialRow)">
+            @foreach (var item in row.Items)
+            {
+                <li>
+                    <a class="tile" href="@($"{Url}#{item.Id}")" data-item="@item.Id" aria-label="@item.Label"
+                       aria-current="@(item == _initialItem ? "true" : null)">
+                        @if (string.IsNullOrEmpty(item.TileLabel) is false)
+                        {
+                            <span>@item.TileLabel</span>
+                        }
+                        else if (string.IsNullOrEmpty(item.ImageUrl) is false)
+                        {
+                            var srcSet = ImageSources.GetSrcSet(item.ImageUrl);
+                            <img srcset="@srcSet" sizes="@(srcSet is null ? null : "134px")" src="@item.ImageUrl" alt=""
+                                 loading="@(row == _initialRow ? "eager" : "lazy")" decoding="async"/>
+                        }
+                        else
+                        {
+                            <span>@item.Title</span>
+                        }
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+
+    <div class="panels" aria-live="polite">
+        @foreach (var item in Rows.SelectMany(row => row.Items))
+        {
+            <article class="@(item.TileLabel is not null || item.Title.Length > 24 ? "panel panel--long" : "panel")"
+                     data-panel="@item.Id" hidden="@(item != _initialItem)"
+                     data-backdrop="@item.ImageUrl" data-backdrop-set="@ImageSources.GetSrcSet(item.ImageUrl)"
+                     data-backdrop-class="@item.BackdropClass" data-video="@item.VideoUrl">
+                @if (string.IsNullOrEmpty(Heading) && item == _initialItem)
+                {
+                    <h1 class="panel__title">@item.Title</h1>
+                }
+                else
+                {
+                    <h2 class="panel__title">@item.Title</h2>
+                }
+                <p class="panel__meta">@item.Meta</p>
+                <p class="panel__lead">@item.Body</p>
+                @if (item.Tags.Count > 0)
+                {
+                    <ul class="tags" aria-label="Technologies">
+                        @foreach (var tag in item.Tags)
+                        {
+                            <li>@tag</li>
+                        }
+                    </ul>
+                }
+                <ConsoleLinks Links="@item.Links" Subject="@item.Title"/>
+            </article>
+        }
+    </div>
+
+    <p class="hints" aria-hidden="true">
+        <span><kbd>← →</kbd>Browse</span>
+        <span><kbd>↑ ↓</kbd>Change section</span>
+        <span><kbd>Enter</kbd>Open</span>
+        <span><kbd>Esc</kbd>Back</span>
+    </p>
+</div>
+
+@code {
+    private ConsoleRow _initialRow;
+    private ConsoleItem _initialItem;
+
+    [Parameter, EditorRequired] public IReadOnlyList<ConsoleRow> Rows { get; set; } = default!;
+
+    /// <summary>Address of the page, which the tiles add their id to.</summary>
+    [Parameter, EditorRequired] public string Url { get; set; } = default!;
+
+    /// <summary>Page heading for screen readers. Without one, the first panel's title is the page heading.</summary>
+    [Parameter] public string Heading { get; set; }
+
+    /// <summary>Id of the item to start on. The first one by default.</summary>
+    [Parameter] public string InitialItem { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _initialRow = Rows.FirstOrDefault(row => row.Items.Any(item => item.Id == InitialItem)) ?? Rows[0];
+        _initialItem = _initialRow.Items.FirstOrDefault(item => item.Id == InitialItem) ?? _initialRow.Items[0];
+    }
+}

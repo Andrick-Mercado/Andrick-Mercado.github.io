@@ -20,18 +20,19 @@ const { websiteData, personalInformation } =
     JSON.parse(await fs.readFile(path.join(wwwroot, 'database/websiteData.json'), 'utf8'));
 const { mainPage, otherPages } = websiteData;
 const name = personalInformation.person.fullName;
-const font = await dataUri('fonts/roboto-latin.woff2', 'font/woff2');
+const font = await dataUri('fonts/red-hat-display-latin.woff2', 'font/woff2');
+const imageUri = file => dataUri(file, file.endsWith('.svg') ? 'image/svg+xml' : 'image/webp');
 
 const card = ({ title, subtitle, chips, footer, image, imageClass }) => `<!DOCTYPE html>
 <meta charset="utf-8">
 <style>
-  @font-face { font-family: Roboto; src: url(${font}); font-weight: 100 900; }
+  @font-face { font-family: "Red Hat Display"; src: url(${font}); font-weight: 500 800; }
   * { box-sizing: border-box; margin: 0; }
-  body { width: ${width}px; height: ${height}px; display: flex; font-family: Roboto; color: #fff;
-         background: linear-gradient(135deg, #1b5e20, #0b2e0f); }
+  body { width: ${width}px; height: ${height}px; display: flex; font-family: "Red Hat Display"; font-weight: 500; color: #f6f3ec;
+         background: linear-gradient(135deg, #1f5a48, #070908 70%); }
   main { flex: 1; min-width: 0; padding: 64px; display: flex; flex-direction: column; }
-  h1 { font-size: ${title.length > 24 ? 56 : 72}px; line-height: 1.1; font-weight: 700; }
-  p { margin-top: 24px; font-size: 32px; line-height: 1.35; color: #c8e6c9; }
+  h1 { font-size: ${title.length > 24 ? 56 : 72}px; line-height: 1.05; font-weight: 800; letter-spacing: -.02em; }
+  p { margin-top: 24px; font-size: 32px; line-height: 1.35; color: #c3c6bf; }
   ul { display: flex; flex-wrap: wrap; gap: 12px; list-style: none; padding: 0; margin-top: 32px; }
   li { padding: 8px 18px; border-radius: 24px; font-size: 24px; background: #ffffff24; }
   footer { margin-top: auto; font-size: 28px; font-weight: 500; }
@@ -54,7 +55,7 @@ const cards = [{
     subtitle: mainPage.tagline,
     chips: mainPage.highlights,
     footer: mainPage.location,
-    image: await dataUri(mainPage.imageRoute, 'image/webp'),
+    image: await imageUri(mainPage.imageRoute),
     imageClass: 'portrait'
 }];
 
@@ -65,7 +66,7 @@ for (const project of otherPages.flatMap(page => page.cards ?? []).filter(item =
         subtitle: project.subtitle,
         chips: project.tags,
         footer: name,
-        image: project.imageUrl ? await dataUri(project.imageUrl, 'image/webp') : null,
+        image: project.imageUrl ? await imageUri(project.imageUrl) : null,
         imageClass: /logo/i.test(project.imageUrl) ? 'logo' : 'cover'
     });
 }

@@ -3,22 +3,21 @@
 @using PersonalPortfolio.Library.Infrastructure
 
 @* Shared body for unknown routes, unknown card pages, and unknown projects. *@
-<MudStack AlignItems="AlignItems.Center" Justify="Justify.Center" Spacing="3" Style="min-height:50vh;">
-    <MudIcon Icon="@Icons.Material.Filled.SearchOff" Size="Size.Large" Color="Color.Primary"/>
-    <MudText Typo="Typo.h4" HtmlTag="h1" Align="Align.Center"><b>@Title</b></MudText>
-    <MudText Typo="Typo.body1" Align="Align.Center">@Message</MudText>
-    <MudStack Row="true" Spacing="2" Class="mt-2 flex-wrap justify-center">
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Home" Href="/">Go to Homepage</MudButton>
+<div class="not-found" data-stage data-backdrop="@_portrait" data-backdrop-class="portrait far">
+    <h1>@Title</h1>
+    <p>@Message</p>
+    <div class="pills">
+        <a class="pill pill--main" href="/">Go to Homepage</a>
         @foreach (var item in _pages)
         {
-            <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@IconMapper.GetIcon(item.Icon)"
-                       Href="@RouteMapper.GetAllCardsRoute(item.Endpoint)">@item.Title</MudButton>
+            <a class="pill" href="@RouteMapper.GetAllCardsRoute(item.Endpoint)">@item.Title</a>
         }
-    </MudStack>
-</MudStack>
+    </div>
+</div>
 
 @code {
     private List<OtherPages> _pages = [];
+    private string _portrait;
 
     [Parameter] public string Title { get; set; } = "Page not found";
     [Parameter, EditorRequired] public string Message { get; set; } = default!;
@@ -27,8 +26,8 @@
     protected override async Task OnInitializedAsync()
     {
         var websiteData = await WebsiteRepo.GetWebsiteData();
+        _portrait = websiteData.MainPage.ImageRoute;
         _pages = websiteData.OtherPages
-            .Where(x => x.PageFormat != CardType.ExternalLink)
             .OrderBy(x => x.SortOrder)
             .ToList();
     }

@@ -1,0 +1,494 @@
+/* The console: a full-screen backdrop, a row of tiles and the panel of the selected one.
+   js/console.js moves the selection. MudBlazor styles the embeds and media (ThemeManager.cs). */
+:root {
+    color-scheme: dark;
+    --ground: #070908;
+    --ink: #f6f3ec;
+    --dim: #c3c6bf;
+    --shirt: #1f5a48;
+    --edge: 4vw;
+    --display: "Red Hat Display", system-ui, sans-serif;
+}
+
+body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font: 16px/1.55 "Red Hat Text", system-ui, sans-serif;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.console a {
+    color: inherit;
+}
+
+.console :focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+
+.console h1,
+.console h2 {
+    margin: 0;
+    font-family: var(--display);
+    line-height: 1.05;
+    text-wrap: balance;
+}
+
+.console p {
+    margin: 0;
+}
+
+/* Backdrop */
+.backdrop,
+.backdrop > *,
+.backdrop-shade {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.backdrop > * {
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity .6s;
+}
+
+.backdrop > .is-on {
+    opacity: 1;
+}
+
+.backdrop > .portrait {
+    padding-top: 6vh;
+    object-fit: contain;
+    object-position: calc(100% - 5vw) 100%;
+    image-rendering: pixelated;
+}
+
+.backdrop > .far.is-on {
+    opacity: .38;
+}
+
+.backdrop-shade {
+    pointer-events: none;
+    background:
+        linear-gradient(90deg, #070908f0 0, #070908b8 38%, #07090800 75%),
+        linear-gradient(0deg, #070908 0, #07090800 45%),
+        linear-gradient(180deg, #070908d9 0, #07090800 42%);
+}
+
+/* Frame: exactly one screen high while browsing, as tall as its text on a case study. */
+.console {
+    position: relative;
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+.console:has(.stage) {
+    height: 100vh;
+    height: 100dvh;
+}
+
+.console__bar {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 18px var(--edge) 6px;
+}
+
+.console__portrait {
+    flex: none;
+    border-radius: 50%;
+}
+
+.console__portrait img {
+    display: block;
+    border-radius: 50%;
+    image-rendering: pixelated;
+}
+
+.tabs {
+    position: relative;
+    display: flex;
+    flex: 1;
+    gap: 2px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.tabs a {
+    flex: none;
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 99px;
+    color: var(--dim);
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.tabs a:hover {
+    color: var(--ink);
+}
+
+.tabs a[aria-current] {
+    background: #ffffff24;
+    color: var(--ink);
+}
+
+/* The scrolling row would cut off an outline drawn outside the link. */
+.tabs a:focus-visible {
+    outline-offset: -3px;
+}
+
+.console__clock {
+    font: 500 18px var(--display);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Browsing */
+.stage {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+    height: 100%;
+}
+
+.tiles {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    height: 174px;
+    margin: 0;
+    padding: 16px var(--edge) 20px;
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
+}
+
+.tiles li {
+    flex: none;
+}
+
+.tile {
+    display: grid;
+    place-items: center;
+    width: 92px;
+    height: 92px;
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--shirt);
+    box-shadow: 0 0 0 1px #ffffff2e;
+    font: 800 17px/1.1 var(--display);
+    text-align: center;
+    text-decoration: none;
+    transition: width .22s, height .22s, box-shadow .22s;
+}
+
+.tile[aria-current] {
+    width: 134px;
+    height: 134px;
+    box-shadow: 0 0 0 3px var(--ground), 0 0 0 6px #fff;
+}
+
+.tile:hover:not([aria-current]) {
+    box-shadow: 0 0 0 2px #ffffff99;
+}
+
+/* The selected tile already has a ring; focus thickens it. */
+.console .tile:focus-visible {
+    outline-offset: 5px;
+}
+
+.tile img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.tile span {
+    padding: 8px;
+}
+
+.panels {
+    align-self: end;
+    max-width: 860px;
+    max-height: 100%;
+    padding: 6px var(--edge) 18px;
+    overflow: auto;
+}
+
+.panel__title {
+    font-size: clamp(38px, 6.4vw, 84px);
+    font-weight: 800;
+    letter-spacing: -.025em;
+}
+
+.panel--long .panel__title {
+    font-size: clamp(30px, 4.6vw, 60px);
+}
+
+.console .panel__meta {
+    margin: 10px 0 12px;
+    color: var(--dim);
+    font-weight: 500;
+}
+
+.panel__lead {
+    max-width: 62ch;
+    font-size: clamp(16px, 1.35vw, 19px);
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin: 14px 0 0;
+    padding: 0;
+    color: var(--dim);
+    font-size: 15px;
+    list-style: none;
+}
+
+.pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 12px 24px;
+    border-radius: 99px;
+    background: #ffffff26;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.pill:hover {
+    background: #ffffff40;
+}
+
+.console .pill--main {
+    background: var(--ink);
+    color: #0b0d0c;
+}
+
+.console .pill--main:hover {
+    background: #fff;
+}
+
+.hints {
+    display: flex;
+    gap: 22px;
+    padding: 12px var(--edge) 16px;
+    color: var(--dim);
+    font-size: 14px;
+}
+
+.hints kbd {
+    margin-right: 6px;
+    padding: 1px 7px;
+    border: 1px solid #ffffff59;
+    border-radius: 6px;
+    color: var(--ink);
+    font: 600 13px "Red Hat Text", sans-serif;
+}
+
+/* Case study */
+.is-opening .case {
+    animation: case-open .4s cubic-bezier(.2, .8, .2, 1);
+}
+
+@keyframes case-open {
+    from {
+        transform: translateY(100vh);
+    }
+}
+
+.case {
+    --case-edge: max(5vw, (100vw - 1240px) / 2);
+    background: linear-gradient(180deg, #07090800 0, #070908 70vh);
+}
+
+.console .case__back {
+    position: sticky;
+    top: 16px;
+    z-index: 5;
+    margin: 12px var(--edge) 0;
+    background: #1b1f1d;
+}
+
+.console .case__back:hover {
+    background: #2b2e2c;
+}
+
+.case__top {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 56vh;
+    padding: 40px var(--case-edge) 34px;
+}
+
+.case__top h1 {
+    font-size: clamp(36px, 6vw, 76px);
+    font-weight: 800;
+    letter-spacing: -.02em;
+}
+
+.case__lead {
+    max-width: 66ch;
+    font-size: 18px;
+}
+
+.case__sections {
+    padding: 20px var(--case-edge) 80px;
+    background: var(--ground);
+}
+
+.case__section {
+    display: grid;
+    gap: 18px 5vw;
+    padding: 34px 0;
+}
+
+.case__section--media {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+}
+
+.case__section h2 {
+    margin-bottom: 12px;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.case__section p {
+    max-width: 68ch;
+    color: #dcddd6;
+}
+
+.console .case__caption {
+    margin-top: 12px;
+    color: var(--dim);
+    font-size: 15px;
+}
+
+.case__media {
+    border-radius: 18px;
+}
+
+.not-found {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 70vh;
+    padding: 40px var(--edge);
+}
+
+.not-found h1 {
+    margin-bottom: 14px;
+    font-size: clamp(38px, 6.4vw, 84px);
+    font-weight: 800;
+}
+
+@media (hover: none) {
+    .hints {
+        display: none;
+    }
+}
+
+@media (max-width: 760px) {
+    .console__bar {
+        gap: 12px;
+    }
+
+    .console__clock,
+    .hints {
+        display: none;
+    }
+
+    .case__section--media {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* The texts refer to "the video above". */
+    .case__section .media-frame {
+        order: -1;
+    }
+
+    .tiles {
+        height: 140px;
+        padding-block: 10px 12px;
+    }
+
+    .tile {
+        width: 72px;
+        height: 72px;
+        font-size: 14px;
+    }
+
+    .tile[aria-current] {
+        width: 104px;
+        height: 104px;
+    }
+
+    .tile span {
+        padding: 4px;
+    }
+
+    .panels {
+        padding-bottom: 26px;
+    }
+
+    /* The picture fills the upper part, the text sits below it. */
+    .backdrop > * {
+        height: 68%;
+    }
+
+    .backdrop > .portrait {
+        top: 200px;
+        height: 44%;
+        padding-top: 0;
+        object-position: 50% 0;
+    }
+
+    .backdrop-shade {
+        background:
+            linear-gradient(0deg, #070908 18%, #070908cc 48%, #07090800 72%),
+            linear-gradient(180deg, #070908d9 0, #07090800 38%);
+    }
+}
+
+@media (max-height: 620px) {
+    .panel .tags {
+        display: none;
+    }
+
+    .panel__title {
+        font-size: 40px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .backdrop > *,
+    .tile {
+        transition: none;
+    }
+
+    .is-opening .case {
+        animation: none;
+    }
+}

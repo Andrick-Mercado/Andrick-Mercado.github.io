@@ -1,181 +1,219 @@
-// What a visitor can do once the app is running.
-import { test, expect, booted, menuButton, themeButton, navLink, openMenu, readHead } from '../fixtures.mjs';
-import { data, pages, projectsPage, publicUrl } from '../site.mjs';
+// What a visitor can do. Browsing works before the app has booted, so that is tested both ways.
+import { test, expect, booted, tab, tile, readHead } from '../fixtures.mjs';
+import { data, fullName, pages, projectsPage, publicUrl } from '../site.mjs';
 
 const projectsRoute = `/card/${projectsPage.endpoint}`;
-const project = projectsPage.cards.find((card) => card.slug);
+const careerPages = pages.filter((page) => page !== projectsPage);
+const careerCards = careerPages.flatMap((page) => page.cards);
+const caseStudies = projectsPage.cards.filter((card) => card.slug);
+const inGroup = (group) => projectsPage.cards.filter((card) => card.group === group);
+const [firstGroup, secondGroup] = projectsPage.groups;
+const project = inGroup(firstGroup).find((card) => card.slug);
 const projectRoute = `${projectsRoute}/${project.slug}`;
-const heading = (page, name) => page.getByRole('heading', { name }).first();
-const at = (route) => new RegExp(`^[^?#]*//[^/]+${route.replace(/\/$/, '')}/?$`);
-const projectLink = (page) => page.locator(`a[href*="${project.slug}"]`).filter({ visible: true }).first();
+
+/** The title of the one panel on screen. */
+const title = (page) => page.locator('.panel:visible .panel__title');
+const heading = (page, name) => page.getByRole('heading', { name, exact: true }).first();
+const at = (route, hash = '') => new RegExp(`^[^?#]*//[^/]+${route.replace(/\/$/, '')}/?${hash && `#${hash}`}$`);
+const currentTab = (page) => page.locator('nav a[aria-current]');
+const caseStudyLink = (page) => page.getByRole('link', { name: /^Open case study/ });
+const backLink = (page) => page.getByRole('link', { name: `Back to ${projectsPage.title}` });
+
+async function browse(page, isMobile) {
+  // Tiles
+  await expect(title(page)).toHaveText(fullName);
+  await tile(page, caseStudies[1].title).click();
+  await expect(title(page)).toHaveText(caseStudies[1].title);
+  await expect(page.locator('.tile[aria-current]')).toHaveCount(1);
+
+  if (isMobile) return;
+  // Keys
+  await page.keyboard.press('ArrowRight');
+  await expect(title(page)).toHaveText(caseStudies[2].title);
+  await expect(tile(page, caseStudies[2].title)).toBeFocused();
+  for (let step = 0; step < 3; step++) await page.keyboard.press('ArrowLeft');
+  await expect(title(page)).toHaveText(fullName);
+  await page.keyboard.press('ArrowLeft');
+  await expect(title(page), 'wraps around').toHaveText(caseStudies.at(-1).title);
+}
+
+test.describe('before the app has booted', () => {
+  test('tiles, tabs and keys work', async ({ page, isMobile }) => {
+    await page.route('**/_framework/blazor.webassembly.js', (route) => route.abort());
+    await page.goto('/');
+    await browse(page, isMobile);
+
+    await tab(page, secondGroup).click();
+    await expect(page).toHaveURL(new RegExp(`${projectsRoute}/#`));
+    await expect(title(page)).toHaveText(inGroup(secondGroup)[0].title);
+    await tab(page, firstGroup).click();
+    await expect(title(page)).toHaveText(inGroup(firstGroup)[0].title);
+
+    await tile(page, project.title).click();
+    if (page.url().endsWith(`#${project.slug}`)) await caseStudyLink(page).click();
+    await expect(page).toHaveURL(at(projectRoute));
+    await backLink(page).click();
+    await expect(title(page)).toHaveText(project.title);
+  });
+
+  test('what was selected stays selected when the app takes over', async ({ page, open }) => {
+    const card = inGroup(secondGroup)[1];
+    await page.addInitScript((name) => {
+      document.addEventListener('DOMContentLoaded', () => document.querySelector(`.tile[aria-label="${name}"]`)?.click());
+    }, card.title);
+    await open(`${projectsRoute}/#${secondGroup.toLowerCase()}`);
+    await expect(title(page)).toHaveText(card.title);
+    await expect(currentTab(page)).toHaveText(secondGroup);
+  });
+});
 
 test.describe('navigation', () => {
-  test('drawer, cards, back and forward', async ({ page, open, isMobile, problems }) => {
+  test('browsing with tiles and keys', async ({ page, open, isMobile, problems }) => {
     await open('/');
-    for (const target of pages) {
-      await openMenu(page, isMobile);
-      await navLink(page, target.title).click();
-      await expect(page).toHaveURL(at(`/card/${target.endpoint}`));
-      await expect(heading(page, target.cards[0].title)).toBeVisible();
-      await expect(navLink(page, target.title).or(page.locator('nav a').filter({ hasText: target.title })).first())
-        .toHaveAttribute('aria-current', /page|true/);
-      await expect(page.locator('nav a[aria-current]')).toHaveCount(1);
-    }
+    await browse(page, isMobile);
+    expect(problems).toEqual([]);
+  });
 
-    await projectLink(page).click();
+  test('every tab lists its own items', async ({ page, open, problems }) => {
+    await open('/');
+    const sections = [
+      ...projectsPage.groups.map((group) => [group, inGroup(group)]),
+      ['Career', careerCards],
+      ['Home', [{ title: fullName }, ...caseStudies]],
+    ];
+    for (const [name, cards] of sections) {
+      await tab(page, name).click();
+      await expect(currentTab(page)).toHaveCount(1);
+      await expect(currentTab(page)).toHaveText(name);
+      await expect(currentTab(page)).toBeInViewport({ ratio: 1 });
+      await expect(title(page)).toHaveText(cards[0].title);
+      expect(await page.locator('.tile:visible').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label'))))
+        .toEqual(cards.map((card) => (card.tileLabel ? `${card.tileLabel}: ${card.title}` : card.title)));
+    }
+    expect(problems).toEqual([]);
+  });
+
+  test('up and down change the tab', async ({ page, open, isMobile }) => {
+    test.skip(isMobile, 'phones have no arrow keys');
+    await open('/');
+    const names = ['Home', ...projectsPage.groups, 'Career', 'Home'];
+    for (const name of names.slice(1)) {
+      await page.keyboard.press('ArrowDown');
+      await expect(currentTab(page)).toHaveText(name);
+    }
+    await page.keyboard.press('ArrowUp');
+    await expect(currentTab(page)).toHaveText('Career');
+  });
+
+  test('case study opens, scrolls to the top and leads back', async ({ page, open, problems }) => {
+    await open('/');
+    await tile(page, project.title).click();
+    await caseStudyLink(page).click();
     await expect(page).toHaveURL(at(projectRoute));
     await expect(heading(page, project.blogSections[0].title)).toBeVisible();
     await expect.poll(() => page.evaluate(() => scrollY), 'new page starts at the top').toBe(0);
-    await expect(page.locator('nav a[aria-current]')).toHaveText(projectsPage.title);
+    await expect(currentTab(page)).toHaveText(project.group);
 
-    await page.goBack();
-    await expect(page).toHaveURL(at(projectsRoute));
-    await expect(heading(page, projectsPage.cards[1].title)).toBeVisible();
-    await page.goForward();
+    await page.keyboard.press('Escape');
+    await expect(page, 'back where it was opened').toHaveURL(at('/', project.slug));
+    await expect(title(page)).toHaveText(project.title);
+
+    await tile(page, project.title).click(); // Pressing the selected tile opens it too.
     await expect(page).toHaveURL(at(projectRoute));
-    await expect(heading(page, project.blogSections[0].title)).toBeVisible();
-
     await page.reload();
     await booted(page);
     await expect(heading(page, project.blogSections[0].title)).toBeVisible();
 
-    await page.getByRole('link', { name: `Back to ${projectsPage.title}` }).click();
-    await expect(page).toHaveURL(at(projectsRoute));
+    await page.goBack();
+    await expect(title(page)).toHaveText(project.title);
+    await page.goForward();
+    await expect(heading(page, project.blogSections[0].title)).toBeVisible();
     expect(problems).toEqual([]);
   });
 
-  test('title, canonical and robots follow in-app navigation', async ({ page, open, isMobile }) => {
+  test('case study opened from a search result leads back to the projects', async ({ page, open }) => {
+    await open(projectRoute);
+    await backLink(page).click();
+    await expect(page).toHaveURL(at(projectsRoute, project.slug));
+    await expect(title(page)).toHaveText(project.title);
+  });
+
+  test('an address with an item opens on it', async ({ page, open }) => {
+    const card = inGroup(secondGroup).at(-1);
+    await open(projectsRoute);
+    await tab(page, secondGroup).click();
+    await tile(page, card.title).click();
+    await page.reload();
+    await booted(page);
+    await expect(title(page)).toHaveText(card.title);
+
+    await page.goto('about:blank');
+    await open(`${projectsRoute}/#no-such-item`);
+    await expect(title(page), 'an unknown item falls back to the first').toHaveText(inGroup(firstGroup)[0].title);
+  });
+
+  test('title, canonical and robots follow in-app navigation', async ({ page, open }) => {
     await open('/nope');
-    await openMenu(page, isMobile);
-    await navLink(page, projectsPage.title).click();
+    await tab(page, firstGroup).click();
     await expect.soft(page).toHaveTitle(new RegExp(`^${projectsPage.title}`));
-    await projectLink(page).click();
+    await tile(page, project.title).click();
+    if (page.url().endsWith(`#${project.slug}`)) await caseStudyLink(page).click();
     await expect(page).toHaveURL(at(projectRoute));
     await expect.soft(page).toHaveTitle(new RegExp(`^${project.title}`));
     const head = await readHead(page);
     expect.soft(head.canonical).toEqual([publicUrl(projectRoute)]);
     expect.soft(head.robots.join(), 'noindex is gone').not.toContain('noindex');
   });
-
-  test('menu button opens and closes the drawer', async ({ page, open, isMobile }) => {
-    await open('/');
-    const link = navLink(page, projectsPage.title);
-    const closed = async () => {
-      await expect(page.locator('nav a').filter({ hasText: projectsPage.title })).not.toBeInViewport();
-      // Off screen is not enough: the Tab key would still land on invisible links.
-      await expect.soft(link, 'closed drawer is out of the tab order').toBeHidden();
-    };
-
-    if (!isMobile) {
-      await expect(link).toBeInViewport();
-      await menuButton(page).click();
-    }
-    await closed();
-    await menuButton(page).click();
-    await expect(link).toBeInViewport({ ratio: 1 });
-
-    if (isMobile) await page.mouse.click(345, 600); // the page behind the drawer
-    else await menuButton(page).click();
-    await closed();
-
-    if (isMobile) {
-      await openMenu(page, isMobile);
-      await link.click();
-      await expect(page).toHaveURL(at(projectsRoute));
-      await closed();
-    }
-  });
 });
 
-test.describe('theme', () => {
-  // Compares brightness, so palette changes do not matter.
-  const theme = (page) => page.evaluate(() => {
-    const [r, g, b] = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g).map(Number);
-    return (r + g + b) / 3 < 128 ? 'dark' : 'light';
-  });
-  /** Notes the theme of every frame from the first one, prerendered markup included. */
-  const recordThemes = (page) => page.addInitScript(() => {
-    window.__themes = [];
-    const sample = () => {
-      const color = document.body && getComputedStyle(document.body).backgroundColor;
-      const parts = color?.match(/[\d.]+/g).map(Number);
-      if (parts && parts[3] !== 0) {
-        const name = (parts[0] + parts[1] + parts[2]) / 3 < 128 ? 'dark' : 'light';
-        if (window.__themes.at(-1) !== name) window.__themes.push(name);
-      }
-      requestAnimationFrame(sample);
-    };
-    sample();
-  });
+test('every panel fits the screen or scrolls', async ({ page, open }) => {
+  for (const route of ['/', projectsRoute, `/card/${careerPages[0].endpoint}`]) {
+    await open(route);
+    const cut = await page.evaluate(() => [...document.querySelectorAll('.tile')].flatMap((one) => {
+      if (!one.hasAttribute('aria-current')) one.click();
+      const panels = document.querySelector('.panels');
+      const row = one.closest('.tiles').getBoundingClientRect();
+      const box = panels.getBoundingClientRect();
+      const fits = box.top >= row.bottom - 1 && box.bottom <= innerHeight + 1 && panels.scrollWidth <= panels.clientWidth;
+      return fits ? [] : [one.getAttribute('aria-label')];
+    }));
+    expect.soft(cut, route).toEqual([]);
+  }
+});
 
-  test('toggle is remembered and never flashes the other theme', async ({ page, open }) => {
-    await recordThemes(page);
+test('resume opens in a new tab', async ({ page, open, external }) => {
+  await open('/');
+  expect(external).toEqual([]);
+  const link = page.getByRole('link', { name: /view resume/i });
+  await expect(link).toHaveAttribute('href', data.mainPage.resume.learnMoreUrl);
+  await expect(link).toHaveAttribute('target', '_blank');
+});
+
+test.describe('backdrop', () => {
+  const layer = (page) => page.locator('.backdrop > .is-on');
+  const clip = caseStudies.find((card) => card.blogSections.some((section) => section.videoUrl));
+
+  test('is the picture of the selected item', async ({ page, open }) => {
     await open('/');
-    expect(await theme(page)).toBe('light');
-    for (const expected of ['dark', 'light']) {
-      await themeButton(page).click();
-      await expect.poll(() => theme(page)).toBe(expected);
-      await page.reload();
-      await booted(page);
-      await expect(themeButton(page)).toHaveCount(1);
-      expect(await page.evaluate(() => window.__themes)).toEqual([expected]);
-    }
+    await expect(layer(page)).toHaveAttribute('src', data.mainPage.imageRoute);
+    await tile(page, clip.title).click();
+    await expect(layer(page)).toHaveCount(1);
+    await expect(layer(page)).toHaveAttribute('src', clip.imageUrl);
+    await page.waitForTimeout(2_500);
+    await expect(page.locator('.backdrop video'), 'no clip with reduced motion').toHaveCount(0);
   });
 
-  test.describe('with a dark operating system', () => {
-    test.use({ colorScheme: 'dark' });
+  test.describe('with motion', () => {
+    test.use({ contextOptions: { reducedMotion: 'no-preference' } });
 
-    test('first visit is dark, an explicit choice wins', async ({ page, open }) => {
-      await recordThemes(page);
+    test('plays a clip after a moment, and only for the selected item', async ({ page, open }) => {
       await open('/');
-      expect(await page.evaluate(() => window.__themes)).toEqual(['dark']);
-      await themeButton(page).click();
-      await expect.poll(() => theme(page)).toBe('light');
-      await page.reload();
-      await booted(page);
-      expect(await page.evaluate(() => window.__themes)).toEqual(['light']);
+      await tile(page, clip.title).click();
+      await expect(page.locator('.backdrop video')).toHaveAttribute('src', clip.blogSections.find((section) => section.videoUrl).videoUrl);
+      await tile(page, fullName).click();
+      await expect(page.locator('.backdrop video')).toHaveCount(0);
     });
   });
-});
-
-test('project filters select, combine and clear', async ({ page, open }) => {
-  await open(projectsRoute);
-  const titles = projectsPage.cards.map((card) => card.title);
-  const shown = () => page.getByRole('heading').allInnerTexts()
-    .then((all) => all.map((text) => text.trim()).filter((text) => titles.includes(text)));
-  const matching = (...tags) => projectsPage.cards
-    .filter((card) => card.tags.some((tag) => tags.includes(tag))).map((card) => card.title);
-  // The filter bar comes before the cards, which repeat the same tags.
-  const filter = (tag) => page.getByText(tag, { exact: true }).first();
-  const [first, second] = ['SQLite', 'Python'];
-
-  await expect.poll(shown).toEqual(titles);
-  await filter(first).click();
-  await expect.poll(shown).toEqual(matching(first));
-  await filter(second).click();
-  await expect.poll(shown, 'projects with any selected tag').toEqual(matching(first, second));
-  await filter(first).click();
-  await expect.poll(shown).toEqual(matching(second));
-  await page.getByRole('button', { name: /clear/i }).click();
-  await expect.poll(shown).toEqual(titles);
-});
-
-test('resume button scrolls to the resume, which loads on demand', async ({ page, open, external }) => {
-  await open('/');
-  const resume = page.locator('#resume');
-  await expect(resume.locator('iframe')).toHaveCount(0);
-  expect(external).toEqual([]);
-
-  await page.getByRole('link', { name: /view resume/i }).click();
-  await expect(page).toHaveURL(/#resume$/);
-  await expect(resume.locator('iframe')).toHaveAttribute('src', data.mainPage.resume.embedUrl);
-  await expect(resume.locator('iframe')).toHaveAttribute('title', /resume/i);
-  await expect.poll(() => external.some((url) => url.startsWith(data.mainPage.resume.embedUrl))).toBe(true);
-  // Fully below the fixed app bar, and near the top of the screen.
-  await expect.poll(async () => {
-    const [bar, box] = [await page.getByRole('banner').boundingBox(), await resume.boundingBox()];
-    return box.y >= bar.y + bar.height - 1 && box.y < page.viewportSize().height / 2;
-  }).toBe(true);
 });
 
 test.describe('videos', () => {
@@ -187,6 +225,8 @@ test.describe('videos', () => {
     if (videos.length < 2) continue;
 
     test(`videos of ${card.slug} load when scrolled to`, async ({ page, open }) => {
+      // Low enough that two clips never share the screen.
+      await page.setViewportSize({ width: page.viewportSize().width, height: 600 });
       const requested = new Set();
       page.on('request', (request) => {
         const { pathname } = new URL(request.url());
@@ -195,7 +235,7 @@ test.describe('videos', () => {
       const name = (url) => url.replace(/\.\w+$/, '');
 
       await open(`${projectsRoute}/${card.slug}`);
-      const players = page.locator('video');
+      const players = page.locator('main video');
       await expect(players).toHaveCount(videos.length);
       for (const player of await players.all()) await expect(player).toHaveAttribute('poster', /\S/);
 
