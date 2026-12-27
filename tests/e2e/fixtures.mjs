@@ -2,6 +2,12 @@ import { test as base, expect } from '@playwright/test';
 
 export { expect };
 
+const rememberPrerendered = () => {
+  document.addEventListener('DOMContentLoaded', () => {
+    window.__prerendered = document.querySelector('#app > *');
+  });
+};
+
 export const test = base.extend({
   /** Requests that left the site. They are answered with a stub, so nothing reaches the network. */
   external: [async ({ context, baseURL }, use) => {
@@ -30,13 +36,15 @@ export const test = base.extend({
     await use(problems);
   },
 
-  /** Opens a route and waits until the live app has replaced the prerendered markup. */
+  /** Opens a route and leaves the start of the app to the page. */
+  visit: async ({ page }, use) => {
+    await page.addInitScript(rememberPrerendered);
+    await use((route) => page.goto(route));
+  },
+
+  /** Opens a route, starts the app and waits until the live app has replaced the prerendered markup. */
   open: async ({ page }, use) => {
-    await page.addInitScript(() => {
-      document.addEventListener('DOMContentLoaded', () => {
-        window.__prerendered = document.querySelector('#app > *');
-      });
-    });
+    await page.addInitScript(rememberPrerendered);
     await use(async (route) => {
       const response = await page.goto(route);
       await booted(page);
@@ -45,7 +53,16 @@ export const test = base.extend({
   },
 });
 
+/** True once the live app has replaced the prerendered markup. Needs a page opened by one of the fixtures. */
+export const isBooted = (page) => page.evaluate(() => window.__prerendered !== undefined && !window.__prerendered?.isConnected);
+
 export async function booted(page) {
+  // Touch devices keep the static page until the visitor does something; see index.html.
+  await page.waitForLoadState('load');
+  await page.waitForFunction(() => {
+    window.dispatchEvent(new Event('scroll'));
+    return !window.__prerendered?.isConnected;
+  }, undefined, { timeout: 30_000, polling: 100 });
   await page.waitForFunction(() => {
     const app = document.querySelector('#app');
     return window.__prerendered !== undefined && !window.__prerendered?.isConnected

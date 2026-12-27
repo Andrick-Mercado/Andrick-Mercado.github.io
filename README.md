@@ -77,6 +77,8 @@ Andrick-Mercado.github.io/
 
 `PersonalPortfolio.Library` is a Razor class library split into `Domain` (models), `Application` (service abstractions such as `IProfileService`), and `Infrastructure` (data access such as `WebDatabaseService` and `WebsiteRepo`). `AddBlazorLibraryAsync` eagerly initializes the website repository over HTTP, registers it as a singleton alongside `IProfileService`, and adds Blazored.LocalStorage as a singleton. Initializing the repository during startup means content is available before the first component renders, which is what makes the prerendered output meaningful.
 
+On touch devices the app does not boot when a page loads, because that blocks a phone's main thread for seconds. The script at the end of `wwwroot/index.html` downloads the app in the background and boots it on the first scroll, key press or tap. The prerendered page handles links, the menu and the theme button itself until then. Pages the static HTML cannot stand in for (an address with a query string, a video on the first screen, a page that was not prerendered) boot right away, as every page does on a desktop.
+
 ## Getting started
 
 ### Prerequisites
