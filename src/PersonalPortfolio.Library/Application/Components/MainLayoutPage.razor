@@ -1,6 +1,16 @@
 ﻿@using PersonalPortfolio.Library.Domain.Mappers
 @inherits LayoutComponentBase
 
+@* Must stay above the layout. The theme's CSS variables size the app bar and set the fonts, so a browser that
+   paints the prerendered page before it has parsed them shows an unstyled page that then jumps. *@
+<MudThemeProvider @bind-IsDarkMode="@IsDarkCurrentTheme" Theme="@_currentTheme"/>
+@* Renders the dark palette scoped to :root.mud-preload-dark so the prerendered snapshot can be shown
+   in dark mode by the pre-paint script in index.html, before this app has booted. *@
+@if (_isPrerendering)
+{
+    <MudThemeProvider Theme="@_preloadDarkTheme" IsDarkMode="true" ObserveSystemDarkModeChange="false" DefaultScrollbar="true"/>
+}
+
 @if (_hasLoaded is false)
 {
     <MudLayout>
@@ -83,12 +93,4 @@ else
     </MudLayout>
 }
 
-
-<MudThemeProvider @bind-IsDarkMode="@IsDarkCurrentTheme" Theme="@_currentTheme"/>
-@* Renders the dark palette scoped to :root.mud-preload-dark so the prerendered snapshot can be shown
-   in dark mode by the pre-paint script in index.html, before this app has booted. *@
-@if (_isPrerendering)
-{
-    <MudThemeProvider Theme="@_preloadDarkTheme" IsDarkMode="true" ObserveSystemDarkModeChange="false" DefaultScrollbar="true"/>
-}
 <MudPopoverProvider/>
