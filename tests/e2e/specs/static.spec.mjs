@@ -1,12 +1,11 @@
-// The files as crawlers and visitors without JavaScript get them. No app is started here.
+// The files as crawlers and visitors without JavaScript get them. No script runs here.
 import { test, expect, readHead, expectHead } from '../fixtures.mjs';
-import { routes, dataRoutes, pages, sitemap, publicUrl, landmarkText, normalize } from '../site.mjs';
+import { routes, pages, sitemap, publicUrl, landmarkText, normalize } from '../site.mjs';
 
 test.use({ javaScriptEnabled: false });
 
-test('sitemap, prerender list and websiteData.json name the same routes', () => {
-  expect([...routes].sort()).toEqual([...dataRoutes].sort());
-  expect(sitemap.map(normalize).sort()).toEqual([...dataRoutes].sort());
+test('sitemap and websiteData.json name the same routes', () => {
+  expect(sitemap.map(normalize).sort()).toEqual([...routes].sort());
 });
 
 test('every project is listed under a tab of its page', () => {
@@ -46,14 +45,13 @@ test('without JavaScript every project can be read', async ({ page }) => {
 });
 
 for (const route of routes) {
-  test(`prerendered ${route}`, async ({ page, request }) => {
+  test(`static ${route}`, async ({ page, request }) => {
     const response = await page.goto(route);
     expect(response.status()).toBe(200);
 
     await expect(page.getByRole('heading', { name: landmarkText(route) }).first()).toBeVisible();
     const text = await page.locator('body').innerText();
     expect.soft(text.length, 'amount of text').toBeGreaterThan(300);
-    expect.soft(text, 'no loading placeholders').not.toContain('Loading...');
     await expect.soft(page.getByRole('heading', { level: 1 }), 'one h1').toHaveCount(1, { timeout: 2_000 });
 
     const head = await readHead(page);

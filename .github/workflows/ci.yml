@@ -34,23 +34,20 @@ jobs:
           restore-keys: |
             nuget-${{ runner.os }}-
 
-      - name: Restore workloads
-        run: dotnet workload restore
-
       - name: Restore
         run: dotnet restore
 
       - name: Build
         run: dotnet build src/PersonalPortfolio.Blazor/PersonalPortfolio.Blazor.csproj -c Release --no-restore
 
-      - name: Publish
-        run: dotnet publish src/PersonalPortfolio.Blazor/PersonalPortfolio.Blazor.csproj -c Release -o prerender/output --nologo --no-restore
+      - name: Generate site
+        run: dotnet run --project src/PersonalPortfolio.Blazor/PersonalPortfolio.Blazor.csproj -c Release --no-build -- output
 
-      - name: Upload publish artifact
+      - name: Upload generated site
         uses: actions/upload-artifact@v7
         with:
           name: published-site
-          path: prerender/output
+          path: output
           retention-days: 1
 
   ui-tests:
@@ -61,11 +58,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Download publish artifact
+      - name: Download generated site
         uses: actions/download-artifact@v8
         with:
           name: published-site
-          path: prerender/output
+          path: output
 
       - name: Setup Node
         uses: actions/setup-node@v6
@@ -73,18 +70,6 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: tests/e2e/package-lock.json
-
-      - name: Setup Chrome
-        id: chrome
-        uses: browser-actions/setup-chrome@v2
-        with:
-          chrome-version: stable
-
-      - name: Prerender Blazor client
-        working-directory: prerender
-        env:
-          PUPPETEER_EXECUTABLE_PATH: ${{ steps.chrome.outputs.chrome-path }}
-        run: npx --yes react-snap
 
       - name: Install test dependencies
         working-directory: tests/e2e
@@ -101,7 +86,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: prerendered-site
-          path: prerender/output/wwwroot
+          path: output
           if-no-files-found: error
           retention-days: 1
 

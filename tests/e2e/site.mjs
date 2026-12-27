@@ -1,11 +1,11 @@
 // Everything the suite knows about the site is read from the repository, so adding a page to
-// websiteData.json, sitemap.xml and prerender/package.json is enough to have it tested.
+// websiteData.json and sitemap.xml is enough to have it tested.
 import fs from 'node:fs';
 import path from 'node:path';
-import { REPO_ROOT, SITE_ROOT } from './env.mjs';
+import { SITE_ROOT } from './env.mjs';
 
 if (!fs.existsSync(path.join(SITE_ROOT, 'index.html'))) {
-  throw new Error(`No index.html in ${SITE_ROOT}. Publish and prerender the site first, or set SITE_ROOT.`);
+  throw new Error(`No index.html in ${SITE_ROOT}. Generate the site first, or set SITE_ROOT.`);
 }
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
@@ -15,8 +15,6 @@ export const normalize = (route) => {
   const { pathname } = new URL(route, 'http://localhost');
   return pathname.replace(/\/+$/, '') || '/';
 };
-
-export const routes = readJson(path.join(REPO_ROOT, 'prerender/package.json')).reactSnap.include.map(normalize);
 
 // The published copies, because those are what visitors and crawlers get.
 const database = readJson(path.join(SITE_ROOT, 'database/websiteData.json'));
@@ -28,7 +26,7 @@ export const sitemap = [...fs.readFileSync(path.join(SITE_ROOT, 'sitemap.xml'), 
 
 export const pages = data.otherPages;
 export const projectsPage = pages.find((page) => page.pageFormat === 'Project');
-export const dataRoutes = ['/', ...pages.flatMap((page) => [
+export const routes = ['/', ...pages.flatMap((page) => [
   `/card/${page.endpoint}`,
   ...page.cards.filter((card) => card.slug).map((card) => `/card/${page.endpoint}/${card.slug}`),
 ])];

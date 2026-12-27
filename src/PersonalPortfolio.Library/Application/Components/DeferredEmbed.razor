@@ -1,40 +1,21 @@
-@using PersonalPortfolio.Library.Domain
-
-<div @ref="_container" class="deferred-embed @Class" style="@BoxStyle">
-    @if (_isMounted)
-    {
-        <iframe class="deferred-embed__frame" src="@Src" title="@Title"
-                loading="lazy" allow="@Allow" allowfullscreen></iframe>
-    }
-    else
-    {
-        <MudSkeleton SkeletonType="SkeletonType.Rectangle" Animation="Animation.Wave"
-                     Class="deferred-embed__skeleton" Width="100%" Height="100%"/>
-
-        <MudStack Class="deferred-embed__prompt pa-6" AlignItems="AlignItems.Center"
-                  Justify="Justify.Center" Spacing="3">
-            <MudIcon Icon="@Icon" Color="Color.Primary" Size="Size.Large"/>
-            <MudText Typo="Typo.subtitle1" Align="Align.Center"><b>@Title</b></MudText>
-            @if (string.IsNullOrEmpty(Description) is false)
-            {
-                <MudText Typo="Typo.body2" Color="Color.Secondary" Align="Align.Center">@Description</MudText>
-            }
-            <MudStack Row="true" Spacing="2" Class="flex-wrap justify-center">
-                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@ActionIcon"
-                           OnClick="Mount">@ActionText</MudButton>
-                @if (string.IsNullOrEmpty(DownloadUrl) is false)
-                {
-                    <MudButton Variant="Variant.Outlined" Color="Color.Primary"
-                               StartIcon="@Icons.Material.Filled.Download"
-                               Href="@DownloadUrl" Target="_blank">Download<span class="mud-sr-only"> @Title</span></MudButton>
-                }
-                @if (string.IsNullOrEmpty(OpenUrl) is false)
-                {
-                    <MudButton Variant="Variant.Text" Color="Color.Primary"
-                               StartIcon="@Icons.Material.Filled.OpenInNew"
-                               Href="@OpenUrl" Target="_blank">Open in new tab<span class="mud-sr-only">: @Title</span></MudButton>
-                }
-            </MudStack>
-        </MudStack>
-    }
+@* Holds a third-party page back until the reader gets to it: each one pulls in megabytes of scripts.
+   js/media.js puts the iframe in when the box scrolls into view or its button is pressed. *@
+<div class="embed" data-embed="@Src" data-embed-title="@Title">
+    <p class="embed__title">@Title</p>
+    <p>@Description</p>
+    <div class="pills">
+        <button class="pill pill--main" type="button">@ActionText</button>
+        @if (string.IsNullOrEmpty(OpenUrl) is false)
+        {
+            <a class="pill" href="@OpenUrl" target="_blank" rel="noopener">Open in new tab<span class="sr-only">: @Title</span></a>
+        }
+    </div>
 </div>
+
+@code {
+    [Parameter, EditorRequired] public string Src { get; set; } = default!;
+    [Parameter] public string Title { get; set; }
+    [Parameter] public string Description { get; set; }
+    [Parameter] public string ActionText { get; set; }
+    [Parameter] public string OpenUrl { get; set; }
+}

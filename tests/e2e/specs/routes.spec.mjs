@@ -1,4 +1,4 @@
-// The running app on every route.
+// Every route in a browser.
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, readHead, expectHead } from '../fixtures.mjs';
 import { routes, publicUrl, landmarkText } from '../site.mjs';
@@ -15,8 +15,8 @@ async function expectAccessible(page) {
 }
 
 for (const route of routes) {
-  test(`boots ${route}`, async ({ page, open, problems, external }) => {
-    const response = await open(route);
+  test(`opens ${route}`, async ({ page, problems, external }) => {
+    const response = await page.goto(route);
     expect(response.status()).toBe(200);
     await expect(page.getByRole('heading', { name: landmarkText(route) }).first()).toBeVisible();
 
@@ -29,17 +29,16 @@ for (const route of routes) {
     expect(problems).toEqual([]);
   });
 
-  test(`accessible ${route}`, async ({ page, open }) => {
-    await open(route);
+  test(`accessible ${route}`, async ({ page }) => {
+    await page.goto(route);
     await expectAccessible(page);
   });
 }
 
 for (const route of ['/nope', '/card/nope', '/card/projects/nope']) {
-  test(`unknown address ${route}`, async ({ page, open }) => {
-    expect((await open(route)).status()).toBe(404);
+  test(`unknown address ${route}`, async ({ page }) => {
+    expect((await page.goto(route)).status()).toBe(404);
     await expect.soft(page.getByText(/not found|nothing at this address|doesn.t exist/i).first()).toBeVisible();
-    await expect.soft(page.locator('.mud-skeleton'), 'no endless skeleton').toHaveCount(0);
 
     const head = await readHead(page);
     expect.soft(head.title, 'one title').toHaveLength(1);

@@ -1,38 +1,27 @@
 @inherits LayoutComponentBase
-@using PersonalPortfolio.Library.Domain
-
-@* Ahead of the layout so the prerendered HTML never paints before the palette and size variables
-   it depends on have been parsed. *@
-<MudThemeProvider Theme="@ThemeManager.Theme" IsDarkMode="true" ObserveSystemDarkModeChange="false"/>
 
 <a class="skip-link" href="#main-content">Skip to main content</a>
 
-@if (State.IsBrowsing)
-{
-    <MudHotkey Key="JsKey.ArrowDown" OnHotkeyPressed="@(() => StepTab(1))"/>
-    <MudHotkey Key="JsKey.ArrowUp" OnHotkeyPressed="@(() => StepTab(-1))"/>
-}
+@* Filled by js/console.js with the picture or clip of the selected item. *@
+<div class="backdrop" aria-hidden="true"></div>
+<div class="backdrop-shade" aria-hidden="true"></div>
 
-<BackdropLayers/>
-
-<div class="@(State.IsBrowsing ? "console console--browsing" : "console")">
-    <MudAppBar Fixed="false" Elevation="0" Gutters="false" Class="console__bar">
-        <MudLink Href="/" Underline="Underline.None" aria-label="@($"{_name}, home")">
-            <MudAvatar Class="console__portrait"><MudImage Src="@_portrait" Alt="" Width="40" Height="40"/></MudAvatar>
-        </MudLink>
+<div class="console">
+    <header class="console__bar">
+        <a class="console__portrait" href="/" aria-label="@($"{_name}, home")">
+            <img src="@_portrait" alt="" width="40" height="40"/>
+        </a>
         <nav class="tabs" aria-label="Main">
             @foreach (var tab in _tabs)
             {
-                <MudButton @key="tab.Id" Ripple="false" Href="@tab.Url" OnClick="@(() => State.PressTab(tab.Id))"
-                           aria-current="@(tab.Id == State.Tab ? "page" : null)">@tab.Label</MudButton>
+                <a href="@tab.Url" data-tab-link="@tab.Id">@tab.Label</a>
             }
         </nav>
-        <MudText Typo="Typo.h6" HtmlTag="span" Class="console__clock" title="Time in San Diego">@_time</MudText>
-    </MudAppBar>
+        @* The script writes the time, which must not be part of the HTML. *@
+        <span class="console__clock" title="Time in San Diego"></span>
+    </header>
 
     <main id="main-content" tabindex="-1">
         @Body
     </main>
 </div>
-
-<MudPopoverProvider/>

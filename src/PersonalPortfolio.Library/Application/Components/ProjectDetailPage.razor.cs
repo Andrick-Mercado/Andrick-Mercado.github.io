@@ -1,7 +1,5 @@
 using Microsoft.AspNetCore.Components;
-using MudBlazor;
 using PersonalPortfolio.Library.Domain;
-using PersonalPortfolio.Library.Domain.Mappers;
 using PersonalPortfolio.Library.Infrastructure;
 using PersonalPortfolio.Library.Infrastructure.Extensions;
 
@@ -11,18 +9,10 @@ public partial class ProjectDetailPage
 {
     private Card _project;
     private OtherPages _parentPage;
-    private bool _hasLoaded;
 
     [Parameter] public string PageEndpoint { get; set; } = default!;
     [Parameter] public string Slug { get; set; } = default!;
     [Inject] private IWebsiteRepo WebsiteRepo { get; set; } = default!;
-    [Inject] private NavigationManager Navigation { get; set; } = default!;
-    [Inject] private ConsoleState State { get; set; } = default!;
-
-    /// <summary>The tile it was opened from, on the home page or in the project list.</summary>
-    private string BackUrl => State.LastTile?.EndsWith($"#{_project.Slug}") is true
-        ? State.LastTile
-        : $"{RouteMapper.GetAllCardsRoute(_parentPage.Endpoint)}#{_project.Slug}";
 
     // The subtitle ("Unity · 3D Multiplayer") says what a name like "SpaceCraft" does not, but only
     // helps while the whole title still fits a search result.
@@ -53,15 +43,10 @@ public partial class ProjectDetailPage
     protected override async Task OnParametersSetAsync()
     {
         var websiteData = await WebsiteRepo.GetWebsiteData();
-        _parentPage = websiteData?.OtherPages
-            .FirstOrDefault(x => string.Equals(x.Endpoint, PageEndpoint, StringComparison.OrdinalIgnoreCase) && x.PageFormat == CardType.Project);
-        _project = _parentPage?.Cards
-            .FirstOrDefault(c => string.Equals(c.Slug, Slug, StringComparison.OrdinalIgnoreCase));
-
-        _hasLoaded = true;
-        if (_project is not null)
-            State.ShowPage(ConsoleContent.GetId(_project.Group ?? string.Empty), new Backdrop(_project.ImageUrl));
-        StateHasChanged();
+        _parentPage = websiteData.OtherPages
+            .First(x => string.Equals(x.Endpoint, PageEndpoint, StringComparison.OrdinalIgnoreCase) && x.PageFormat == CardType.Project);
+        _project = _parentPage.Cards
+            .First(c => string.Equals(c.Slug, Slug, StringComparison.OrdinalIgnoreCase));
     }
 
     // Normalize common external URLs (e.g. convert YouTube watch links to embed links)
@@ -128,13 +113,6 @@ public partial class ProjectDetailPage
     private static bool IsLocalDocument(string url)
         => string.IsNullOrEmpty(url) is false
            && url.StartsWith("http", StringComparison.OrdinalIgnoreCase) is false;
-
-    private static string GetEmbedIcon(string url)
-    {
-        if (IsYouTube(url)) return Icons.Material.Filled.PlayArrow;
-        if (IsItch(url)) return Icons.Material.Filled.SportsEsports;
-        return IsLocalDocument(url) ? Icons.Material.Filled.AutoGraph : Icons.Material.Filled.OpenInNew;
-    }
 
     private static string GetEmbedActionText(string url)
     {

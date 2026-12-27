@@ -7,7 +7,6 @@ namespace PersonalPortfolio.Library.Application.Components;
 
 public partial class DisplayAllCardsPage
 {
-    private bool _hasLoaded;
     private OtherPages _currentPage;
     private IReadOnlyList<ConsoleRow> _rows = [];
     private string _initialItem;
@@ -42,9 +41,7 @@ public partial class DisplayAllCardsPage
     {
         var websiteData = await WebsiteRepo.GetWebsiteData();
         _currentPage = websiteData.OtherPages
-            .FirstOrDefault(x => string.Equals(x.Endpoint, ClientRouteName, StringComparison.OrdinalIgnoreCase));
-        _hasLoaded = true;
-        if (_currentPage is null) return;
+            .First(x => string.Equals(x.Endpoint, ClientRouteName, StringComparison.OrdinalIgnoreCase));
 
         var isProjects = _currentPage.PageFormat is CardType.Project;
         _rows = isProjects ? ConsoleContent.ProjectRows(_currentPage) : [ConsoleContent.CareerRow(websiteData)];

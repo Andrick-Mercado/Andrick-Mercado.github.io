@@ -12,8 +12,3 @@
 
     <ConsoleStage Rows="@_rows" Url="@route" Heading="@_currentPage.Title" InitialItem="@_initialItem"/>
 }
-else if (_hasLoaded)
-{
-    <SeoHead Title="@($"Page not found — {SeoConstants.SiteName}")" NoIndex="true"/>
-    <NotFoundContent Message="There is no page at this address. It may have moved, or the link may be mistyped."/>
-}

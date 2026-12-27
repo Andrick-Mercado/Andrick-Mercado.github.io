@@ -11,7 +11,7 @@ const root = path.resolve(process.argv[2] ?? SITE_ROOT);
 const port = Number(process.argv[3] ?? PORT);
 
 if (!fs.existsSync(path.join(root, 'index.html'))) {
-  console.error(`No index.html in ${root}. Publish and prerender the site first, or set SITE_ROOT.`);
+  console.error(`No index.html in ${root}. Generate the site first, or set SITE_ROOT.`);
   process.exit(1);
 }
 

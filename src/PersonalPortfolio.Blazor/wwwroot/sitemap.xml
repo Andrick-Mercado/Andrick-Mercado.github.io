@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Routes mirror websiteData.json: one entry per otherPages endpoint and per card with a
-     slug. Keep this file and the react-snap "include" list in prerender/package.json in sync
+     slug. Keep this file in sync
      when pages or project slugs are added or removed. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
