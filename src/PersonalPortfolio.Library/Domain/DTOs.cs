@@ -1,19 +1,11 @@
-﻿using System.Text.Json.Serialization;
+using System.Text.Json.Serialization;
 
 namespace PersonalPortfolio.Library.Domain;
 
 public class WebsiteDatabaseData
 {
-    public Configurations Configurations { get; set; }
     public PersonalInformation PersonalInformation { get; set; }
     public WebsiteData WebsiteData { get; set; }
-}
-
-public class Configurations
-{
-    public WebsiteTheme WebsiteTheme { get; set; }
-
-    public bool EnableDarkMode { get; set; }
 }
 
 public class PersonalInformation
@@ -71,13 +63,22 @@ public class OtherPages
     public Icon Icon { get; set; }
 
     public List<Card> Cards { get; set; }
-    public List<string> FilterTags { get; set; } = [];
+
+    /// <summary>Tabs that a project page is split into, in display order.</summary>
+    public List<string> Groups { get; set; } = [];
 }
 
 public class Card
 {
     public string Name { get; set; }
     public string Title { get; set; }
+
+    /// <summary>The tab a project is listed under: one of <see cref="OtherPages.Groups" />.</summary>
+    public string Group { get; set; }
+
+    /// <summary>Text on the tile of a job or degree, which has no picture of its own.</summary>
+    public string TileLabel { get; set; }
+
     public string Subtitle { get; set; }
     public string Period { get; set; }
     public string Body { get; set; }
@@ -129,21 +130,12 @@ public enum BlogSectionType
 
 #region Enums
 
-[JsonConverter(typeof(JsonStringEnumConverter<WebsiteTheme>))]
-public enum WebsiteTheme
-{
-    Blue,
-    Green
-}
-
 [JsonConverter(typeof(JsonStringEnumConverter<CardType>))]
 public enum CardType
 {
     Experience,
     Education,
-    Project,
-    ExternalLink,
-    Pdf
+    Project
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<Icon>))]

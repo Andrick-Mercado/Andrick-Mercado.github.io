@@ -25,37 +25,13 @@ for (const route of routes) {
 
     const { width } = page.viewportSize();
     expect.soft(await page.evaluate(() => document.documentElement.scrollWidth), 'page width').toBeLessThanOrEqual(width);
-    const clipped = await page.getByRole('toolbar').evaluateAll((bars) => bars.flatMap((bar) => {
-      const box = bar.getBoundingClientRect();
-      return [...bar.querySelectorAll('*')]
-        .filter((element) => element.childElementCount === 0 && element.textContent.trim())
-        .filter((element) => {
-          const { top, bottom, height } = element.getBoundingClientRect();
-          return height > 0 && (top < box.top - 1 || bottom > box.bottom + 1);
-        })
-        .map((element) => element.textContent.trim());
-    }));
-    expect.soft(clipped, 'text that does not fit its toolbar').toEqual([]);
-
     expect.soft(external, 'third-party requests before any interaction').toEqual([]);
     expect(problems).toEqual([]);
   });
 
-  test(`accessible ${route} (light)`, async ({ page, open }) => {
+  test(`accessible ${route}`, async ({ page, open }) => {
     await open(route);
     await expectAccessible(page);
-  });
-
-  test.describe('dark', () => {
-    test.use({ colorScheme: 'dark' });
-
-    test(`accessible ${route} (dark)`, async ({ page, open, isMobile }) => {
-      test.skip(isMobile, 'the desktop layout shows the same colours and more');
-      // The stored preference, so this does not depend on the theme of the operating system.
-      await page.addInitScript(() => localStorage.setItem('Preferences', '{"DarkMode":true}'));
-      await open(route);
-      await expectAccessible(page);
-    });
   });
 }
 

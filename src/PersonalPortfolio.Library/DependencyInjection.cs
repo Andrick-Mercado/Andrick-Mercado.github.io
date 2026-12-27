@@ -1,4 +1,3 @@
-﻿using Blazored.LocalStorage;
 using Microsoft.Extensions.DependencyInjection;
 using PersonalPortfolio.Library.Infrastructure;
 using PersonalPortfolio.Library.Infrastructure.Repo;
@@ -14,9 +13,6 @@ public static class DependencyInjection
         await websiteRepo.EnsureInitializedAsync();
         services.AddSingleton<IWebsiteRepo>(websiteRepo);
 
-        services.AddSingleton<IProfileService, ProfileService>();
-
-        services.AddBlazoredLocalStorageAsSingleton();
         return services;
     }
 }

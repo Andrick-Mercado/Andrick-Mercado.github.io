@@ -1,0 +1,18 @@
+@* The names repeat from item to item, so each one also says what it belongs to. *@
+@if (Links.Count > 0)
+{
+    <div class="pills">
+        @for (var index = 0; index < Links.Count; index++)
+        {
+            var link = Links[index];
+            <a class="@(index == 0 ? "pill pill--main" : "pill")" href="@link.Url" data-case-study="@link.IsCaseStudy"
+               target="@(link.IsExternal ? "_blank" : null)" rel="@(link.IsExternal ? "noopener" : null)">@link.Text@if (link.IsCaseStudy || link.IsExternal)
+               {<span class="mud-sr-only">@(link.IsCaseStudy ? $": {Subject}" : " (opens in new tab)")</span>}</a>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<ConsoleLink> Links { get; set; } = default!;
+    [Parameter] public string Subject { get; set; }
+}

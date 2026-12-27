@@ -1,6 +1,5 @@
 @using PersonalPortfolio.Library.Domain
 @using PersonalPortfolio.Library.Domain.Mappers
-@using PersonalPortfolio.Library.Infrastructure.Extensions
 
 @if (_project is not null)
 {
@@ -17,162 +16,67 @@ else if (_hasLoaded)
     <SeoHead Title="@($"{(_parentPage is null ? "Page" : "Project")} not found — {SeoConstants.SiteName}")" NoIndex="true"/>
 }
 
-@if (_hasLoaded is false)
+@if (_project is not null)
 {
-    <MudContainer MaxWidth="MaxWidth.Medium">
-        <MudSkeleton SkeletonType="SkeletonType.Text" Width="30%" Height="32px" Class="mb-2"/>
-        <MudSkeleton SkeletonType="SkeletonType.Text" Width="60%" Height="48px" Class="mb-4"/>
-        <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="300px" Class="mb-6 rounded-xl"/>
-        <MudSkeleton SkeletonType="SkeletonType.Text" Width="100%" Height="20px" Class="mb-2"/>
-        <MudSkeleton SkeletonType="SkeletonType.Text" Width="100%" Height="20px" Class="mb-2"/>
-        <MudSkeleton SkeletonType="SkeletonType.Text" Width="80%" Height="20px" Class="mb-6"/>
-        <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="200px" Class="rounded-xl"/>
-    </MudContainer>
-}
-else if (_project is null)
-{
-    <NotFoundContent Title="@(_parentPage is null ? "Page not found" : "Project not found")"
-                     Message="@($"There is no {(_parentPage is null ? "page" : "project")} at this address. It may have been renamed or removed.")"/>
-}
-else
-{
-    <MudContainer MaxWidth="MaxWidth.Medium">
-        <!-- Back navigation -->
-        <MudButton Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Filled.ArrowBack"
-                   Href="@RouteMapper.GetAllCardsRoute(PageEndpoint)" Class="mb-4">
-            Back to @(_parentPage?.Title ?? "Projects")
-        </MudButton>
+    <article class="case" data-stage data-tab="@ConsoleContent.GetId(_project.Group ?? string.Empty)"
+             data-backdrop="@_project.ImageUrl" data-backdrop-set="@ImageSources.GetSrcSet(_project.ImageUrl)">
+        <a class="pill case__back" href="@($"{RouteMapper.GetAllCardsRoute(_parentPage.Endpoint)}#{_project.Slug}")">Back to @_parentPage.Title</a>
 
-        <!-- Hero section -->
-        <MudPaper Elevation="1" Class="rounded-xl overflow-hidden mb-8">
-            @if (HasMedia(_project.ImageUrl, _project.VideoUrl))
+        <div class="case__top">
+            <h1>@_project.Title</h1>
+            <p class="panel__meta">@string.Join(" · ", new[] { _project.Subtitle, _project.Period }.Where(x => string.IsNullOrEmpty(x) is false))</p>
+            <p class="case__lead">@_project.Body</p>
+            <ul class="tags" aria-label="Technologies">
+                @foreach (var tag in _project.Tags)
+                {
+                    <li>@tag</li>
+                }
+            </ul>
+            @if (string.IsNullOrEmpty(_project.LearnMoreUrl) is false)
             {
-                <MediaFrame Src="@_project.ImageUrl" VideoSrc="@_project.VideoUrl" PosterSrc="@_project.PosterUrl"
-                            Alt="@_project.Title" MaxHeight="400" Eager="true"/>
+                <ConsoleLinks Links="@([new ConsoleLink(ConsoleContent.GetSourceText(_project.LearnMoreUrl), _project.LearnMoreUrl)])"/>
             }
-            <MudStack Class="pa-6 pa-md-8" Spacing="2">
-                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
-                    <MudAvatar Color="Color.Primary" Rounded="true" Size="Size.Large">
-                        <MudIcon Icon="@IconMapper.GetIcon(_project.Icon)"/>
-                    </MudAvatar>
-                    <MudStack Spacing="0">
-                        <MudText Typo="Typo.h4" HtmlTag="h1"><b>@_project.Title</b></MudText>
-                        @if (string.IsNullOrEmpty(_project.Subtitle) is false)
-                        {
-                            <MudText Typo="Typo.subtitle1" Color="Color.Secondary">@_project.Subtitle</MudText>
-                        }
-                    </MudStack>
-                </MudStack>
+        </div>
 
-                @if (string.IsNullOrEmpty(_project.Period) is false)
-                {
-                    <MudChip T="string" Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" Class="ml-n1 align-self-start">@_project.Period</MudChip>
-                }
-
-                @if (string.IsNullOrEmpty(_project.Body) is false)
-                {
-                    <MudText Typo="Typo.body1" Style="line-height:1.8;" Class="mt-2">@_project.Body</MudText>
-                }
-
-                @if (_project.Tags.Any())
-                {
-                    <MudStack Row="true" Spacing="1" Class="mt-3 flex-wrap">
-                        @foreach (var tag in _project.Tags)
-                        {
-                            <MudChip T="string" Variant="Variant.Outlined" Size="Size.Small">@tag</MudChip>
-                        }
-                    </MudStack>
-                }
-
-                @if (string.IsNullOrEmpty(_project.LearnMoreUrl) is false)
-                {
-                    <MudStack Row="true" Spacing="2" Class="mt-4">
-                        <MudButton Variant="Variant.Filled" Color="Color.Primary"
-                                   StartIcon="@Icons.Material.Filled.OpenInNew"
-                                   Href="@_project.LearnMoreUrl" Target="_blank">
-                            View on GitHub<span class="mud-sr-only"> (opens in new tab)</span>
-                        </MudButton>
-                    </MudStack>
-                }
-            </MudStack>
-        </MudPaper>
-
-        <!-- Blog sections -->
-        @foreach (var section in _project.BlogSections)
-        {
-            @if (section.SectionType == BlogSectionType.Text)
+        <div class="case__sections">
+            @foreach (var section in _project.BlogSections)
             {
-                <MudPaper Elevation="0" Class="pa-6 pa-md-8 mb-6 rounded-xl" Style="background:transparent;">
-                    @if (string.IsNullOrEmpty(section.Title) is false)
-                    {
-                        <MudText Typo="Typo.h5" HtmlTag="h2" Class="mb-4"><b>@section.Title</b></MudText>
-                    }
-                    <MudText Typo="Typo.body1" Style="line-height:1.8;">@section.Body</MudText>
-                </MudPaper>
-            }
-            else if (section.SectionType == BlogSectionType.Image)
-            {
-                <MudPaper Elevation="1" Class="rounded-xl overflow-hidden mb-6">
-                    <MediaFrame Src="@section.ImageUrl" VideoSrc="@section.VideoUrl" PosterSrc="@section.PosterUrl"
-                                Alt="@GetMediaAlt(section)" MaxHeight="500"/>
-                    @if (string.IsNullOrEmpty(section.ImageCaption) is false)
-                    {
-                        <MudStack Class="pa-4" AlignItems="AlignItems.Center">
-                            <MudText Typo="Typo.caption" Color="Color.Secondary" Align="Align.Center">@section.ImageCaption</MudText>
-                        </MudStack>
-                    }
-                </MudPaper>
-            }
-            else if (section.SectionType == BlogSectionType.TextWithImage)
-            {
-                <MudPaper Elevation="1" Class="rounded-xl overflow-hidden mb-6">
-                    @if (HasMedia(section.ImageUrl, section.VideoUrl))
-                    {
-                        <MediaFrame Src="@section.ImageUrl" VideoSrc="@section.VideoUrl" PosterSrc="@section.PosterUrl"
-                                    Alt="@GetMediaAlt(section)" MaxHeight="400"/>
-                    }
-                    <MudStack Class="pa-6 pa-md-8" Spacing="2">
-                        @if (string.IsNullOrEmpty(section.Title) is false)
-                        {
-                            <MudText Typo="Typo.h5" HtmlTag="h2"><b>@section.Title</b></MudText>
-                        }
+                var hasMedia = HasMedia(section.ImageUrl, section.VideoUrl);
+                var hasEmbed = string.IsNullOrEmpty(section.EmbedUrl) is false;
+                <section class="@(hasMedia ? "case__section case__section--media" : "case__section")">
+                    <div>
+                        <h2>@section.Title</h2>
                         @if (string.IsNullOrEmpty(section.Body) is false)
                         {
-                            <MudText Typo="Typo.body1" Style="line-height:1.8;">@section.Body</MudText>
+                            <p>@section.Body</p>
                         }
                         @if (string.IsNullOrEmpty(section.ImageCaption) is false)
                         {
-                            <MudText Typo="Typo.caption" Color="Color.Secondary">@section.ImageCaption</MudText>
+                            <p class="case__caption">@section.ImageCaption</p>
                         }
-                    </MudStack>
-                </MudPaper>
-            }
-            else if (section.SectionType == BlogSectionType.ExternalIframe)
-            {
-                <MudPaper Elevation="1" Class="rounded-xl overflow-hidden mb-6">
-                    <MudStack Class="pa-6 pa-md-8" Spacing="2">
-                        @if (string.IsNullOrEmpty(section.Title) is false)
-                        {
-                            <MudText Typo="Typo.h5" HtmlTag="h2"><b>@section.Title</b></MudText>
-                        }
-                        @if (string.IsNullOrEmpty(section.Body) is false)
-                        {
-                            <MudText Typo="Typo.body1" Style="line-height:1.8;">@section.Body</MudText>
-                        }
-                    </MudStack>
-
-                    @if (string.IsNullOrEmpty(section.EmbedUrl) is false)
+                    </div>
+                    @if (hasMedia)
+                    {
+                        <MediaFrame Src="@section.ImageUrl" VideoSrc="@section.VideoUrl" PosterSrc="@section.PosterUrl"
+                                    Alt="@GetMediaAlt(section)" Class="case__media"/>
+                    }
+                    else if (hasEmbed)
                     {
                         <DeferredEmbed Src="@GetEmbedUrl(section.EmbedUrl)" Title="@section.Title"
                                        Description="@GetEmbedDescription(section.EmbedUrl)"
-                                       Height="60vh"
+                                       Height="min(70vh, 640px)" Class="case__media"
                                        Icon="@GetEmbedIcon(section.EmbedUrl)"
                                        ActionText="@GetEmbedActionText(section.EmbedUrl)"
                                        ActionIcon="@GetEmbedIcon(section.EmbedUrl)"
                                        OpenUrl="@GetEmbedOpenUrl(section.EmbedUrl)"/>
                     }
-                </MudPaper>
+                </section>
             }
-        }
-    </MudContainer>
+        </div>
+    </article>
+}
+else if (_hasLoaded)
+{
+    <NotFoundContent Title="@(_parentPage is null ? "Page not found" : "Project not found")"
+                     Message="@($"There is no {(_parentPage is null ? "page" : "project")} at this address. It may have been renamed or removed.")"/>
 }

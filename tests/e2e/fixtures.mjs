@@ -53,16 +53,10 @@ export async function booted(page) {
   }, undefined, { timeout: 30_000 });
 }
 
-export const menuButton = (page) => page.getByRole('button', { name: /menu|navigation|drawer/i });
-export const themeButton = (page) => page.getByRole('button', { name: /dark|light|theme/i });
-/** Links of the navigation drawer. Their names are the page titles. */
-export const navLink = (page, name) => page.getByRole('navigation').getByRole('link', { name, exact: true });
-
-export async function openMenu(page, isMobile) {
-  if (!isMobile) return;
-  await menuButton(page).click();
-  await expect(navLink(page, 'About')).toBeInViewport({ ratio: 1 });
-}
+/** Tabs at the top of every page. */
+export const tab = (page, name) => page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name, exact: true });
+/** Tiles of the open tab. Their names are the titles of what they show. */
+export const tile = (page, name) => page.locator('.tiles').getByRole('link', { name, exact: true });
 
 /** Everything a crawler reads from the head, as lists so that duplicates are visible. */
 export const readHead = (page) => page.evaluate(() => {
