@@ -14,7 +14,7 @@
     {
         <video @ref="_videoElement" class="media-frame__media" style="@MediaStyle"
                poster="@PosterSrc" aria-label="@Alt"
-               muted loop playsinline preload="none">
+               controls muted loop playsinline preload="none">
             @if (string.IsNullOrEmpty(_webmSrc) is false)
             {
                 <source src="@_webmSrc" type="video/webm"/>
