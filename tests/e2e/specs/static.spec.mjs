@@ -1,0 +1,66 @@
+// The files as crawlers and visitors without JavaScript get them. No app is started here.
+import { test, expect, readHead, expectHead } from '../fixtures.mjs';
+import { routes, dataRoutes, sitemap, publicUrl, landmarkText, normalize } from '../site.mjs';
+
+test.use({ javaScriptEnabled: false });
+
+test('sitemap, prerender list and websiteData.json name the same routes', () => {
+  expect([...routes].sort()).toEqual([...dataRoutes].sort());
+  expect(sitemap.map(normalize).sort()).toEqual([...dataRoutes].sort());
+});
+
+test('sitemap uses the public address with trailing slashes', () => {
+  // Without the slash GitHub Pages answers with a redirect, which crawlers count against a page.
+  for (const url of sitemap) expect.soft(url).toMatch(/^https:\/\/andrick-mercado\.dev\/(.*\/)?$/);
+});
+
+test('robots.txt points at the sitemap', async ({ request }) => {
+  const robots = await (await request.get('/robots.txt')).text();
+  expect(robots).toMatch(/^Sitemap:\s*https:\/\/andrick-mercado\.dev\/sitemap\.xml\s*$/mi);
+});
+
+test('titles and descriptions are unique', async ({ page }) => {
+  const heads = [];
+  for (const route of routes) {
+    await page.goto(route);
+    heads.push(await readHead(page));
+  }
+  expect.soft(new Set(heads.map((head) => head.title[0])).size).toBe(routes.length);
+  expect.soft(new Set(heads.map((head) => head.description[0])).size).toBe(routes.length);
+});
+
+for (const route of routes) {
+  test(`prerendered ${route}`, async ({ page, request }) => {
+    const response = await page.goto(route);
+    expect(response.status()).toBe(200);
+
+    await expect(page.getByRole('heading', { name: landmarkText(route) }).first()).toBeVisible();
+    const text = await page.locator('body').innerText();
+    expect.soft(text.length, 'amount of text').toBeGreaterThan(300);
+    expect.soft(text, 'no loading placeholders').not.toContain('Loading...');
+    await expect.soft(page.getByRole('heading', { level: 1 }), 'one h1').toHaveCount(1, { timeout: 2_000 });
+
+    const head = await readHead(page);
+    expectHead(head, publicUrl(route));
+
+    for (const json of await page.locator('script[type="application/ld+json"]').allTextContents()) {
+      expect.soft(() => JSON.parse(json), 'structured data parses').not.toThrow();
+    }
+
+    const images = await page.evaluate(() => [
+      ...[...document.querySelectorAll('img[src]')].map((image) => image.src),
+      ...[...document.querySelectorAll('img[srcset], source[srcset]')]
+        .flatMap((image) => image.srcset.split(',').map((item) => new URL(item.trim().split(/\s+/)[0], document.baseURI).href)),
+      ...[...document.querySelectorAll('video')].map((video) => video.poster),
+      ...[...document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]')].map((link) => link.href),
+    ]);
+    // The share image is given with the public host; check the file behind it.
+    images.push(...head.ogImage.map((url) => new URL(url).pathname));
+    for (const image of new Set(images)) {
+      expect.soft(image, 'image or poster has a source').toBeTruthy();
+      const file = await request.head(image);
+      expect.soft(file.status(), image).toBe(200);
+      expect.soft(file.headers()['content-type'], image).toContain('image/');
+    }
+  });
+}
