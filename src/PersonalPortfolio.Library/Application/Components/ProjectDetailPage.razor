@@ -14,7 +14,7 @@
 }
 else if (_hasLoaded)
 {
-    <SeoHead Title="@($"Project not found — {SeoConstants.SiteName}")" NoIndex="true"/>
+    <SeoHead Title="@($"{(_parentPage is null ? "Page" : "Project")} not found — {SeoConstants.SiteName}")" NoIndex="true"/>
 }
 
 @if (_hasLoaded is false)
