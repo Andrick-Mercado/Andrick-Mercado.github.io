@@ -1,8 +1,4 @@
 {
-  "configurations": {
-    "websiteTheme": "Green",
-    "enableDarkMode": true
-  },
   "personalInformation": {
     "person": {
       "firstName": "Andrick",
@@ -64,6 +60,7 @@
           {
             "name": "Experience",
             "title": "Software Engineer",
+            "tileLabel": "Helix Electric",
             "subtitle": "Helix Electric · San Diego, CA",
             "period": "May 2023 — Present",
             "body": "Designed and implemented idempotent, event-driven workflows using Azure Functions and Cosmos DB, enabling horizontal scaling with increasing user load while maintaining data consistency across distributed executions. Managed Azure API Management (APIM) to publish and route traffic across multiple internal APIs, enforcing IP whitelisting and rate limiting. Developed a high-performance ASP.NET Core Web API using Dapper and role-based authorization, supporting more than 2x growth in request volume since initial release. Built an in-house Blazor dashboard with Azure Log Analytics integration to monitor system health in real time, and automated manual data-entry workflows, significantly reducing manual processing time.",
@@ -84,11 +81,12 @@
           {
             "name": "Experience",
             "title": "Junior Software Engineer",
+            "tileLabel": "SDSU Research",
             "subtitle": "SDSU Research Foundation · San Diego, CA",
             "period": "Oct 2022 — Apr 2023",
             "body": "Architected the backend infrastructure for an educational VR game using Unity, C#, and PlayMaker, optimizing for Android and iOS deployment with Google Cardboard. Integrated Firebase Realtime Database to manage player data and applied Python for automated analytics, generating insights from game testing sessions.",
             "icon": "SportsEsports",
-            "imageUrl": "",
+            "imageUrl": "images/SR2S_World-poster.webp",
             "embedUrl": "",
             "learnMoreUrl": "",
             "tags": [
@@ -111,6 +109,7 @@
           {
             "name": "Education",
             "title": "Bachelor's Degree in Computer Science",
+            "tileLabel": "SDSU degree",
             "subtitle": "San Diego State University · San Diego, CA",
             "period": "2022",
             "body": "Relevant Coursework: Data Structures, Algorithms, Machine Learning, Artificial Intelligence, Advanced 3D Game Programming, Database Theory, Data Science.",
@@ -134,27 +133,22 @@
         "endpoint": "projects",
         "pageFormat": "Project",
         "icon": "RocketLaunch",
-        "filterTags": [
-          "C#",
-          ".NET MAUI",
-          "SQLite",
-          "Unity",
-          "ASP.NET Core",
-          "Machine Learning",
-          "Simulation",
-          "MCP",
-          "AI",
-          "Python"
+        "groups": [
+          "Games",
+          "Apps",
+          "AI and machine learning",
+          "Simulation and tools"
         ],
         "cards": [
           {
             "name": "Projects",
             "title": "MCP Builder App",
+            "group": "Apps",
             "subtitle": "C# · .NET MAUI · SQLite",
             "period": "Mar 2026 — Present",
             "body": "A .NET MAUI desktop application that generates Model Context Protocol (MCP) servers from documentation site URLs, enabling AI agents to interact with sites that lack native MCP support. Implements a hybrid C# scraping pipeline that attempts fast HTML parsing via HtmlAgilityPack with automatic fallback to Selenium for JavaScript-rendered pages, balancing speed and coverage.",
             "icon": "Terminal",
-            "imageUrl": "",
+            "imageUrl": "images/cover-mcp.svg",
             "embedUrl": "",
             "learnMoreUrl": "",
             "slug": "mcp-builder",
@@ -193,6 +187,7 @@
           {
             "name": "Projects",
             "title": "Reusable Portfolio Website",
+            "group": "Apps",
             "subtitle": ".NET 10 Blazor WebAssembly",
             "period": "Dec 2023 — Present",
             "body": "A Blazor WebAssembly based portfolio generator powered by a .NET MAUI application, automating GitHub Pages deployment. Enhanced usability with dark mode, local storage support, and performance optimization through prerendering with React-Snap.",
@@ -235,6 +230,7 @@
           {
             "name": "Projects",
             "title": "Notie Taker",
+            "group": "Apps",
             "subtitle": "ASP.NET Core Web App",
             "period": "Apr 2023",
             "body": "An ASP.NET Core web application that allows users to create, edit, and delete notes with a clean, intuitive interface.",
@@ -253,6 +249,7 @@
           {
             "name": "Projects",
             "title": "Pestilence",
+            "group": "Games",
             "subtitle": "Unity · C# · Team of 30+",
             "period": "May 2022",
             "body": "Programmed with a team of 30+, including creating and maintaining game mechanics, tool creation for Art and Audio teams, making use of agile practices, Unity, and C#.",
@@ -314,6 +311,7 @@
           {
             "name": "Projects",
             "title": "Safe Routes to School Evaluation VR App",
+            "group": "Games",
             "subtitle": "Unity · VR · Google Cardboard",
             "period": "Oct 2022",
             "body": "Implemented game architecture for an educational VR game using Unity, C#, and PlayMaker, supporting VR for Android and iOS via Google Cardboard.",
@@ -411,6 +409,7 @@
           {
             "name": "Projects",
             "title": "SpaceCraft",
+            "group": "Games",
             "subtitle": "Unity · 3D Multiplayer",
             "period": "May 2022",
             "body": "SpaceCraft is a 3rd-person multiplayer open-world quest game where the key objectives are exploring new planets while completing quests.",
@@ -475,6 +474,7 @@
           {
             "name": "Projects",
             "title": "Traversial",
+            "group": "Games",
             "subtitle": "Unity · 3D Adventure",
             "period": "Jul 2022",
             "body": "Escape with your life if you can! Traversial is a game where you need to escape a space prison while monsters guard the exits.",
@@ -528,6 +528,7 @@
           {
             "name": "Projects",
             "title": "Platformer Co-Op",
+            "group": "Games",
             "subtitle": "Unity · 2D Co-Op",
             "period": "Oct 2022",
             "body": "A 2D platformer co-op game made for the Aztec Game Lab club's 2nd workshop of the semester at San Diego State University, built by a group of 4 people in 2 weeks.",
@@ -547,6 +548,7 @@
           {
             "name": "Projects",
             "title": "Gravity",
+            "group": "Games",
             "subtitle": "Unity · 2D Puzzle",
             "period": "Dec 2022",
             "body": "A 2D puzzle game made for the Aztec Game Lab club's 3rd workshop of the semester at San Diego State University, built by a group of 5 people in 2 weeks.",
@@ -566,6 +568,7 @@
           {
             "name": "Projects",
             "title": "Mazes 3D",
+            "group": "Games",
             "subtitle": "Unity · 3D Puzzle",
             "period": "Dec 2021",
             "body": "One of the first 3D games developed using Unity, built over two months with a group of 3 people. The objective is solving mazes in a 3D world.",
@@ -584,6 +587,7 @@
           {
             "name": "Projects",
             "title": "Chasing Bullets",
+            "group": "Games",
             "subtitle": "Unity · 2D Shooter",
             "period": "Jun 2021",
             "body": "A 2D game made entirely solo using Unity — all art and code. The objective is to prevent aliens from reaching you with a limited amount of bullets.",
@@ -602,11 +606,12 @@
           {
             "name": "Projects",
             "title": "Rule Base Expert System",
+            "group": "AI and machine learning",
             "subtitle": "Unity · C# · AI",
             "period": "Oct 2022",
             "body": "A rule-based expert system consisting of a rule base and a database (map of the environment). After each move the system goes through if-then rules sequentially using forward and backward chaining to determine which rule is fired.",
             "icon": "Psychology",
-            "imageUrl": "",
+            "imageUrl": "images/cover-rules.svg",
             "embedUrl": "",
             "learnMoreUrl": "https://github.com/Andrick-Mercado/CS657-A1",
             "slug": "",
@@ -620,6 +625,7 @@
           {
             "name": "Projects",
             "title": "Genetic Algorithm to Optimize Two Paths",
+            "group": "AI and machine learning",
             "subtitle": "C# · AI Optimization",
             "period": "Nov 2022",
             "body": "Developed a program using genetic algorithms to solve a warehouse delivery optimization problem — first with a single warehouse delivering appliances to all homes, then extended to two warehouses.",
@@ -638,6 +644,7 @@
           {
             "name": "Projects",
             "title": "Debugging using ImGui",
+            "group": "Simulation and tools",
             "subtitle": "Unity · C# · ImGui",
             "period": "Nov 2022",
             "body": "A 2D character controller built in Unity, using ImGui for debugging movement and projectile systems with real-time visual overlays.",
@@ -656,6 +663,7 @@
           {
             "name": "Projects",
             "title": "Flocking Behavior (Boids)",
+            "group": "Simulation and tools",
             "subtitle": "Unity · 3D Simulation",
             "period": "Feb 2022",
             "body": "A fully functional 3D simulation implementing flocking behavior with a GUI that switches between three modes: Lazy Flight, Circle a Tree, and Follow the Leader.",
@@ -675,6 +683,7 @@
           {
             "name": "Projects",
             "title": "Procedurally Generated Terrain Editor",
+            "group": "Simulation and tools",
             "subtitle": "Unity · 3D Tool",
             "period": "Feb 2022",
             "body": "A procedurally generated terrain editor that can create terrains for use in 3D games, with real-time parameter controls.",
@@ -693,6 +702,7 @@
           {
             "name": "Projects",
             "title": "Procedurally Generated Mesh",
+            "group": "Simulation and tools",
             "subtitle": "Unity · 3D Simulation",
             "period": "Feb 2022",
             "body": "A procedurally generated mesh system that can be used to simulate waves for 3D games, with real-time parameter adjustments.",
@@ -711,6 +721,7 @@
           {
             "name": "Projects",
             "title": "Bank Application",
+            "group": "Apps",
             "subtitle": "Java · OOP",
             "period": "May 2020",
             "body": "An object-oriented bank application built with Java, designed to simulate a real-world banking system with account management features.",
@@ -727,6 +738,7 @@
           {
             "name": "Projects",
             "title": "Cipher Application",
+            "group": "Apps",
             "subtitle": "Java · Cryptography",
             "period": "Apr 2020",
             "body": "A cipher application that can encrypt and decrypt text based on user-created keys. Encryption supports alphabet letters with configurable key-based substitution.",
@@ -743,6 +755,7 @@
           {
             "name": "Projects",
             "title": "Donor Application",
+            "group": "Apps",
             "subtitle": "Java · OOP",
             "period": "Mar 2020",
             "body": "Inspired by the pandemic, this Donor application is a simulated donation page for people to donate supplies to help local hospitals in need of resources.",
@@ -759,6 +772,7 @@
           {
             "name": "Projects",
             "title": "Snake Game",
+            "group": "Games",
             "subtitle": "Java · 2D Game",
             "period": "Jul 2019",
             "body": "A classic snake game built with Java as a personal project — a fun recreation of the timeless arcade game.",
@@ -776,6 +790,7 @@
           {
             "name": "Projects",
             "title": "Object Detection in Minecraft",
+            "group": "AI and machine learning",
             "subtitle": "Python · TensorFlow",
             "period": "Dec 2022",
             "body": "3D object localization using TensorFlow applied to the game Minecraft, actively detecting and locating beds within the game world in real time.",
@@ -794,6 +809,7 @@
           {
             "name": "Projects",
             "title": "Neural Network from Scratch",
+            "group": "AI and machine learning",
             "subtitle": "Python · Machine Learning",
             "period": "Dec 2021",
             "body": "A neural network implemented from scratch with one hidden layer, three inputs, and one output — no ML frameworks used, just pure Python and math.",
@@ -811,6 +827,7 @@
           {
             "name": "Projects",
             "title": "8-Puzzle Solver using Recursion",
+            "group": "AI and machine learning",
             "subtitle": "Python · AI Search",
             "period": "Sep 2021",
             "body": "An 8-puzzle solver using recursive search algorithms in Python with an included UI for visualizing the solution process.",
@@ -829,6 +846,7 @@
           {
             "name": "Projects",
             "title": "Sudoku Solver using Constraint Satisfaction",
+            "group": "AI and machine learning",
             "subtitle": "Python · AI",
             "period": "Oct 2021",
             "body": "A Sudoku solver using constraint satisfaction techniques to efficiently find the best solution to all solvable boards.",

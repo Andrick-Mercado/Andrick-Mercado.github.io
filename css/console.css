@@ -1,0 +1,405 @@
+/* What MudBlazor's components and theme do not cover. Colors and type sizes are in ThemeManager.cs. */
+:root {
+    color-scheme: dark;
+    --edge: 4vw;
+}
+
+/* MudStack sets its display with !important. */
+.console [hidden] {
+    display: none !important;
+}
+
+.console :focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+
+.console h1,
+.console h2 {
+    text-wrap: balance;
+}
+
+/* Backdrop */
+.backdrop > *,
+.backdrop-shade {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.backdrop > * {
+    animation: backdrop-in .6s;
+}
+
+/* Replaces the identical prerendered picture, so it must not blink. */
+.backdrop > .is-first {
+    animation: none;
+}
+
+@keyframes backdrop-in {
+    from {
+        opacity: 0;
+    }
+}
+
+.backdrop > video {
+    object-fit: cover;
+}
+
+.backdrop > .portrait {
+    padding-top: 6vh;
+    background: #000;
+    object-position: calc(100% - 5vw) 100% !important;
+    image-rendering: pixelated;
+}
+
+.backdrop > .far {
+    opacity: .38;
+}
+
+.backdrop-shade {
+    pointer-events: none;
+    background:
+        linear-gradient(90deg, #070908f0 0, #070908b8 38%, #07090800 75%),
+        linear-gradient(0deg, #070908 0, #07090800 45%),
+        linear-gradient(180deg, #070908d9 0, #07090800 42%);
+}
+
+/* Frame: exactly one screen high while browsing, as tall as its text on a case study. */
+.console {
+    position: relative;
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+.console--browsing {
+    height: 100vh;
+    height: 100dvh;
+}
+
+.console__bar .mud-toolbar {
+    height: auto;
+    gap: 22px;
+    padding: 18px var(--edge) 6px;
+}
+
+.console__bar .console__portrait {
+    width: 40px;
+    height: 40px;
+    image-rendering: pixelated;
+}
+
+.tabs {
+    display: flex;
+    flex: 1;
+    gap: 2px;
+    min-width: 0;
+    padding-right: 1px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.tabs .mud-button-root {
+    flex: none;
+    min-height: 44px;
+    padding: 10px 14px;
+    scroll-margin-inline: 8px;
+    border-radius: 99px;
+    background: none;
+    color: var(--mud-palette-text-secondary);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.55;
+}
+
+.tabs .mud-button-root:hover {
+    color: var(--mud-palette-text-primary);
+}
+
+.tabs .mud-button-root[aria-current] {
+    background: #ffffff24;
+    color: var(--mud-palette-text-primary);
+}
+
+/* The scrolling row would cut off an outline drawn outside the link. */
+.tabs .mud-button-root:focus-visible {
+    outline-offset: -3px;
+}
+
+.console__clock {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Browsing */
+.stage {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+    height: 100%;
+}
+
+.tiles {
+    height: 174px;
+    padding: 16px var(--edge) 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.tiles .tile {
+    flex: none;
+    width: 92px;
+    min-width: 0;
+    height: 92px;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--mud-palette-tertiary);
+    box-shadow: 0 0 0 1px #ffffff2e;
+    transition: width .22s, height .22s, box-shadow .22s;
+}
+
+.tiles .tile[aria-current] {
+    width: 134px;
+    height: 134px;
+    box-shadow: 0 0 0 3px var(--mud-palette-background), 0 0 0 6px #fff;
+}
+
+.tiles .tile:hover:not([aria-current]) {
+    box-shadow: 0 0 0 2px #ffffff99;
+}
+
+/* The open tile already has a ring; focus thickens it. */
+.tiles .tile:focus-visible {
+    outline-offset: 5px;
+}
+
+.tile .mud-button-label,
+.tile img {
+    width: 100%;
+    height: 100%;
+}
+
+.tile .mud-typography {
+    width: 100%;
+    padding: 8px;
+}
+
+.panels {
+    align-self: end;
+    max-width: 860px;
+    max-height: 100%;
+    padding: 6px var(--edge) 18px;
+    overflow: auto;
+}
+
+.panel__meta {
+    margin: 10px 0 12px;
+}
+
+.panel__lead {
+    max-width: 62ch;
+}
+
+.tags {
+    gap: 4px 16px;
+    margin-top: 14px;
+}
+
+.pills {
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.console .pill {
+    min-height: 48px;
+    padding: 12px 24px;
+    border-radius: 99px;
+}
+
+.console .pill:not(.pill--main) {
+    background: #ffffff26;
+}
+
+.console .pill:not(.pill--main):hover {
+    background: #ffffff40;
+}
+
+.console .pill--main:hover {
+    background: #fff;
+}
+
+.hints {
+    gap: 22px;
+    padding: 12px var(--edge) 16px;
+    color: var(--mud-palette-text-secondary);
+}
+
+.hints kbd {
+    margin-right: 6px;
+    padding: 1px 7px;
+    border: 1px solid #ffffff59;
+    border-radius: 6px;
+    background: none;
+    color: var(--mud-palette-text-primary);
+    font: 600 13px "Red Hat Text", sans-serif;
+}
+
+/* Case study */
+.case {
+    --case-edge: max(5vw, (100vw - 1240px) / 2);
+    background: linear-gradient(180deg, #07090800 0, #070908 70vh);
+}
+
+.console .case__back:not(.pill--main) {
+    position: sticky;
+    top: 16px;
+    z-index: 5;
+    margin: 12px var(--edge) 0;
+    background: #1b1f1d;
+}
+
+.console .case__back:not(.pill--main):hover {
+    background: #2b2e2c;
+}
+
+.case__top {
+    min-height: 56vh;
+    padding: 40px var(--case-edge) 34px;
+}
+
+.case__lead {
+    max-width: 66ch;
+}
+
+.case__sections {
+    padding: 20px var(--case-edge) 80px;
+    background: var(--mud-palette-background);
+}
+
+.case__section {
+    row-gap: 18px;
+    align-items: center;
+    padding: 34px 0;
+}
+
+.case__section h2 {
+    margin-bottom: 12px;
+}
+
+.case__section p {
+    max-width: 68ch;
+}
+
+.case__caption {
+    margin-top: 12px;
+}
+
+.case__media {
+    border-radius: var(--mud-default-borderradius);
+}
+
+.not-found {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 70vh;
+    padding: 40px var(--edge);
+}
+
+.not-found h1 {
+    margin-bottom: 14px;
+}
+
+@media (min-width: 960px) {
+    .case__section > .mud-grid-item-md-5 {
+        padding-right: 5vw;
+    }
+}
+
+@media (max-width: 959px) {
+    /* The texts refer to "the video above". */
+    .case__section > .mud-grid-item-md-7 {
+        order: -1;
+    }
+}
+
+@media (hover: none) {
+    .hints {
+        display: none !important;
+    }
+}
+
+@media (max-width: 760px) {
+    .console__bar .mud-toolbar {
+        gap: 12px;
+    }
+
+    .console__clock,
+    .hints {
+        display: none !important;
+    }
+
+    .tiles {
+        height: 140px;
+        padding-block: 10px 12px;
+    }
+
+    .tiles .tile {
+        width: 72px;
+        height: 72px;
+    }
+
+    .tiles .tile[aria-current] {
+        width: 104px;
+        height: 104px;
+    }
+
+    .tile .mud-typography {
+        padding: 4px;
+        font-size: 14px;
+    }
+
+    .panels {
+        padding-bottom: 26px;
+    }
+
+    /* The picture fills the upper part, the text sits below it. */
+    .backdrop > * {
+        height: 68%;
+    }
+
+    .backdrop > .portrait {
+        top: 200px;
+        height: 44%;
+        padding-top: 0;
+        object-position: 50% 0 !important;
+    }
+
+    .backdrop-shade {
+        background:
+            linear-gradient(0deg, #070908 18%, #070908cc 48%, #07090800 72%),
+            linear-gradient(180deg, #070908d9 0, #07090800 38%);
+    }
+}
+
+@media (max-height: 620px) {
+    .panel .tags {
+        display: none;
+    }
+
+    .panel .panel__title {
+        font-size: 40px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .backdrop > * {
+        animation: none;
+    }
+
+    .tiles .tile {
+        transition: none;
+    }
+}

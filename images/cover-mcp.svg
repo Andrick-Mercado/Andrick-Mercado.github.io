@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="#12463a"/><path d="M0 520Q640 400 1280 560V720H0Z" fill="#0d352c"/>
+<g fill="none" stroke="#7fd0b0" stroke-width="8"><path d="M390 210C520 210 520 360 640 360"/><path d="M390 360H640"/><path d="M390 510C520 510 520 360 640 360"/><path d="M640 360C800 360 800 250 930 250"/><path d="M640 360C800 360 800 470 930 470"/></g>
+<g fill="#f3efe4"><rect x="190" y="145" width="200" height="130" rx="10"/><rect x="190" y="295" width="200" height="130" rx="10"/><rect x="190" y="445" width="200" height="130" rx="10"/></g>
+<g fill="#e4935a"><rect x="210" y="165" width="90" height="14"/><rect x="210" y="315" width="110" height="14"/><rect x="210" y="465" width="70" height="14"/></g>
+<path fill="#b9c6bd" d="M210 195h160v10H210zM210 217h140v10H210zM210 239h150v10H210zM210 345h160v10H210zM210 367h120v10H210zM210 389h150v10H210zM210 495h150v10H210zM210 517h160v10H210zM210 539h110v10H210z"/>
+<rect x="545" y="275" width="190" height="170" rx="24" fill="#e4935a"/><path d="M545 390h190v31a24 24 0 0 1-24 24H569a24 24 0 0 1-24-24z" fill="#c9743e"/><text x="640" y="368" font-family="Arial,sans-serif" font-weight="700" font-size="54" text-anchor="middle" fill="#12261f">MCP</text>
+<g fill="#f3efe4"><circle cx="985" cy="250" r="62"/><circle cx="985" cy="470" r="62"/></g><g fill="#12463a"><circle cx="965" cy="242" r="9"/><circle cx="1005" cy="242" r="9"/><circle cx="965" cy="462" r="9"/><circle cx="1005" cy="462" r="9"/><path d="M960 270h50v9h-50zM960 490h50v9h-50z"/></g></svg>
