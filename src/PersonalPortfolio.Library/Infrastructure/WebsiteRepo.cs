@@ -1,11 +1,10 @@
-﻿using PersonalPortfolio.Library.Domain;
+using PersonalPortfolio.Library.Domain;
 using PersonalPortfolio.Library.Infrastructure.Repo;
 
 namespace PersonalPortfolio.Library.Infrastructure;
 
 public interface IWebsiteRepo
 {
-    Task<Configurations> GetConfigurations();
     Task<PersonalInformation> GetPersonalInformation();
     Task<WebsiteData> GetWebsiteData();
 }
@@ -19,12 +18,6 @@ public class WebsiteRepo : IWebsiteRepo
     public WebsiteRepo(IDatabaseService databaseService)
     {
         _databaseService = databaseService;
-    }
-
-    public async Task<Configurations> GetConfigurations()
-    {
-        await EnsureInitializedAsync();
-        return _websiteDatabaseData.Configurations;
     }
 
     public async Task<PersonalInformation> GetPersonalInformation()

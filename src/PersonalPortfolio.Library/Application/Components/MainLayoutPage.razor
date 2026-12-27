@@ -1,71 +1,38 @@
-﻿@using PersonalPortfolio.Library.Domain.Mappers
 @inherits LayoutComponentBase
+@using PersonalPortfolio.Library.Domain
 
 @* Ahead of the layout so the prerendered HTML never paints before the palette and size variables
    it depends on have been parsed. *@
-<MudThemeProvider @bind-IsDarkMode="@IsDarkCurrentTheme" Theme="@_currentTheme" ObserveSystemDarkModeChange="false"/>
-@* Renders the dark palette scoped to :root.mud-preload-dark so the prerendered snapshot can be shown
-   in dark mode by the pre-paint script in index.html, before this app has booted. *@
-@if (_isPrerendering)
-{
-    <MudThemeProvider Theme="@_preloadDarkTheme" IsDarkMode="true" ObserveSystemDarkModeChange="false" DefaultScrollbar="true"/>
-}
+<MudThemeProvider Theme="@ThemeManager.Theme" IsDarkMode="true" ObserveSystemDarkModeChange="false"/>
 
 <a class="skip-link" href="#main-content">Skip to main content</a>
 
-<MudLayout>
+@if (State.IsBrowsing)
+{
+    <MudHotkey Key="JsKey.ArrowDown" OnHotkeyPressed="@(() => StepTab(1))"/>
+    <MudHotkey Key="JsKey.ArrowUp" OnHotkeyPressed="@(() => StepTab(-1))"/>
+}
 
-    <MudAppBar Elevation="0">
-        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@(e => DrawerToggle())"
-                       aria-label="Navigation menu" aria-expanded="@(_drawerOpen ? "true" : "false")"/>
-        <MudLink Href="" Typo="Typo.h6" Color="Color.Inherit" Underline="Underline.None" Class="ml-4 app-title">@_personalInformation?.Person.FullName</MudLink>
+<BackdropLayers/>
 
-        @if (string.IsNullOrEmpty(_personalInformation?.SocialMediaLinks.Mail) is false)
-        {
-            <MudIconButton Icon="@Icons.Custom.Brands.Gmail" Color="Color.Inherit" Href="@UriMapper.GetMailUri(_personalInformation.SocialMediaLinks.Mail)" aria-label="Email" title="Email"/>
-        }
-        @if (string.IsNullOrEmpty(_personalInformation?.SocialMediaLinks.LinkedIn) is false)
-        {
-            <MudIconButton Icon="@Icons.Custom.Brands.LinkedIn" Color="Color.Inherit" Href="@UriMapper.GetLinkedInUri(_personalInformation.SocialMediaLinks.LinkedIn)" Target="_blank" aria-label="LinkedIn (opens in new tab)" title="LinkedIn"/>
-        }
-        @if (string.IsNullOrEmpty(_personalInformation?.SocialMediaLinks.Twitter) is false)
-        {
-            <MudIconButton Icon="@Icons.Custom.Brands.Twitter" Color="Color.Inherit" Href="@UriMapper.GetTwitterUri(_personalInformation.SocialMediaLinks.Twitter)" Target="_blank" aria-label="Twitter (opens in new tab)" title="Twitter"/>
-        }
-        @if (string.IsNullOrEmpty(_personalInformation?.SocialMediaLinks.Github) is false)
-        {
-            <MudIconButton Icon="@Icons.Custom.Brands.GitHub" Color="Color.Inherit" Href="@UriMapper.GetGitHubUri(_personalInformation.SocialMediaLinks.Github)" Target="_blank" aria-label="GitHub (opens in new tab)" title="GitHub"/>
-        }
-
-        <MudSpacer/>
-        @if (_configurations?.EnableDarkMode ?? false)
-        {
-            <MudToggleIconButton Class="mud-preload-dark-hidden" Toggled="@IsDarkCurrentTheme" ToggledChanged="ChangeThemeAsync"
-                                 Icon="@Icons.Material.Filled.DarkMode" Color="@Color.Inherit"
-                                 ToggledIcon="@Icons.Material.Filled.LightMode" ToggledColor="@Color.Inherit"
-                                 aria-label="Dark theme" title="@(IsDarkCurrentTheme ? "Switch to light theme" : "Switch to dark theme")"/>
-            @* The prerendered snapshot is always captured in light mode, so the button above is baked into it
-               showing the light-mode icon. This stand-in replaces it while the pre-paint dark class is applied,
-               and is hidden again as soon as the app releases that class. *@
-            <MudToggleIconButton Class="mud-preload-dark-only" Toggled="true" ToggledChanged="ChangeThemeAsync"
-                                 Icon="@Icons.Material.Filled.DarkMode" Color="@Color.Inherit"
-                                 ToggledIcon="@Icons.Material.Filled.LightMode" ToggledColor="@Color.Inherit"
-                                 aria-label="Dark theme" title="Switch to light theme"/>
-        }
+<div class="@(State.IsBrowsing ? "console console--browsing" : "console")">
+    <MudAppBar Fixed="false" Elevation="0" Gutters="false" Class="console__bar">
+        <MudLink Href="/" Underline="Underline.None" aria-label="@($"{_name}, home")">
+            <MudAvatar Class="console__portrait"><MudImage Src="@_portrait" Alt="" Width="40" Height="40"/></MudAvatar>
+        </MudLink>
+        <nav class="tabs" aria-label="Main">
+            @foreach (var tab in _tabs)
+            {
+                <MudButton @key="tab.Id" Ripple="false" Href="@tab.Url" OnClick="@(() => State.PressTab(tab.Id))"
+                           aria-current="@(tab.Id == State.Tab ? "page" : null)">@tab.Label</MudButton>
+            }
+        </nav>
+        <MudText Typo="Typo.h6" HtmlTag="span" Class="console__clock" title="Time in San Diego">@_time</MudText>
     </MudAppBar>
 
-    <MudDrawer @bind-Open="_drawerOpen" Variant="@DrawerVariant.Responsive">
-        <MudDrawerHeader>
-            <MudText Typo="Typo.h6" HtmlTag="p">@_mainPage?.Name</MudText>
-        </MudDrawerHeader>
-        <SideBarPage/>
-    </MudDrawer>
-
-    <MudMainContent id="main-content" role="main" tabindex="-1">
-        <MudContainer MaxWidth="MaxWidth.Large" Class="pt-10">
-            @Body
-        </MudContainer>
-    </MudMainContent>
-</MudLayout>
+    <main id="main-content" tabindex="-1">
+        @Body
+    </main>
+</div>
 
 <MudPopoverProvider/>

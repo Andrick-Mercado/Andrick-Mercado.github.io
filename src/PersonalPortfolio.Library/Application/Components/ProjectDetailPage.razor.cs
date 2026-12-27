@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
 using PersonalPortfolio.Library.Domain;
+using PersonalPortfolio.Library.Domain.Mappers;
 using PersonalPortfolio.Library.Infrastructure;
 using PersonalPortfolio.Library.Infrastructure.Extensions;
 
@@ -15,6 +16,13 @@ public partial class ProjectDetailPage
     [Parameter] public string PageEndpoint { get; set; } = default!;
     [Parameter] public string Slug { get; set; } = default!;
     [Inject] private IWebsiteRepo WebsiteRepo { get; set; } = default!;
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+    [Inject] private ConsoleState State { get; set; } = default!;
+
+    /// <summary>The tile it was opened from, on the home page or in the project list.</summary>
+    private string BackUrl => State.LastTile?.EndsWith($"#{_project.Slug}") is true
+        ? State.LastTile
+        : $"{RouteMapper.GetAllCardsRoute(_parentPage.Endpoint)}#{_project.Slug}";
 
     // The subtitle ("Unity · 3D Multiplayer") says what a name like "SpaceCraft" does not, but only
     // helps while the whole title still fits a search result.
@@ -51,6 +59,8 @@ public partial class ProjectDetailPage
             .FirstOrDefault(c => string.Equals(c.Slug, Slug, StringComparison.OrdinalIgnoreCase));
 
         _hasLoaded = true;
+        if (_project is not null)
+            State.ShowPage(ConsoleContent.GetId(_project.Group ?? string.Empty), new Backdrop(_project.ImageUrl));
         StateHasChanged();
     }
 

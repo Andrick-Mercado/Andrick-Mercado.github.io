@@ -11,12 +11,23 @@
          are rendered per page by the SeoHead component; react-snap bakes them into the prerendered
          HTML. Only site-wide tags that never vary per page live here. -->
     <meta name="author" content="Andrick Mercado"/>
-    <meta name="theme-color" content="#1b5e20"/>
+    <meta name="theme-color" content="#070908"/>
     <link rel="icon" type="image/x-icon" href="favicon.ico"/>
 
-    <link rel="preload" href="fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin/>
-    <link href="fonts/roboto.css" rel="stylesheet"/>
+    <link rel="preload" href="fonts/red-hat-display-latin.woff2" as="font" type="font/woff2" crossorigin/>
+    <link rel="preload" href="fonts/red-hat-text-latin.woff2" as="font" type="font/woff2" crossorigin/>
+    <link href="fonts/fonts.css" rel="stylesheet"/>
     <link href="_content/MudBlazor/MudBlazor.min.css" rel="stylesheet"/>
+    <link href="css/console.css" rel="stylesheet"/>
+    <!-- Browsing needs the app. Without it every panel is listed below the other. -->
+    <noscript>
+        <style>
+            .stage [hidden] { display: flex !important; }
+            .stage .panel[hidden] { display: block !important; margin-top: 64px; }
+            html .console, .stage { height: auto; }
+            .panels { max-height: none; }
+        </style>
+    </noscript>
 
     <!-- Structured data: tells search engines who the site is about and what it is. -->
     <script type="application/ld+json">
@@ -69,26 +80,6 @@
          runtime has booted, so fetch it in parallel with the framework download instead. -->
     <link rel="preload" href="database/websiteData.json" as="fetch" crossorigin="anonymous"/>
     <style>
-        /* Darkens the browser canvas that is painted before MudBlazor's palette variables resolve. */
-        html.mud-preload-dark {
-            color-scheme: dark;
-        }
-
-        /* Colors come from CSS variables, but markup that differs between the two themes has to be
-           swapped as well: elements marked '-only' stand in for the '-hidden' ones while the
-           prerendered snapshot is being shown in dark mode. */
-        html .mud-preload-dark-only {
-            display: none;
-        }
-
-        html.mud-preload-dark .mud-preload-dark-hidden {
-            display: none;
-        }
-
-        html.mud-preload-dark .mud-preload-dark-only {
-            display: inline-flex;
-        }
-
         /* Shown when a button is pressed before the app has loaded; see the script at the end of the body. */
         html.app-pending {
             cursor: progress;
@@ -198,45 +189,6 @@
             outline: none;
         }
 
-        /* Keeps in-page jumps clear of the fixed app bar. */
-        #resume {
-            scroll-margin-top: 80px;
-        }
-
-        /* The full name does not fit next to the icons on a phone, so let it wrap compactly. */
-        @media (max-width: 599.98px) {
-            .app-title {
-                font-size: 1rem !important;
-                line-height: 1.2 !important;
-            }
-
-            /* MudTimeline reserves 96px for its line, a quarter of a phone screen. */
-            .mud-timeline-vertical .mud-timeline-item .mud-timeline-item-divider {
-                min-width: 32px;
-            }
-
-            .mud-timeline-vertical.mud-timeline-position-start::before {
-                left: 15px;
-            }
-
-            .mud-timeline-vertical.mud-timeline-position-start .mud-timeline-item-content {
-                max-width: calc(100% - 32px);
-            }
-        }
-
-        /* Reached by zooming in as well: without the name every icon stays on screen. */
-        @media (max-width: 359.98px) {
-            .app-title {
-                display: none;
-            }
-        }
-
-        /* A closed drawer only slides off screen; hiding it keeps its links out of the tab order. */
-        .mud-drawer--closed {
-            visibility: hidden;
-            transition: visibility 0s 225ms;
-        }
-
         @media (prefers-reduced-motion: reduce) {
             .mud-skeleton-wave::after,
             .mud-skeleton-pulse {
@@ -245,33 +197,12 @@
         }
     </style>
     <script>
-        // Runs before the first paint so the prerendered snapshot is shown with the same theme the
-        // WebAssembly app will render once it has booted, which avoids a flash of the wrong theme.
-        // An explicit choice stored by ProfileService wins; otherwise the operating system decides.
-        // MainLayoutPage starts from whatever is resolved here, so this is the only place that decides.
-        // The dark palette is not duplicated here: MainLayoutPage renders it into the snapshot scoped
-        // to ':root.mud-preload-dark', so adding that class is all it takes to switch it on. The app
-        // removes the class again once it has rendered the resolved preference itself.
-        (function () {
-            var dark;
-            try {
-                var preferences = JSON.parse(localStorage.getItem('Preferences'));
-                dark = preferences && (preferences.DarkMode !== undefined ? preferences.DarkMode : preferences.darkMode);
-            } catch (e) {
-                // localStorage can be unavailable (private mode, blocked storage) or hold something unreadable.
-            }
-            if (typeof dark !== 'boolean') {
-                dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            }
-            if (dark) {
-                document.documentElement.classList.add('mud-preload-dark');
-            }
-        })();
-
         // Moves the reading position for keyboard and screen reader users. MainLayoutPage calls it after
         // a route change; the skip link uses it because '#main-content' would resolve against <base>.
         window.focusPageStart = function () {
-            var target = document.querySelector('#main-content h1') || document.getElementById('main-content');
+            var heading = document.querySelector('#main-content h1');
+            // The heading of the home page is hidden while a project is open there.
+            var target = heading && heading.getClientRects().length ? heading : document.getElementById('main-content');
             if (!target) return;
             target.tabIndex = -1;
             target.focus({ preventScroll: true });
@@ -280,13 +211,6 @@
             if (!event.target.closest || !event.target.closest('.skip-link')) return;
             event.preventDefault();
             window.focusPageStart();
-        });
-        document.addEventListener('keydown', function (event) {
-            if (event.key !== 'Escape') return;
-            var overlay = document.querySelector('.mud-overlay-drawer');
-            if (!overlay) return;
-            overlay.click();
-            document.querySelector('[aria-label="Navigation menu"]').focus();
         });
     </script>
 </head>
@@ -303,8 +227,8 @@
     <script defer src="_framework/blazor.webassembly.js" autostart="false"></script>
     <script>
         // The page is already on screen as static HTML while the WebAssembly app downloads. This script
-        // starts the app, and keeps the wait from swallowing input: links work natively, and a button pressed
-        // too early is pressed again once the app has taken over. The menu and theme buttons do not need the app.
+        // starts the app, and keeps the wait from swallowing input: links to other pages work natively, and a tile or
+        // button pressed too early takes effect once the app has taken over.
         // Booting blocks the main thread for seconds on a phone. The static page looks the same as the running
         // one, so touch devices download the app up front but boot it only when the visitor does something.
         (function () {
@@ -321,16 +245,6 @@
                 // The app is already rendered and has handled this press itself.
                 if (snapshot.parentNode !== app || !event.target.closest) return;
                 var control = event.target.closest(controls);
-                if (event.target.closest('.mud-overlay-drawer') || isNarrow() && control === menuButton()) {
-                    event.stopPropagation();
-                    toggleMenu();
-                    return;
-                }
-                if (!started && control && control.getAttribute('aria-label') === 'Dark theme') {
-                    event.stopPropagation();
-                    toggleTheme();
-                    return;
-                }
                 if (!control || control.closest('a[href]') || !app.contains(control)) return;
                 // Only the latest press is kept: repeated taps on an unresponsive button mean one press.
                 pending = {
@@ -341,49 +255,9 @@
                 start();
             }
 
-            // Where MudDrawer's responsive variant covers the page instead of sitting beside it.
-            function isNarrow() {
-                return window.innerWidth < 960;
-            }
-
-            function menuButton() {
-                return app.querySelector('[aria-label="Navigation menu"]');
-            }
-
-            // Same classes and overlay as MudDrawer. The static page was captured on a wide screen, where the
-            // drawer is open; on a narrow one MudBlazor hides it for as long as it has the 'initial' class.
-            var menuOpen = false;
-            function toggleMenu() {
-                var drawer = app.querySelector('.mud-drawer');
-                menuOpen = !menuOpen;
-                menuButton().setAttribute('aria-expanded', menuOpen);
-                if (menuOpen) {
-                    drawer.classList.remove('mud-drawer--initial');
-                    drawer.classList.replace('mud-drawer--open', 'mud-drawer--closed');
-                    drawer.getBoundingClientRect(); // Makes the drawer slide in from its closed position.
-                    drawer.classList.replace('mud-drawer--closed', 'mud-drawer--open');
-                    drawer.insertAdjacentHTML('afterend', '<div aria-hidden="true" class="mud-overlay mud-overlay-drawer">'
-                        + '<div class="mud-overlay-scrim mud-overlay-dark"></div></div>');
-                } else {
-                    drawer.classList.replace('mud-drawer--open', 'mud-drawer--closed');
-                    app.querySelector('.mud-overlay-drawer').remove();
-                }
-            }
-
-            // The static page carries both palettes. Stores what ProfileService would, for the next page and the app.
-            function toggleTheme() {
-                var dark = document.documentElement.classList.toggle('mud-preload-dark');
-                try {
-                    localStorage.setItem('Preferences', JSON.stringify({ DarkMode: dark }));
-                } catch (e) {
-                    // Storage is blocked: the choice lasts until the next page.
-                }
-            }
-
             function takeOver() {
                 document.removeEventListener('click', onEarlyClick, true);
                 document.documentElement.classList.remove('app-pending');
-                if (menuOpen) menuButton().click();
                 if (!pending) return;
                 var matches = Array.prototype.filter.call(app.querySelectorAll(controls), function (element) {
                     return describe(element) === pending.label;
@@ -394,11 +268,6 @@
             }
 
             document.addEventListener('click', onEarlyClick, true);
-            if (isNarrow() && menuButton()) menuButton().setAttribute('aria-expanded', 'false');
-            // The browser can bring this page back as it was left, with the menu that led away still open.
-            window.addEventListener('pagehide', function () {
-                if (menuOpen && snapshot.parentNode === app) toggleMenu();
-            });
 
             // The first render swaps the static markup out; the app is ready once that settles.
             var settled;
@@ -419,18 +288,11 @@
                 Blazor.start();
             }
 
-            var started = false;
-            function start() {
-                if (started) return;
-                started = true;
-                Blazor.start();
-            }
-
             // True when the static page can stand in for the app until the visitor does something.
             function canWait() {
                 return window.matchMedia('(pointer: coarse)').matches
+                    && !location.hash // The static page shows the first tile, whichever the address names.
                     && app.firstElementChild // Not the bare "Loading..." shell.
-                    && !location.search // Filters in the address are not part of the static page.
                     && !Array.prototype.some.call(app.querySelectorAll('video'), isOnScreen);
             }
 
@@ -441,15 +303,17 @@
             }
 
             function startOnEngagement() {
-                var events = ['scroll', 'keydown', 'click'];
+                var events = ['scroll', 'keydown', 'click', 'hashchange'];
                 function onEngaged(event) {
                     // The browser follows links by itself, and booting would only hold up the next page.
-                    if (event.type !== 'scroll' && event.target.closest && event.target.closest('a[href]')) return;
+                    if (event.target.closest && event.target.closest('a[href]')) return;
                     events.forEach(function (name) { window.removeEventListener(name, onEngaged); });
+                    // A tile was pressed, which only the app can open.
+                    if (event.type === 'hashchange') document.documentElement.classList.add('app-pending');
                     start();
                 }
                 events.forEach(function (name) { window.addEventListener(name, onEngaged, { passive: true }); });
-                // The page can already be scrolled, by a '#resume' address or a restored position.
+                // The page can already be scrolled, by a restored position.
                 if (window.scrollY > 0) start();
             }
 

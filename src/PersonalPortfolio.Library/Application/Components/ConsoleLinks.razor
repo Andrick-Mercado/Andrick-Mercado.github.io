@@ -1,0 +1,15 @@
+@* The names repeat from item to item, so a case study link also says what it belongs to. *@
+@if (Links.Count > 0)
+{
+    <MudStack Row="true" Wrap="Wrap.Wrap" Class="pills">
+        @foreach (var link in Links)
+        {
+            <Pill Href="@link.Url" IsMain="@(link == Links[0])">@link.Text@if (link.IsCaseStudy) {<span class="mud-sr-only">: @Subject</span>}</Pill>
+        }
+    </MudStack>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<ConsoleLink> Links { get; set; } = default!;
+    [Parameter] public string Subject { get; set; }
+}

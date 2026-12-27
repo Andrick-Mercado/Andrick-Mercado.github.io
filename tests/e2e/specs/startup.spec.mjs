@@ -1,12 +1,10 @@
-// When the app starts, and what works before it does. Everything else is tested in the running app.
-import { test, expect, isBooted, booted, menuButton, themeButton, navLink } from '../fixtures.mjs';
+// When the app starts. What works before it does is in behaviour.spec.mjs.
+import { test, expect, isBooted, booted, tab, tile } from '../fixtures.mjs';
 import { projectsPage } from '../site.mjs';
 
 const projectsRoute = `/card/${projectsPage.endpoint}/`;
-const isDark = (page) => page.evaluate(() => {
-  const [r, g, b] = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g).map(Number);
-  return (r + g + b) / 3 < 128;
-});
+const project = projectsPage.cards.find((card) => card.slug);
+const embedProject = projectsPage.cards.find((card) => card.blogSections?.some((section) => /youtube/.test(section.embedUrl)));
 /** Long enough for the app to have started if it was going to. */
 const settle = async (page) => {
   await page.waitForLoadState('networkidle');
@@ -25,7 +23,7 @@ test.describe('on a touch device', () => {
   test('the app is downloaded but waits for the visitor', async ({ page, visit, problems }) => {
     const downloaded = new Set();
     page.on('requestfinished', (request) => downloaded.add(new URL(request.url()).pathname));
-    await visit('/');
+    await visit(`${projectsRoute}${project.slug}/`);
     await settle(page);
     expect(await isBooted(page)).toBe(false);
     const early = [...downloaded].filter((path) => path.endsWith('.wasm'));
@@ -39,72 +37,31 @@ test.describe('on a touch device', () => {
     expect(problems).toEqual([]);
   });
 
-  test('menu works without the app', async ({ page, visit }) => {
+  test('a tile pressed first starts the app and is opened', async ({ page, visit }) => {
     await visit('/');
-    await settle(page);
-    const link = navLink(page, projectsPage.title);
-    await expect(link).toBeHidden();
-    await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false');
-
-    await menuButton(page).tap();
-    await expect(link).toBeInViewport({ ratio: 1 });
-    await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'true');
-    await page.touchscreen.tap(345, 600); // the page behind the drawer
-    await expect(link).toBeHidden();
-    await menuButton(page).tap();
-    await page.keyboard.press('Escape');
-    await expect(link).toBeHidden();
-  });
-
-  test('menu links do not start the app', async ({ page, visit }) => {
-    await visit('/');
-    await settle(page);
-    await menuButton(page).tap();
-    expect(await isBooted(page)).toBe(false);
-    await navLink(page, projectsPage.title).tap();
-    await expect(page).toHaveURL(new RegExp(`${projectsRoute}$`));
     await settle(page);
     expect(await isBooted(page)).toBe(false);
-  });
-
-  test('an open menu stays open when the app takes over', async ({ page, visit }) => {
-    await visit('/');
-    await settle(page);
-    await menuButton(page).tap();
-    await booted(page);
-    await expect(navLink(page, projectsPage.title)).toBeInViewport({ ratio: 1 });
-    await page.touchscreen.tap(345, 600);
-    await expect(navLink(page, projectsPage.title)).toBeHidden();
-  });
-
-  test('theme button works without the app, which then agrees', async ({ page, visit }) => {
-    await visit('/');
-    await settle(page);
-    for (const dark of [true, false, true]) {
-      await themeButton(page).tap();
-      expect(await isDark(page)).toBe(dark);
-    }
-    expect(await isBooted(page)).toBe(false);
-    await page.reload();
-    expect(await isDark(page), 'remembered').toBe(true);
-
-    await booted(page);
-    expect(await isDark(page)).toBe(true);
-    await expect(themeButton(page)).toHaveCount(1);
-    await themeButton(page).tap();
-    await expect.poll(() => isDark(page)).toBe(false);
-  });
-
-  test('a filter pressed first starts the app and is applied', async ({ page, visit }) => {
-    await visit(projectsRoute);
-    await settle(page);
-    await page.getByRole('button', { name: projectsPage.filterTags?.[0] ?? 'SQLite', exact: true }).first().tap();
+    await tile(page, project.title).tap();
     await expect.poll(() => isBooted(page)).toBe(true);
-    await expect(page.getByRole('status')).toContainText(/^\s*Showing/);
+    await expect(page.locator('.panel:visible .panel__title')).toHaveText(project.title);
   });
 
-  test('an address with filters starts the app right away', async ({ page, visit }) => {
-    await visit(`${projectsRoute}?tag=SQLite`);
+  test('an address that names a tab starts the app right away', async ({ page, visit }) => {
+    await visit('/');
+    await settle(page);
+    await tab(page, projectsPage.groups[1]).tap();
+    await expect(page).toHaveURL(new RegExp(projectsRoute));
     await expect.poll(() => isBooted(page)).toBe(true);
+    await expect(page.locator('nav a[aria-current]')).toHaveText(projectsPage.groups[1]);
+  });
+
+  test('an embed button pressed first starts the app and is applied', async ({ page, visit }) => {
+    await visit(`${projectsRoute}${embedProject.slug}/`);
+    await settle(page);
+    // Pressed from script: scrolling to it would already start the app.
+    await page.getByRole('button', { name: 'Play video' }).evaluate((button) => button.click());
+    await expect.poll(() => isBooted(page)).toBe(true);
+    await booted(page);
+    await expect(page.locator('main iframe').first()).toHaveAttribute('src', /youtube/);
   });
 });

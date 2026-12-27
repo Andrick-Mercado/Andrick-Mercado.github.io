@@ -14,7 +14,7 @@ npx playwright install chromium   # skip if the browser is already installed
 npm test
 ```
 
-`npm test -- -g "filters"` runs matching tests, `npm test -- --project=mobile` one viewport.
+`npm test -- -g "tabs"` runs matching tests, `npm test -- --project=mobile` one viewport.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
@@ -27,8 +27,8 @@ npm test
 
 - `specs/static.spec.mjs`: files as crawlers get them, without JavaScript (metadata, sitemap, images).
 - `specs/routes.spec.mjs`: every route in the running app (boot, layout, axe), and unknown addresses.
-- `specs/behaviour.spec.mjs`: navigation, theme, filters, resume and videos.
-- `specs/startup.spec.mjs`: when the app starts, and what works before it does.
+- `specs/behaviour.spec.mjs`: tiles, tabs, keys, case studies, backdrop, resume and videos.
+- `specs/startup.spec.mjs`: when the app starts, and that a tile pressed before that is opened.
 - `site.mjs`: routes and expected content, read from `prerender/package.json`, `websiteData.json` and `sitemap.xml`. New pages are tested without changes here.
 - `env.mjs`: the variables above.
 - `server.mjs`: static server that mimics GitHub Pages (redirects, gzip, ranges, `404.html`).

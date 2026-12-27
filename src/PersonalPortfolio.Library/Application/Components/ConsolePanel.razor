@@ -1,0 +1,21 @@
+<div class="panel" hidden="@(IsOpen is false)">
+    <MudText Typo="@(Item.TileLabel is not null || Item.Title.Length > 24 ? Typo.h2 : Typo.h1)" HtmlTag="@(IsPageHeading ? "h1" : "h2")"
+             Class="panel__title">@Item.Title</MudText>
+    <MudText Typo="Typo.subtitle2" HtmlTag="p" Class="panel__meta mud-text-secondary">@Item.Meta</MudText>
+    <MudText Typo="Typo.subtitle1" HtmlTag="p" Class="panel__lead">@Item.Body</MudText>
+    <ConsoleTags Tags="@Item.Tags"/>
+    <ConsoleLinks Links="@Item.Links" Subject="@Item.Title"/>
+</div>
+
+@code {
+    private bool _wasOpen;
+
+    [Parameter, EditorRequired] public ConsoleItem Item { get; set; } = default!;
+    [Parameter] public bool IsOpen { get; set; }
+    [Parameter] public bool IsPageHeading { get; set; }
+
+    // Opening a tile concerns two panels out of up to nineteen.
+    protected override bool ShouldRender() => IsOpen != _wasOpen;
+
+    protected override void OnAfterRender(bool firstRender) => _wasOpen = IsOpen;
+}
