@@ -7,6 +7,7 @@
   "scripts": {
     "convert": "node convert-media.mjs",
     "reencode": "node convert-media.mjs reencode",
+    "small-images": "node small-images.mjs",
     "chart": "node build-level-chart.mjs"
   },
   "dependencies": {

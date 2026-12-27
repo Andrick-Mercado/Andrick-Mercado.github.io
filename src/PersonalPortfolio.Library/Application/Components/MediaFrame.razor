@@ -25,6 +25,7 @@
     else if (string.IsNullOrEmpty(Src) is false)
     {
         <img @ref="_imageElement" class="media-frame__media" style="@MediaStyle"
+             srcset="@_srcSet" sizes="@(_srcSet is null ? null : Sizes)"
              src="@Src" alt="@Alt"
              loading="@LoadingMode" decoding="@DecodingMode" fetchpriority="@FetchPriority"
              @onload="MarkLoaded" @onerror="MarkLoaded"/>
