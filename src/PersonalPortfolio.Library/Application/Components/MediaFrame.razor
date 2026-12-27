@@ -26,7 +26,7 @@
     {
         <img @ref="_imageElement" class="media-frame__media" style="@MediaStyle"
              src="@Src" alt="@Alt"
-             loading="@LoadingMode" decoding="async" fetchpriority="@FetchPriority"
+             loading="@LoadingMode" decoding="@DecodingMode" fetchpriority="@FetchPriority"
              @onload="MarkLoaded" @onerror="MarkLoaded"/>
     }
 </div>

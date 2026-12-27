@@ -48,6 +48,11 @@ public partial class MediaFrame : IAsyncDisposable
 
     private bool IsVideo => string.IsNullOrEmpty(VideoSrc) is false;
     private string LoadingMode => Eager ? "eager" : "lazy";
+
+    // The app replaces the prerendered markup when it boots. An async decode would blank the
+    // already visible image for a frame or two while the identical file is decoded again.
+    private string DecodingMode => Eager ? "sync" : "async";
+
     private string FetchPriority => Eager ? "high" : "auto";
     private string MediaStyle => $"object-fit:{ObjectFit ?? (IsVideo ? "contain" : "cover")};";
 
