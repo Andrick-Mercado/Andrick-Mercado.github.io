@@ -7,7 +7,7 @@ public static class ThemeManager
 {
     /// <summary>
     /// CSS class placed on the html element by the pre-paint script in index.html when the stored
-    /// preference is dark mode. It is also the scope of the theme returned by
+    /// preference, or without one the operating system, asks for dark mode. It is also the scope of the theme returned by
     /// <see cref="GetPreloadDarkTheme" />.
     /// </summary>
     public const string PreloadDarkClass = "mud-preload-dark";
@@ -20,15 +20,27 @@ public static class ThemeManager
     /// </summary>
     public static MudTheme GetPreloadDarkTheme(WebsiteTheme websiteTheme)
     {
-        var theme = GetMudTheme(websiteTheme);
+        var theme = CreateMudTheme(websiteTheme);
         theme.PseudoCss.Scope = $"root.{PreloadDarkClass}";
 
         return theme;
     }
 
+    // MainLayoutPage asks for the theme on every render, and parsing two full palettes is slow enough in the
+    // WebAssembly interpreter to delay startup.
+    private static readonly Dictionary<WebsiteTheme, MudTheme> Themes = [];
+
     public static MudTheme GetMudTheme(WebsiteTheme websiteTheme)
     {
-        var theme = new MudTheme();
+        if (Themes.TryGetValue(websiteTheme, out var theme) is false)
+            Themes[websiteTheme] = theme = CreateMudTheme(websiteTheme);
+
+        return theme;
+    }
+
+    private static MudTheme CreateMudTheme(WebsiteTheme websiteTheme)
+    {
+        MudTheme theme;
 
         switch (websiteTheme)
         {
@@ -76,8 +88,9 @@ public static class ThemeManager
                 {
                     PaletteLight = new PaletteLight
                     {
-                        Primary = "#00A76F",
-                        PrimaryDarken = "#007867",
+                        // Dark enough for 4.5:1 as text on every light surface and behind white text.
+                        Primary = "#007A50",
+                        PrimaryDarken = "#005F3E",
                         PrimaryLighten = "#5BE49B",
                         Secondary = "#1C252E",
                         AppbarBackground = "rgba(255,255,255,0.85)",
@@ -86,17 +99,18 @@ public static class ThemeManager
                         Surface = "#FFFFFF",
                         DrawerBackground = "#FFFFFF",
                         DrawerText = "#1C252E",
-                        DrawerIcon = "#00A76F",
+                        DrawerIcon = "#007A50",
                         TextPrimary = "#1C252E",
-                        TextSecondary = "#637381",
+                        TextSecondary = "#5F6E7B",
                         ActionDefault = "#637381",
                         LinesDefault = "#E9EEEC",
                         Divider = "#E9EEEC",
-                        Success = "#00A76F"
+                        Success = "#007A50"
                     },
                     PaletteDark = new PaletteDark
                     {
                         Primary = "#5BE49B",
+                        PrimaryContrastText = "#141A21",
                         PrimaryDarken = "#00A76F",
                         PrimaryLighten = "#C8FAD6",
                         Secondary = "#C8FAD6",
@@ -119,6 +133,10 @@ public static class ThemeManager
                         DefaultBorderRadius = "12px"
                     }
                 };
+                break;
+
+            default:
+                theme = new MudTheme();
                 break;
         }
 

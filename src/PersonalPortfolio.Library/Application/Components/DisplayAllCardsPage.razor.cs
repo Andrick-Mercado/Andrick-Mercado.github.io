@@ -16,46 +16,41 @@ public partial class DisplayAllCardsPage
     private List<string> _availableFilterTags = [];
 
     [Parameter] public string ClientRouteName { get; set; } = default!;
+    [SupplyParameterFromQuery(Name = "tag")] private string[] TagQuery { get; set; }
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
     [Inject] private IWebsiteRepo WebsiteRepo { get; set; } = default!;
 
-    private string PageTitleText =>
-        $"{_currentPage?.Title ?? ClientRouteName.FirstCharToUpper()} — {SeoConstants.SiteName}";
+    private string PageTitleText => $"{_currentPage.Title} — {SeoConstants.SiteName}";
 
-    private string PageDescription =>
-        $"{_currentPage?.Title ?? ClientRouteName.FirstCharToUpper()} — portfolio of {SeoConstants.SiteName}, software engineer in San Diego, CA."
-            .ToMetaDescription();
-
-    protected override async Task OnInitializedAsync()
+    private string PageDescription => (_currentPage.PageFormat switch
     {
-        if (_hasLoaded && ClientRouteName == _currentPage?.Endpoint) return;
+        CardType.Experience =>
+            $"Work experience of {SeoConstants.SiteName}: {JoinWithAnd(_currentPage.Cards.Select(DescribePosition))}. Skills: {string.Join(", ", _currentPage.Cards.SelectMany(c => c.Tags).Distinct())}.",
+        CardType.Education =>
+            $"Education of {SeoConstants.SiteName}: {JoinWithAnd(_currentPage.Cards.Select(DescribePosition))}. {_currentPage.Cards.FirstOrDefault()?.Body}",
+        CardType.Project =>
+            $"{_currentPage.Cards.Count} projects by {SeoConstants.SiteName}, including {JoinWithAnd(_currentPage.Cards.Where(c => string.IsNullOrEmpty(c.Slug) is false).Take(3).Select(c => c.Title))}. Built with {string.Join(", ", _availableFilterTags)}.",
+        _ => $"{_currentPage.Title} of {SeoConstants.SiteName}."
+    }).ToMetaDescription();
 
-        _websiteDatabaseData = await WebsiteRepo.GetWebsiteData();
-        _currentPage = _websiteDatabaseData.OtherPages.FirstOrDefault(x => x.Endpoint == ClientRouteName);
+    // Subtitles read "Organization · City"; the city would only use up the snippet.
+    private static string DescribePosition(Card card) =>
+        $"{card.Title} at {card.Subtitle?.Split(" · ")[0]}";
 
-        _hasLoaded = _currentPage is not null;
-        BuildFilterTags();
-        StateHasChanged();
+    private static string JoinWithAnd(IEnumerable<string> values)
+    {
+        var items = values.ToList();
+        return items.Count < 2 ? string.Concat(items) : $"{string.Join(", ", items[..^1])} and {items[^1]}";
     }
 
     protected override async Task OnParametersSetAsync()
     {
-        if (_websiteDatabaseData is null)
-        {
-            _websiteDatabaseData = await WebsiteRepo.GetWebsiteData();
-            _currentPage = _websiteDatabaseData.OtherPages.FirstOrDefault(x => x.Endpoint == ClientRouteName);
-        }
-        else if (_currentPage is not null && ClientRouteName != _currentPage.Endpoint)
-        {
-            _currentPage = _websiteDatabaseData.OtherPages.FirstOrDefault(x => x.Endpoint == ClientRouteName);
-        }
-        else
-        {
-            _currentPage ??= _websiteDatabaseData.OtherPages.FirstOrDefault(x => x.Endpoint == ClientRouteName);
-        }
+        _websiteDatabaseData ??= await WebsiteRepo.GetWebsiteData();
+        _currentPage = _websiteDatabaseData.OtherPages
+            .FirstOrDefault(x => string.Equals(x.Endpoint, ClientRouteName, StringComparison.OrdinalIgnoreCase));
 
-        _hasLoaded = _currentPage is not null;
+        _hasLoaded = true;
         BuildFilterTags();
-        StateHasChanged();
     }
 
     private void BuildFilterTags()
@@ -79,16 +74,34 @@ public partial class DisplayAllCardsPage
                 .ToList();
         }
 
-        _selectedTags.IntersectWith(_availableFilterTags);
+        _selectedTags = _availableFilterTags.Intersect(TagQuery ?? [], StringComparer.OrdinalIgnoreCase).ToHashSet();
+    }
+
+    private static string GetExternalLinkText(string url)
+    {
+        if (url.Contains("github.com", StringComparison.OrdinalIgnoreCase)) return "View on GitHub";
+        if (url.Contains("itch.io", StringComparison.OrdinalIgnoreCase)) return "View on itch.io";
+        return "View Website";
     }
 
     private void ToggleTag(string tag)
     {
         if (!_selectedTags.Remove(tag))
             _selectedTags.Add(tag);
+
+        SaveFilters();
     }
 
-    private void ClearFilters() => _selectedTags.Clear();
+    private void ClearFilters()
+    {
+        _selectedTags.Clear();
+        SaveFilters();
+    }
+
+    // Kept in the address so the filters survive opening a project and going back, and can be shared.
+    private void SaveFilters() => Navigation.NavigateTo(
+        Navigation.GetUriWithQueryParameters(new Dictionary<string, object> { ["tag"] = _selectedTags.ToArray() }),
+        replace: true);
 
     private IReadOnlyList<Card> GetFilteredProjects()
     {

@@ -16,21 +16,37 @@ public partial class ProjectDetailPage
     [Parameter] public string Slug { get; set; } = default!;
     [Inject] private IWebsiteRepo WebsiteRepo { get; set; } = default!;
 
-    private string PageTitleText =>
-        $"{_project?.Title ?? Slug.FirstCharToUpper()} — {SeoConstants.SiteName}";
+    // The subtitle ("Unity · 3D Multiplayer") says what a name like "SpaceCraft" does not, but only
+    // helps while the whole title still fits a search result.
+    private string PageTitleText
+    {
+        get
+        {
+            var title = $"{_project.Title} — {_project.Subtitle} | {SeoConstants.SiteName}";
+            return string.IsNullOrEmpty(_project.Subtitle) || title.Length > 65
+                ? $"{_project.Title} — {SeoConstants.SiteName}"
+                : title;
+        }
+    }
 
-    private string PageDescription =>
-        (_project?.Body ?? string.Empty).ToMetaDescription() is { Length: > 0 } body
-            ? body
-            : $"{_project?.Title ?? Slug.FirstCharToUpper()} — a project by {SeoConstants.SiteName}.";
+    private string PageDescription
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(_project.Body))
+                return $"{_project.Title} — a project by {SeoConstants.SiteName}.";
 
-    private string PageImage => SeoConstants.AbsoluteImage(_project?.ImageUrl);
+            return (_project.Body.Contains(_project.Title, StringComparison.OrdinalIgnoreCase)
+                ? _project.Body
+                : $"{_project.Title}: {_project.Body}").ToMetaDescription();
+        }
+    }
 
     protected override async Task OnParametersSetAsync()
     {
         var websiteData = await WebsiteRepo.GetWebsiteData();
         _parentPage = websiteData?.OtherPages
-            .FirstOrDefault(x => x.Endpoint == PageEndpoint && x.PageFormat == CardType.Project);
+            .FirstOrDefault(x => string.Equals(x.Endpoint, PageEndpoint, StringComparison.OrdinalIgnoreCase) && x.PageFormat == CardType.Project);
         _project = _parentPage?.Cards
             .FirstOrDefault(c => string.Equals(c.Slug, Slug, StringComparison.OrdinalIgnoreCase));
 
@@ -87,6 +103,10 @@ public partial class ProjectDetailPage
     private static bool HasMedia(string imageUrl, string videoUrl)
         => string.IsNullOrEmpty(imageUrl) is false || string.IsNullOrEmpty(videoUrl) is false;
 
+    // The JSON stores "no caption" as an empty string, which would leave the media without a name.
+    private string GetMediaAlt(BlogSection section)
+        => string.IsNullOrEmpty(section.ImageCaption) ? $"{_project.Title}: {section.Title}" : section.ImageCaption;
+
     // Every embed here is a multi-megabyte third-party page, so the placeholder has to say
     // what is about to be loaded rather than showing a generic spinner.
     private static bool IsYouTube(string url)
@@ -118,7 +138,7 @@ public partial class ProjectDetailPage
         if (IsYouTube(url)) return "Loaded from YouTube once you ask for it.";
         if (IsItch(url)) return "Playable build hosted on itch.io.";
         return IsLocalDocument(url)
-            ? "Interactive charts, a few megabytes in size."
+            ? "Interactive charts of time spent on each level."
             : "Loaded from an external site once you ask for it.";
     }
 

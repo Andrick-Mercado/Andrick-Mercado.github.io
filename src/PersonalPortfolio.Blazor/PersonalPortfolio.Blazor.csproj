@@ -3,8 +3,10 @@
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
-        <WasmEnableSIMD>false</WasmEnableSIMD>
-        <WasmEnableExceptionHandling>false</WasmEnableExceptionHandling>
+        <!-- English-only site: skips the ~550 KB ICU locale bundle the runtime would otherwise download. -->
+        <InvariantGlobalization>true</InvariantGlobalization>
+        <!-- Nothing on the site works with time zones. -->
+        <InvariantTimezone>true</InvariantTimezone>
     </PropertyGroup>
 
     <ItemGroup>

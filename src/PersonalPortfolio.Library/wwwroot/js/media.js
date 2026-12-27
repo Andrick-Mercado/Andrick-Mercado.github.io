@@ -112,6 +112,8 @@ export function observeOnce(element, dotNetRef) {
  * Starts a muted loop while the clip is on screen and pauses it as soon as it leaves, so a
  * page with six demo videos never downloads or decodes more than the one being read.
  * The video is declared preload="none", which means nothing is fetched until this fires.
+ * It never starts on its own for readers who asked for reduced motion, and a clip they paused
+ * themselves stays paused; the native controls are there for both.
  */
 export function autoplayInView(video, dotNetRef) {
     if (!video) return 0;
@@ -129,6 +131,15 @@ export function autoplayInView(video, dotNetRef) {
         );
     }
 
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let pausedByReader = false;
+    let pausedByScroll = false;
+    video.addEventListener('play', () => { pausedByReader = false; });
+    video.addEventListener('pause', () => {
+        pausedByReader = !pausedByScroll;
+        pausedByScroll = false;
+    });
+
     if (typeof IntersectionObserver === 'undefined') {
         video.preload = 'metadata';
         return 0;
@@ -138,11 +149,13 @@ export function autoplayInView(video, dotNetRef) {
         (entries) => {
             for (const entry of entries) {
                 if (entry.isIntersecting) {
+                    if (pausedByReader || reducedMotion.matches) continue;
                     // play() rejects when the tab is hidden or the source 404s; neither is
                     // worth surfacing, the poster simply stays put.
                     const played = video.play();
                     if (played && typeof played.catch === 'function') played.catch(() => {});
                 } else if (!video.paused) {
+                    pausedByScroll = true;
                     video.pause();
                 }
             }

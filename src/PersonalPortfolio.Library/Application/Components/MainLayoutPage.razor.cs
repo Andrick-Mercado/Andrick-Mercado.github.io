@@ -10,8 +10,10 @@ public partial class MainLayoutPage
 {
     protected override async Task OnInitializedAsync()
     {
-        _preferences = await ProfileService.GetPreferences();
-        IsDarkCurrentTheme = _preferences.DarkMode;
+        // The pre-paint script in index.html has already resolved the stored preference or, on a first
+        // visit, the system one. Read synchronously so the first render is not held up.
+        IsDarkCurrentTheme = JsRuntime is IJSInProcessRuntime js
+                             && js.Invoke<bool>("document.documentElement.classList.contains", ThemeManager.PreloadDarkClass);
 
         _websiteDatabaseData = await WebsiteRepo.GetWebsiteData();
         _configurations = await WebsiteRepo.GetConfigurations();
@@ -29,13 +31,27 @@ public partial class MainLayoutPage
     /// </summary>
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (_hasLoaded is false || _hasReleasedPreloadTheme)
+        if (_hasLoaded && _hasReleasedPreloadTheme is false)
         {
-            return;
+            _hasReleasedPreloadTheme = true;
+            await JsRuntime.InvokeVoidAsync("document.documentElement.classList.remove", ThemeManager.PreloadDarkClass);
         }
 
-        _hasReleasedPreloadTheme = true;
-        await JsRuntime.InvokeVoidAsync("document.documentElement.classList.remove", ThemeManager.PreloadDarkClass);
+        await MoveFocusAfterNavigationAsync();
+    }
+
+    /// <summary>
+    /// Client-side navigation leaves focus on the link that was clicked, so a screen reader never hears that the
+    /// page changed. Focus moves to the new heading instead, except on the initial load.
+    /// </summary>
+    private async Task MoveFocusAfterNavigationAsync()
+    {
+        var path = new Uri(Navigation.Uri).AbsolutePath.TrimEnd('/');
+        var hasNavigated = _focusedPath is not null && _focusedPath != path;
+        _focusedPath = path;
+
+        if (hasNavigated)
+            await JsRuntime.InvokeVoidAsync("focusPageStart");
     }
 
     private void DrawerToggle()
@@ -45,7 +61,7 @@ public partial class MainLayoutPage
 
     private async Task ChangeThemeAsync()
     {
-        IsDarkCurrentTheme = await ProfileService.ToggleDarkMode();
+        IsDarkCurrentTheme = await ProfileService.ToggleDarkMode(IsDarkCurrentTheme);
         StateHasChanged();
     }
 
@@ -53,13 +69,16 @@ public partial class MainLayoutPage
 
     private MudTheme _currentTheme => ThemeManager.GetMudTheme(_configurations?.WebsiteTheme ?? WebsiteTheme.Blue);
     private MudTheme _preloadDarkTheme => ThemeManager.GetPreloadDarkTheme(_configurations?.WebsiteTheme ?? WebsiteTheme.Blue);
+    // The live app applies the real theme itself, so only react-snap needs the scoped copy.
+    private bool _isPrerendering => JsRuntime is IJSInProcessRuntime js
+                                    && js.GetValue<string>("navigator.userAgent").Contains("ReactSnap");
     private bool _hasLoaded;
     private bool _hasReleasedPreloadTheme;
     private WebsiteData _websiteDatabaseData;
     private PersonalInformation _personalInformation;
     private Configurations _configurations;
     private MainPage _mainPage;
-    private Preferences _preferences = new();
+    private string _focusedPath;
     private bool _drawerOpen = true;
 
     #endregion
@@ -77,6 +96,7 @@ public partial class MainLayoutPage
     [Inject] public IProfileService ProfileService { get; set; } = default!;
     [Inject] private IWebsiteRepo WebsiteRepo { get; set; } = default!;
     [Inject] private IJSRuntime JsRuntime { get; set; } = default!;
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
 
     #endregion
 }

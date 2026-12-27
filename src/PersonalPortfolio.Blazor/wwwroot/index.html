@@ -3,21 +3,19 @@
 
 <head>
     <meta charset="utf-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>Andrick Mercado — Software Engineer</title>
     <base href="/"/>
 
-    <!-- Per-page meta descriptions, canonical links, and Open Graph tags are rendered by the
-         page components via HeadContent (see SeoConstants); react-snap bakes them into the
-         prerendered HTML. Only site-wide tags that never vary per page live here. -->
+    <!-- Robots, meta descriptions, canonical links, Open Graph tags, and page-level structured data
+         are rendered per page by the SeoHead component; react-snap bakes them into the prerendered
+         HTML. Only site-wide tags that never vary per page live here. -->
     <meta name="author" content="Andrick Mercado"/>
-    <meta name="robots" content="index, follow"/>
     <meta name="theme-color" content="#1b5e20"/>
     <link rel="icon" type="image/x-icon" href="favicon.ico"/>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com"/>
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-    <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap" rel="stylesheet"/>
+    <link rel="preload" href="fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin/>
+    <link href="fonts/roboto.css" rel="stylesheet"/>
     <link href="_content/MudBlazor/MudBlazor.min.css" rel="stylesheet"/>
 
     <!-- Structured data: tells search engines who the site is about and what it is. -->
@@ -27,10 +25,10 @@
         "@graph": [
             {
                 "@type": "Person",
-                "@id": "https://andrick-mercado.github.io/#person",
+                "@id": "https://andrick-mercado.dev/#person",
                 "name": "Andrick Mercado",
-                "url": "https://andrick-mercado.github.io/",
-                "image": "https://andrick-mercado.github.io/images/headshot_01.webp",
+                "url": "https://andrick-mercado.dev/",
+                "image": "https://andrick-mercado.dev/images/headshot_01.webp",
                 "email": "mailto:andrickmercado17@gmail.com",
                 "jobTitle": "Software Engineer",
                 "worksFor": {
@@ -43,19 +41,25 @@
                     "addressRegion": "CA",
                     "addressCountry": "US"
                 },
-                "knowsAbout": [ "C#", ".NET", "ASP.NET Core", "Blazor", "Azure Functions", "Cosmos DB", "Unity" ],
+                "alumniOf": {
+                    "@type": "CollegeOrUniversity",
+                    "name": "San Diego State University"
+                },
+                "knowsAbout": [ "C#", ".NET", "ASP.NET Core", "Blazor", "Azure Functions", "Cosmos DB", "Unity", "Git" ],
                 "sameAs": [
                     "https://github.com/Andrick-Mercado",
-                    "https://www.linkedin.com/in/andrick-mercado"
+                    "https://www.linkedin.com/in/andrick-mercado",
+                    "https://andrick-mercado.itch.io"
                 ]
             },
             {
                 "@type": "WebSite",
-                "@id": "https://andrick-mercado.github.io/#website",
-                "url": "https://andrick-mercado.github.io/",
+                "@id": "https://andrick-mercado.dev/#website",
+                "url": "https://andrick-mercado.dev/",
                 "name": "Andrick Mercado — Software Engineer",
                 "description": "Portfolio of Andrick Mercado, a software engineer in San Diego specializing in C# and .NET, building web applications, backend services, and games.",
-                "author": { "@id": "https://andrick-mercado.github.io/#person" }
+                "inLanguage": "en",
+                "author": { "@id": "https://andrick-mercado.dev/#person" }
             }
         ]
     }
@@ -64,10 +68,6 @@
     <!-- Every page waits on this file, but it is only discoverable after the WebAssembly
          runtime has booted, so fetch it in parallel with the framework download instead. -->
     <link rel="preload" href="database/websiteData.json" as="fetch" crossorigin="anonymous"/>
-    <!-- Landing-page headshot: the largest element above the fold. -->
-    <link rel="preload" href="images/headshot_01.webp" as="image" fetchpriority="high"/>
-    <!-- The resume iframe is mounted on demand; warm the connection so the click feels instant. -->
-    <link rel="preconnect" href="https://drive.google.com"/>
     <style>
         /* Darkens the browser canvas that is painted before MudBlazor's palette variables resolve. */
         html.mud-preload-dark {
@@ -87,6 +87,27 @@
 
         html.mud-preload-dark .mud-preload-dark-only {
             display: inline-flex;
+        }
+
+        /* Shown when a button is pressed before the app has loaded; see the script at the end of the body. */
+        html.app-pending {
+            cursor: progress;
+        }
+
+        html.app-pending::before {
+            content: "";
+            position: fixed;
+            inset: 0 0 auto 0;
+            z-index: 2000;
+            height: 3px;
+            background: var(--mud-palette-secondary);
+            animation: app-pending 1s ease-in-out infinite alternate;
+        }
+
+        @keyframes app-pending {
+            from {
+                opacity: 0.25;
+            }
         }
 
         /* MediaFrame: the box is sized from aspect-ratio or an explicit height before anything
@@ -117,28 +138,12 @@
             width: 100%;
             height: 100%;
             border: 0;
-            animation: media-frame-fade 350ms ease-out;
         }
 
         /* Clip aspect ratios vary from 1.1:1 to 2.1:1, so they are letterboxed rather than
            cropped; a dark matte makes that read as deliberate. */
         .media-frame--video {
             background: #000;
-        }
-
-        @keyframes media-frame-fade {
-            from {
-                opacity: 0;
-            }
-            to {
-                opacity: 1;
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .media-frame__media {
-                animation: none;
-            }
         }
 
         /* DeferredEmbed: reserves the iframe's box and shows a call to action until the reader
@@ -164,26 +169,125 @@
             height: 100%;
             border: none;
         }
+
+        /* Lightened so the prompt's text and buttons keep a 4.5:1 contrast on top of it. */
+        .deferred-embed__skeleton {
+            opacity: 0.4;
+        }
+
+        /* Off screen until it receives keyboard focus. */
+        .skip-link {
+            position: fixed;
+            top: 8px;
+            left: 8px;
+            z-index: 2000;
+            padding: 12px 20px;
+            border-radius: 12px;
+            background: var(--mud-palette-primary);
+            color: var(--mud-palette-primary-text);
+            transform: translateY(-200%);
+        }
+
+        .skip-link:focus {
+            transform: none;
+        }
+
+        /* Both only receive focus from script, to move the reading position. */
+        #main-content:focus,
+        #main-content h1:focus {
+            outline: none;
+        }
+
+        /* Keeps in-page jumps clear of the fixed app bar. */
+        #resume {
+            scroll-margin-top: 80px;
+        }
+
+        /* The full name does not fit next to the icons on a phone, so let it wrap compactly. */
+        @media (max-width: 599.98px) {
+            .app-title {
+                font-size: 1rem !important;
+                line-height: 1.2 !important;
+            }
+
+            /* MudTimeline reserves 96px for its line, a quarter of a phone screen. */
+            .mud-timeline-vertical .mud-timeline-item .mud-timeline-item-divider {
+                min-width: 32px;
+            }
+
+            .mud-timeline-vertical.mud-timeline-position-start::before {
+                left: 15px;
+            }
+
+            .mud-timeline-vertical.mud-timeline-position-start .mud-timeline-item-content {
+                max-width: calc(100% - 32px);
+            }
+        }
+
+        /* Reached by zooming in as well: without the name every icon stays on screen. */
+        @media (max-width: 359.98px) {
+            .app-title {
+                display: none;
+            }
+        }
+
+        /* A closed drawer only slides off screen; hiding it keeps its links out of the tab order. */
+        .mud-drawer--closed {
+            visibility: hidden;
+            transition: visibility 0s 225ms;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .mud-skeleton-wave::after,
+            .mud-skeleton-pulse {
+                animation: none !important;
+            }
+        }
     </style>
     <script>
         // Runs before the first paint so the prerendered snapshot is shown with the same theme the
         // WebAssembly app will render once it has booted, which avoids a flash of the wrong theme.
+        // An explicit choice stored by ProfileService wins; otherwise the operating system decides.
+        // MainLayoutPage starts from whatever is resolved here, so this is the only place that decides.
         // The dark palette is not duplicated here: MainLayoutPage renders it into the snapshot scoped
         // to ':root.mud-preload-dark', so adding that class is all it takes to switch it on. The app
         // removes the class again once it has rendered the resolved preference itself.
         (function () {
+            var dark;
             try {
-                var preferences = localStorage.getItem('Preferences');
-                if (preferences) {
-                    var parsed = JSON.parse(preferences);
-                    if (parsed.DarkMode === true || parsed.darkMode === true) {
-                        document.documentElement.classList.add('mud-preload-dark');
-                    }
-                }
+                var preferences = JSON.parse(localStorage.getItem('Preferences'));
+                dark = preferences && (preferences.DarkMode !== undefined ? preferences.DarkMode : preferences.darkMode);
             } catch (e) {
-                // localStorage can be unavailable (private mode, blocked storage); fall back to the light theme.
+                // localStorage can be unavailable (private mode, blocked storage) or hold something unreadable.
+            }
+            if (typeof dark !== 'boolean') {
+                dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            }
+            if (dark) {
+                document.documentElement.classList.add('mud-preload-dark');
             }
         })();
+
+        // Moves the reading position for keyboard and screen reader users. MainLayoutPage calls it after
+        // a route change; the skip link uses it because '#main-content' would resolve against <base>.
+        window.focusPageStart = function () {
+            var target = document.querySelector('#main-content h1') || document.getElementById('main-content');
+            if (!target) return;
+            target.tabIndex = -1;
+            target.focus({ preventScroll: true });
+        };
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest || !event.target.closest('.skip-link')) return;
+            event.preventDefault();
+            window.focusPageStart();
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') return;
+            var overlay = document.querySelector('.mud-overlay-drawer');
+            if (!overlay) return;
+            overlay.click();
+            document.querySelector('[aria-label="Navigation menu"]').focus();
+        });
     </script>
 </head>
 
@@ -195,8 +299,74 @@
         <a href="" class="reload">Reload</a>
         <span class="dismiss">🗙</span>
     </div>
-    <script src="_framework/blazor.webassembly.js"></script>
-    <script src="_content/MudBlazor/MudBlazor.min.js"></script>
+    <script defer src="_content/MudBlazor/MudBlazor.min.js"></script>
+    <script defer src="_framework/blazor.webassembly.js" autostart="false"></script>
+    <script>
+        // The page is already on screen as static HTML while the WebAssembly app downloads. This script
+        // starts the app as soon as that HTML has finished loading, and keeps the wait from swallowing input:
+        // links work natively, and a button pressed too early is pressed again once the app has taken over.
+        (function () {
+            var app = document.getElementById('app');
+            var controls = 'button, .mud-clickable, [role="button"]';
+            var pending = null;
+            var snapshot = app.firstChild;
+
+            function describe(element) {
+                return (element.getAttribute('aria-label') || '') + '|' + (element.title || '') + '|' + element.textContent.trim();
+            }
+
+            function onEarlyClick(event) {
+                // The app is already rendered and has handled this press itself.
+                if (snapshot.parentNode !== app) return;
+                var control = event.target.closest && event.target.closest(controls);
+                if (!control || control.closest('a[href]') || !app.contains(control)) return;
+                // Only the latest press is kept: repeated taps on an unresponsive button mean one press.
+                pending = {
+                    index: Array.prototype.indexOf.call(app.querySelectorAll(controls), control),
+                    label: describe(control)
+                };
+                document.documentElement.classList.add('app-pending');
+            }
+
+            function takeOver() {
+                document.removeEventListener('click', onEarlyClick, true);
+                document.documentElement.classList.remove('app-pending');
+                if (!pending) return;
+                var matches = Array.prototype.filter.call(app.querySelectorAll(controls), function (element) {
+                    return describe(element) === pending.label;
+                });
+                var samePlace = app.querySelectorAll(controls)[pending.index];
+                var target = matches.indexOf(samePlace) >= 0 ? samePlace : matches[0];
+                if (target) target.click();
+            }
+
+            document.addEventListener('click', onEarlyClick, true);
+
+            // The first render swaps the static markup out; the app is ready once that settles.
+            var settled;
+            var observer = new MutationObserver(function () {
+                if (snapshot.parentNode === app) return;
+                clearTimeout(settled);
+                settled = setTimeout(function () {
+                    observer.disconnect();
+                    takeOver();
+                }, 150);
+            });
+            observer.observe(app, { childList: true, subtree: true });
+
+            var started = false;
+            function start() {
+                if (started) return;
+                started = true;
+                Blazor.start();
+            }
+
+            // The load event means the fonts, styles and the main image are in, so the app's two megabytes no
+            // longer compete with them. A slow image must not hold the app back, hence the timer.
+            window.addEventListener('load', function () { setTimeout(start, 0); });
+            document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 1500); });
+        })();
+    </script>
 </body>
 
 </html>

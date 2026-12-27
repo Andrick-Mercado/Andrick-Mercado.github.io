@@ -2,25 +2,20 @@
 @using PersonalPortfolio.Library.Domain.Mappers
 @using PersonalPortfolio.Library.Infrastructure.Extensions
 
-<PageTitle>@PageTitleText</PageTitle>
-
-@* Canonical, description, and Open Graph tags are per-page; react-snap bakes them into the
-   prerendered snapshot so crawlers and link previews see them without running the app. *@
-<HeadContent>
-    <meta name="description" content="@PageDescription"/>
-    <link rel="canonical" href="@SeoConstants.Canonical(RouteMapper.GetProjectDetailRoute(PageEndpoint, Slug))"/>
-    <meta property="og:type" content="article"/>
-    <meta property="og:site_name" content="@SeoConstants.SiteName"/>
-    <meta property="og:title" content="@PageTitleText"/>
-    <meta property="og:description" content="@PageDescription"/>
-    <meta property="og:url" content="@SeoConstants.Canonical(RouteMapper.GetProjectDetailRoute(PageEndpoint, Slug))"/>
-    <meta property="og:image" content="@PageImage"/>
-    <meta property="og:image:alt" content="@(_project?.Title ?? PageTitleText)"/>
-    <meta name="twitter:card" content="summary_large_image"/>
-    <meta name="twitter:title" content="@PageTitleText"/>
-    <meta name="twitter:description" content="@PageDescription"/>
-    <meta name="twitter:image" content="@PageImage"/>
-</HeadContent>
+@if (_project is not null)
+{
+    <SeoHead Title="@PageTitleText"
+             Description="@PageDescription"
+             Url="@SeoConstants.Canonical(RouteMapper.GetProjectDetailRoute(_parentPage.Endpoint, _project.Slug))"
+             OgType="article"
+             Image="@SeoConstants.ProjectShareImage(_project.Slug)"
+             ImageAlt="@_project.Title"
+             JsonLd="@StructuredData.ForProject(_parentPage, _project, PageTitleText, PageDescription)"/>
+}
+else if (_hasLoaded)
+{
+    <SeoHead Title="@($"{(_parentPage is null ? "Page" : "Project")} not found — {SeoConstants.SiteName}")" NoIndex="true"/>
+}
 
 @if (_hasLoaded is false)
 {
@@ -36,12 +31,8 @@
 }
 else if (_project is null)
 {
-    <MudContainer MaxWidth="MaxWidth.Medium" Class="d-flex flex-column align-center justify-center" Style="min-height:40vh;">
-        <MudIcon Icon="@Icons.Material.Filled.SearchOff" Size="Size.Large" Color="Color.Secondary" Class="mb-4"/>
-        <MudText Typo="Typo.h5" Color="Color.Secondary">Project not found</MudText>
-        <MudButton Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Filled.ArrowBack"
-                   Href="@RouteMapper.GetAllCardsRoute(PageEndpoint)" Class="mt-4">Back to Projects</MudButton>
-    </MudContainer>
+    <NotFoundContent Title="@(_parentPage is null ? "Page not found" : "Project not found")"
+                     Message="@($"There is no {(_parentPage is null ? "page" : "project")} at this address. It may have been renamed or removed.")"/>
 }
 else
 {
@@ -57,7 +48,7 @@ else
             @if (HasMedia(_project.ImageUrl, _project.VideoUrl))
             {
                 <MediaFrame Src="@_project.ImageUrl" VideoSrc="@_project.VideoUrl" PosterSrc="@_project.PosterUrl"
-                            Alt="@_project.Title" MaxHeight="400"/>
+                            Alt="@_project.Title" MaxHeight="400" Eager="true"/>
             }
             <MudStack Class="pa-6 pa-md-8" Spacing="2">
                 <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
@@ -65,7 +56,7 @@ else
                         <MudIcon Icon="@IconMapper.GetIcon(_project.Icon)"/>
                     </MudAvatar>
                     <MudStack Spacing="0">
-                        <MudText Typo="Typo.h4"><b>@_project.Title</b></MudText>
+                        <MudText Typo="Typo.h4" HtmlTag="h1"><b>@_project.Title</b></MudText>
                         @if (string.IsNullOrEmpty(_project.Subtitle) is false)
                         {
                             <MudText Typo="Typo.subtitle1" Color="Color.Secondary">@_project.Subtitle</MudText>
@@ -75,7 +66,7 @@ else
 
                 @if (string.IsNullOrEmpty(_project.Period) is false)
                 {
-                    <MudChip T="string" Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" Class="ml-n1">@_project.Period</MudChip>
+                    <MudChip T="string" Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" Class="ml-n1 align-self-start">@_project.Period</MudChip>
                 }
 
                 @if (string.IsNullOrEmpty(_project.Body) is false)
@@ -99,7 +90,7 @@ else
                         <MudButton Variant="Variant.Filled" Color="Color.Primary"
                                    StartIcon="@Icons.Material.Filled.OpenInNew"
                                    Href="@_project.LearnMoreUrl" Target="_blank">
-                            View on GitHub
+                            View on GitHub<span class="mud-sr-only"> (opens in new tab)</span>
                         </MudButton>
                     </MudStack>
                 }
@@ -114,7 +105,7 @@ else
                 <MudPaper Elevation="0" Class="pa-6 pa-md-8 mb-6 rounded-xl" Style="background:transparent;">
                     @if (string.IsNullOrEmpty(section.Title) is false)
                     {
-                        <MudText Typo="Typo.h5" Class="mb-4"><b>@section.Title</b></MudText>
+                        <MudText Typo="Typo.h5" HtmlTag="h2" Class="mb-4"><b>@section.Title</b></MudText>
                     }
                     <MudText Typo="Typo.body1" Style="line-height:1.8;">@section.Body</MudText>
                 </MudPaper>
@@ -123,7 +114,7 @@ else
             {
                 <MudPaper Elevation="1" Class="rounded-xl overflow-hidden mb-6">
                     <MediaFrame Src="@section.ImageUrl" VideoSrc="@section.VideoUrl" PosterSrc="@section.PosterUrl"
-                                Alt="@(section.ImageCaption ?? section.Title)" MaxHeight="500"/>
+                                Alt="@GetMediaAlt(section)" MaxHeight="500"/>
                     @if (string.IsNullOrEmpty(section.ImageCaption) is false)
                     {
                         <MudStack Class="pa-4" AlignItems="AlignItems.Center">
@@ -138,12 +129,12 @@ else
                     @if (HasMedia(section.ImageUrl, section.VideoUrl))
                     {
                         <MediaFrame Src="@section.ImageUrl" VideoSrc="@section.VideoUrl" PosterSrc="@section.PosterUrl"
-                                    Alt="@(section.ImageCaption ?? section.Title)" MaxHeight="400"/>
+                                    Alt="@GetMediaAlt(section)" MaxHeight="400"/>
                     }
                     <MudStack Class="pa-6 pa-md-8" Spacing="2">
                         @if (string.IsNullOrEmpty(section.Title) is false)
                         {
-                            <MudText Typo="Typo.h5"><b>@section.Title</b></MudText>
+                            <MudText Typo="Typo.h5" HtmlTag="h2"><b>@section.Title</b></MudText>
                         }
                         @if (string.IsNullOrEmpty(section.Body) is false)
                         {
@@ -162,7 +153,7 @@ else
                     <MudStack Class="pa-6 pa-md-8" Spacing="2">
                         @if (string.IsNullOrEmpty(section.Title) is false)
                         {
-                            <MudText Typo="Typo.h5"><b>@section.Title</b></MudText>
+                            <MudText Typo="Typo.h5" HtmlTag="h2"><b>@section.Title</b></MudText>
                         }
                         @if (string.IsNullOrEmpty(section.Body) is false)
                         {
