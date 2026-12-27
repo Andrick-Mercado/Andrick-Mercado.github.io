@@ -210,12 +210,15 @@
             var app = document.getElementById('app');
             var controls = 'button, .mud-clickable, [role="button"]';
             var pending = null;
+            var snapshot = app.firstChild;
 
             function describe(element) {
                 return (element.getAttribute('aria-label') || '') + '|' + (element.title || '') + '|' + element.textContent.trim();
             }
 
             function onEarlyClick(event) {
+                // The app is already rendered and has handled this press itself.
+                if (snapshot.parentNode !== app) return;
                 var control = event.target.closest && event.target.closest(controls);
                 if (!control || control.closest('a[href]') || !app.contains(control)) return;
                 // Only the latest press is kept: repeated taps on an unresponsive button mean one press.
@@ -241,7 +244,6 @@
             document.addEventListener('click', onEarlyClick, true);
 
             // The first render swaps the static markup out; the app is ready once that settles.
-            var snapshot = app.firstChild;
             var settled;
             var observer = new MutationObserver(function () {
                 if (snapshot.parentNode === app) return;
