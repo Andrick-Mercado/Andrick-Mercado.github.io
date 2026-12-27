@@ -60,6 +60,12 @@ PortfolioV2/
 - The `reactSnap.include` array in `prerender/package.json` must stay in sync with `sitemap.xml` whenever `websiteData.json` adds or removes an `otherPages` endpoint or a card `slug`.
 - Every card `slug` also needs a social card at `wwwroot/images/og/<slug>.jpg`; rerun `npm run og` in `tools/seo` to generate them.
 
+## Startup notes
+
+- Touch devices (`pointer: coarse`) boot the WebAssembly app on the first scroll, key press or tap, not on page load. The script at the end of `wwwroot/index.html` decides; `canWait()` lists the pages that must boot right away.
+- Until the app takes over, that script handles the menu and theme buttons with MudBlazor's own class names, so check it when upgrading MudBlazor or changing `MainLayoutPage`. `tests/e2e/specs/startup.spec.mjs` covers it.
+- A component that has to do something before the visitor scrolls or taps will not run in time on phones. Add its page to `canWait()`.
+
 ## Build / run notes
 
 Typical local run command:

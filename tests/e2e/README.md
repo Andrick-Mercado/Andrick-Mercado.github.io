@@ -28,9 +28,10 @@ npm test
 - `specs/static.spec.mjs`: files as crawlers get them, without JavaScript (metadata, sitemap, images).
 - `specs/routes.spec.mjs`: every route in the running app (boot, layout, axe), and unknown addresses.
 - `specs/behaviour.spec.mjs`: navigation, theme, filters, resume and videos.
+- `specs/startup.spec.mjs`: when the app starts, and what works before it does.
 - `site.mjs`: routes and expected content, read from `prerender/package.json`, `websiteData.json` and `sitemap.xml`. New pages are tested without changes here.
 - `env.mjs`: the variables above.
 - `server.mjs`: static server that mimics GitHub Pages (redirects, gzip, ranges, `404.html`).
 
-Third-party hosts are stubbed, so the tests need no network. `open()` waits until the live app has
-replaced the prerendered markup; clicks before that moment do nothing.
+Third-party hosts are stubbed, so the tests need no network. `open()` starts the app
+and waits until it has replaced the prerendered markup; `visit()` leaves the start to the page.
