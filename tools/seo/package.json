@@ -1,0 +1,13 @@
+{
+  "name": "portfolio-seo-tools",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Generates the 1200x630 social cards referenced by the Open Graph tags.",
+  "type": "module",
+  "scripts": {
+    "og": "node build-og-images.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.56.0"
+  }
+}
