@@ -80,12 +80,12 @@ dotnet publish src/PersonalPortfolio.Blazor/PersonalPortfolio.Blazor.csproj -c R
 
 Two workflows:
 
-- **`.github/workflows/ci.yml`** — Runs on pull requests to `main`. Builds and publishes the Blazor project, then prerenders it with react-snap and runs the Playwright suite in `tests/e2e`. Does not deploy.
-- **`.github/workflows/deploy.yml`** — Runs on push to `main`. Builds, publishes, prerenders with react-snap, and deploys to the `deployment-branch`.
+- **`.github/workflows/ci.yml`** — Runs on pull requests to `main`. Builds and publishes the Blazor project, then prerenders it with react-snap and runs the Playwright suite in `tests/e2e`. Also callable from other workflows. Does not deploy.
+- **`.github/workflows/deploy.yml`** — Runs on push to `main`. Calls `ci.yml`, then deploys the site it tested (the `prerendered-site` artifact) to the `deployment-branch`. A failing build or UI test skips the deploy.
 
-Both use:
+The build in `ci.yml` uses:
 - `.NET 10.0.x` (pinned via `global.json` with `rollForward: latestFeature`)
 - Workloads restored automatically with `dotnet workload restore`
 - NuGet caching
 
-When upgrading to a new major .NET version, update `dotnet-version` in both workflows and the `version` field in `global.json`. Workload restore handles the rest.
+When upgrading to a new major .NET version, update `dotnet-version` in `ci.yml` and the `version` field in `global.json`. Workload restore handles the rest.
