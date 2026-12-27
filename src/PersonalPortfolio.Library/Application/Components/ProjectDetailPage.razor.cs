@@ -30,7 +30,7 @@ public partial class ProjectDetailPage
     {
         var websiteData = await WebsiteRepo.GetWebsiteData();
         _parentPage = websiteData?.OtherPages
-            .FirstOrDefault(x => x.Endpoint == PageEndpoint && x.PageFormat == CardType.Project);
+            .FirstOrDefault(x => string.Equals(x.Endpoint, PageEndpoint, StringComparison.OrdinalIgnoreCase) && x.PageFormat == CardType.Project);
         _project = _parentPage?.Cards
             .FirstOrDefault(c => string.Equals(c.Slug, Slug, StringComparison.OrdinalIgnoreCase));
 

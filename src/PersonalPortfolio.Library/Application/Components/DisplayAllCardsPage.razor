@@ -199,7 +199,8 @@ else if (_currentPage?.PageFormat is CardType.Pdf)
         @foreach (var document in _currentPage.Cards)
         {
             <MudPaper Elevation="2" Class="rounded-xl overflow-hidden mb-8">
-                <MudToolBar Class="px-4">
+                @* Grows with the title, which needs several lines on a phone. *@
+                <MudToolBar Class="px-4 py-2" Style="height:auto; min-height:64px;">
                     <MudIcon Icon="@IconMapper.GetIcon(document.Icon)" Color="Color.Primary" Class="mr-3"/>
                     <MudStack Spacing="0">
                         <MudText Typo="Typo.subtitle1" HtmlTag="h2"><b>@document.Title</b></MudText>

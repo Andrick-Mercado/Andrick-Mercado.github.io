@@ -16,6 +16,8 @@ public partial class DisplayAllCardsPage
     private List<string> _availableFilterTags = [];
 
     [Parameter] public string ClientRouteName { get; set; } = default!;
+    [SupplyParameterFromQuery(Name = "tag")] private string[] TagQuery { get; set; }
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
     [Inject] private IWebsiteRepo WebsiteRepo { get; set; } = default!;
 
     private string PageTitleText =>
@@ -25,37 +27,14 @@ public partial class DisplayAllCardsPage
         $"{_currentPage?.Title ?? ClientRouteName.FirstCharToUpper()} — portfolio of {SeoConstants.SiteName}, software engineer in San Diego, CA."
             .ToMetaDescription();
 
-    protected override async Task OnInitializedAsync()
-    {
-        if (_hasLoaded && ClientRouteName == _currentPage?.Endpoint) return;
-
-        _websiteDatabaseData = await WebsiteRepo.GetWebsiteData();
-        _currentPage = _websiteDatabaseData.OtherPages.FirstOrDefault(x => x.Endpoint == ClientRouteName);
-
-        _hasLoaded = true;
-        BuildFilterTags();
-        StateHasChanged();
-    }
-
     protected override async Task OnParametersSetAsync()
     {
-        if (_websiteDatabaseData is null)
-        {
-            _websiteDatabaseData = await WebsiteRepo.GetWebsiteData();
-            _currentPage = _websiteDatabaseData.OtherPages.FirstOrDefault(x => x.Endpoint == ClientRouteName);
-        }
-        else if (_currentPage is not null && ClientRouteName != _currentPage.Endpoint)
-        {
-            _currentPage = _websiteDatabaseData.OtherPages.FirstOrDefault(x => x.Endpoint == ClientRouteName);
-        }
-        else
-        {
-            _currentPage ??= _websiteDatabaseData.OtherPages.FirstOrDefault(x => x.Endpoint == ClientRouteName);
-        }
+        _websiteDatabaseData ??= await WebsiteRepo.GetWebsiteData();
+        _currentPage = _websiteDatabaseData.OtherPages
+            .FirstOrDefault(x => string.Equals(x.Endpoint, ClientRouteName, StringComparison.OrdinalIgnoreCase));
 
         _hasLoaded = true;
         BuildFilterTags();
-        StateHasChanged();
     }
 
     private void BuildFilterTags()
@@ -79,7 +58,7 @@ public partial class DisplayAllCardsPage
                 .ToList();
         }
 
-        _selectedTags.IntersectWith(_availableFilterTags);
+        _selectedTags = _availableFilterTags.Intersect(TagQuery ?? [], StringComparer.OrdinalIgnoreCase).ToHashSet();
     }
 
     private static string GetExternalLinkText(string url)
@@ -93,9 +72,20 @@ public partial class DisplayAllCardsPage
     {
         if (!_selectedTags.Remove(tag))
             _selectedTags.Add(tag);
+
+        SaveFilters();
     }
 
-    private void ClearFilters() => _selectedTags.Clear();
+    private void ClearFilters()
+    {
+        _selectedTags.Clear();
+        SaveFilters();
+    }
+
+    // Kept in the address so the filters survive opening a project and going back, and can be shared.
+    private void SaveFilters() => Navigation.NavigateTo(
+        Navigation.GetUriWithQueryParameters(new Dictionary<string, object> { ["tag"] = _selectedTags.ToArray() }),
+        replace: true);
 
     private IReadOnlyList<Card> GetFilteredProjects()
     {

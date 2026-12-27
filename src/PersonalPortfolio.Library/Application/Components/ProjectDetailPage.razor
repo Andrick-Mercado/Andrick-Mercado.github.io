@@ -36,7 +36,8 @@
 }
 else if (_project is null)
 {
-    <NotFoundContent Title="Project not found" Message="There is no project at this address. It may have been renamed or removed."/>
+    <NotFoundContent Title="@(_parentPage is null ? "Page not found" : "Project not found")"
+                     Message="@($"There is no {(_parentPage is null ? "page" : "project")} at this address. It may have been renamed or removed.")"/>
 }
 else
 {
