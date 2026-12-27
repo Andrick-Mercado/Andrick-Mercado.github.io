@@ -3,6 +3,8 @@ name: CI
 on:
   pull_request:
     branches: [ main ]
+  # deploy.yml runs these same jobs and publishes only if they pass.
+  workflow_call:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -78,7 +80,6 @@ jobs:
         with:
           chrome-version: stable
 
-      # Same step as deploy.yml, so the tests see what would be published.
       - name: Prerender Blazor client
         working-directory: prerender
         env:
@@ -94,6 +95,15 @@ jobs:
       - name: Run UI tests
         working-directory: tests/e2e
         run: npm test
+
+      # The deploy publishes these exact files, so only a tested site is ever uploaded.
+      - name: Upload tested site
+        uses: actions/upload-artifact@v7
+        with:
+          name: prerendered-site
+          path: prerender/output/wwwroot
+          if-no-files-found: error
+          retention-days: 1
 
       - name: Upload failure screenshots
         if: failure()

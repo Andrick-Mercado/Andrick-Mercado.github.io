@@ -24,7 +24,7 @@ Because the repository is named `Andrick-Mercado.github.io`, GitHub Pages serves
 * **Static prerendering with react-snap.** Published output is crawled and prerendered by [react-snap](https://github.com/stereobooster/react-snap) so visitors and crawlers get meaningful HTML before the WASM payload finishes downloading.
 * **Data-driven content.** Resume and portfolio content lives in `wwwroot/database/websiteData.json`, loaded through a repository/service layer, so updating the site is mostly a matter of editing data rather than markup.
 * **Layered class library.** Domain, application, and infrastructure concerns are separated into `PersonalPortfolio.Library` and wired up with a single dependency-injection extension method.
-* **Zero-touch deployment.** Every push to `main` builds, prerenders, and publishes the site through GitHub Actions.
+* **Zero-touch deployment.** Every push to `main` builds, prerenders, tests, and publishes the site through GitHub Actions.
 
 ## Tech stack
 
@@ -151,7 +151,7 @@ npm ci
 npm test
 ```
 
-See `tests/e2e/README.md` for options. CI runs the suite on every pull request.
+See `tests/e2e/README.md` for options. CI runs the suite on every pull request, and again before every deploy.
 
 ## CI/CD
 
@@ -165,20 +165,20 @@ Runs on every pull request targeting `main`:
 4. Restore workloads with `dotnet workload restore`.
 5. Build and publish the Blazor project in Release configuration.
 
-A second job then prerenders that build with `react-snap` and runs the UI tests in `tests/e2e` against it. If a test fails, its screenshots are attached to the run as `ui-test-results`. Nothing is deployed.
+A second job then prerenders that build with `react-snap` and runs the UI tests in `tests/e2e` against it. If a test fails, its screenshots are attached to the run as `ui-test-results`. If they all pass, the tested site is uploaded as `prerendered-site`. Nothing is deployed from a pull request.
 
 ### Deploy (`.github/workflows/deploy.yml`)
 Runs on every push to `main`:
-1. Build and publish the Blazor project (same steps as CI).
-2. Upload the publish output as an artifact.
-3. Download the artifact in a second job.
-4. Install Chrome stable and prerender with `react-snap`.
-5. Add a `.nojekyll` file.
-6. Deploy `wwwroot` to the `deployment-branch` using [`JamesIves/github-pages-deploy-action@v4`](https://github.com/JamesIves/github-pages-deploy-action).
+1. Run the whole CI workflow above: build, prerender, and UI tests.
+2. Only if it passes, download the `prerendered-site` artifact, so the files that are published are the ones that were tested.
+3. Add a `.nojekyll` file.
+4. Deploy `wwwroot` to the `deployment-branch` using [`JamesIves/github-pages-deploy-action@v4`](https://github.com/JamesIves/github-pages-deploy-action).
+
+If the build or any UI test fails, the deploy job is skipped and the live site stays as it was. If a test failed by chance, use **Re-run failed jobs** on that run to try again.
 
 GitHub Pages for this repository should be configured to serve from the `deployment-branch` branch at the root path.
 
-When upgrading to a new major .NET version, only two lines need to change: `dotnet-version` in both workflows and the `version` field in `global.json`. Workload restore handles the rest.
+When upgrading to a new major .NET version, only two lines need to change: `dotnet-version` in `ci.yml` and the `version` field in `global.json`. Workload restore handles the rest.
 
 ### A note on the base tag
 
