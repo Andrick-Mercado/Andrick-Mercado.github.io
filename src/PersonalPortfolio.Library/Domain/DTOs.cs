@@ -91,7 +91,7 @@ public class Card
 
     public string ImageUrl { get; set; }
 
-    /// <summary>Path to an MP4 clip; the WebM sibling is derived from it.</summary>
+    /// <summary>Path to an MP4 clip. A smaller WebM sibling is offered alongside it.</summary>
     public string VideoUrl { get; set; }
 
     /// <summary>Still frame shown before the clip is played.</summary>
@@ -111,7 +111,7 @@ public class BlogSection
     public string Body { get; set; }
     public string ImageUrl { get; set; }
 
-    /// <summary>Path to an MP4 clip; the WebM sibling is derived from it.</summary>
+    /// <summary>Path to an MP4 clip. A smaller WebM sibling is offered alongside it.</summary>
     public string VideoUrl { get; set; }
 
     /// <summary>Still frame shown before the clip is played.</summary>

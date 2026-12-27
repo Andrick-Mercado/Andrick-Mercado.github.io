@@ -26,7 +26,7 @@ public partial class MediaFrame : IAsyncDisposable
     /// <summary>Image source. Ignored when <see cref="VideoSrc"/> is set.</summary>
     [Parameter] public string Src { get; set; }
 
-    /// <summary>Path to the MP4; the WebM sibling is derived from it.</summary>
+    /// <summary>Path to the MP4. A WebM sibling is offered only when that file is the smaller one.</summary>
     [Parameter] public string VideoSrc { get; set; }
 
     [Parameter] public string PosterSrc { get; set; }
@@ -68,7 +68,9 @@ public partial class MediaFrame : IAsyncDisposable
 
     protected override void OnParametersSet()
     {
-        _webmSrc = IsVideo && VideoSrc.EndsWith(".mp4", StringComparison.OrdinalIgnoreCase)
+        _webmSrc = IsVideo
+                   && VideoSrc.EndsWith(".mp4", StringComparison.OrdinalIgnoreCase)
+                   && VideoSources.PreferWebm(VideoSrc)
             ? string.Concat(VideoSrc.AsSpan(0, VideoSrc.Length - 4), ".webm")
             : null;
 
