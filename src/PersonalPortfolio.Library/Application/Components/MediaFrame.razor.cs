@@ -21,6 +21,7 @@ public partial class MediaFrame : IAsyncDisposable
     private int _observerHandle;
     private bool _isLoaded;
     private string _webmSrc;
+    private string _srcSet;
     private string _lastMediaKey;
 
     /// <summary>Image source. Ignored when <see cref="VideoSrc"/> is set.</summary>
@@ -48,7 +49,18 @@ public partial class MediaFrame : IAsyncDisposable
 
     private bool IsVideo => string.IsNullOrEmpty(VideoSrc) is false;
     private string LoadingMode => Eager ? "eager" : "lazy";
+
+    // The app replaces the prerendered markup when it boots. An async decode would blank the
+    // already visible image for a frame or two while the identical file is decoded again.
+    private string DecodingMode => Eager ? "sync" : "async";
+
     private string FetchPriority => Eager ? "high" : "auto";
+
+    // A fixed height means a card in the three, two or one column grid; otherwise the frame spans the article.
+    private string Sizes => Height.HasValue
+        ? "(max-width: 600px) calc(100vw - 64px), (max-width: 960px) 50vw, 380px"
+        : "(max-width: 960px) calc(100vw - 64px), 912px";
+
     private string MediaStyle => $"object-fit:{ObjectFit ?? (IsVideo ? "contain" : "cover")};";
 
     private string FrameStyle
@@ -73,6 +85,8 @@ public partial class MediaFrame : IAsyncDisposable
                    && VideoSources.PreferWebm(VideoSrc)
             ? string.Concat(VideoSrc.AsSpan(0, VideoSrc.Length - 4), ".webm")
             : null;
+
+        _srcSet = IsVideo ? null : ImageSources.GetSrcSet(Src);
 
         // Reusing the component for a different asset has to bring the skeleton back.
         var mediaKey = IsVideo ? VideoSrc : Src;

@@ -11,7 +11,6 @@ public class WebsiteDatabaseData
 
 public class Configurations
 {
-    [JsonConverter(typeof(JsonStringEnumConverter))]
     public WebsiteTheme WebsiteTheme { get; set; }
 
     public bool EnableDarkMode { get; set; }
@@ -54,7 +53,6 @@ public class MainPage
     public string Location { get; set; }
     public string ImageRoute { get; set; }
 
-    [JsonConverter(typeof(JsonStringEnumConverter))]
     public Icon Icon { get; set; }
 
     public List<string> Paragraphs { get; set; }
@@ -68,10 +66,8 @@ public class OtherPages
     public string Title { get; set; }
     public string Endpoint { get; set; }
 
-    [JsonConverter(typeof(JsonStringEnumConverter))]
     public CardType PageFormat { get; set; }
 
-    [JsonConverter(typeof(JsonStringEnumConverter))]
     public Icon Icon { get; set; }
 
     public List<Card> Cards { get; set; }
@@ -86,7 +82,6 @@ public class Card
     public string Period { get; set; }
     public string Body { get; set; }
 
-    [JsonConverter(typeof(JsonStringEnumConverter))]
     public Icon Icon { get; set; }
 
     public string ImageUrl { get; set; }
@@ -120,10 +115,10 @@ public class BlogSection
     public string ImageCaption { get; set; }
     public string EmbedUrl { get; set; }
 
-    [JsonConverter(typeof(JsonStringEnumConverter))]
     public BlogSectionType SectionType { get; set; }
 }
 
+[JsonConverter(typeof(JsonStringEnumConverter<BlogSectionType>))]
 public enum BlogSectionType
 {
     Text,
@@ -134,12 +129,14 @@ public enum BlogSectionType
 
 #region Enums
 
+[JsonConverter(typeof(JsonStringEnumConverter<WebsiteTheme>))]
 public enum WebsiteTheme
 {
     Blue,
     Green
 }
 
+[JsonConverter(typeof(JsonStringEnumConverter<CardType>))]
 public enum CardType
 {
     Experience,
@@ -149,6 +146,7 @@ public enum CardType
     Pdf
 }
 
+[JsonConverter(typeof(JsonStringEnumConverter<Icon>))]
 public enum Icon
 {
     AccountCircle,

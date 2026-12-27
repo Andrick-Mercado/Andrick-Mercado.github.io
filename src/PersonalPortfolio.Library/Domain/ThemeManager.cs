@@ -20,15 +20,27 @@ public static class ThemeManager
     /// </summary>
     public static MudTheme GetPreloadDarkTheme(WebsiteTheme websiteTheme)
     {
-        var theme = GetMudTheme(websiteTheme);
+        var theme = CreateMudTheme(websiteTheme);
         theme.PseudoCss.Scope = $"root.{PreloadDarkClass}";
 
         return theme;
     }
 
+    // MainLayoutPage asks for the theme on every render, and parsing two full palettes is slow enough in the
+    // WebAssembly interpreter to delay startup.
+    private static readonly Dictionary<WebsiteTheme, MudTheme> Themes = [];
+
     public static MudTheme GetMudTheme(WebsiteTheme websiteTheme)
     {
-        var theme = new MudTheme();
+        if (Themes.TryGetValue(websiteTheme, out var theme) is false)
+            Themes[websiteTheme] = theme = CreateMudTheme(websiteTheme);
+
+        return theme;
+    }
+
+    private static MudTheme CreateMudTheme(WebsiteTheme websiteTheme)
+    {
+        MudTheme theme;
 
         switch (websiteTheme)
         {
@@ -121,6 +133,10 @@ public static class ThemeManager
                         DefaultBorderRadius = "12px"
                     }
                 };
+                break;
+
+            default:
+                theme = new MudTheme();
                 break;
         }
 

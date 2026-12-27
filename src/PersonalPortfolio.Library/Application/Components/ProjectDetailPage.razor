@@ -48,7 +48,7 @@ else
             @if (HasMedia(_project.ImageUrl, _project.VideoUrl))
             {
                 <MediaFrame Src="@_project.ImageUrl" VideoSrc="@_project.VideoUrl" PosterSrc="@_project.PosterUrl"
-                            Alt="@_project.Title" MaxHeight="400"/>
+                            Alt="@_project.Title" MaxHeight="400" Eager="true"/>
             }
             <MudStack Class="pa-6 pa-md-8" Spacing="2">
                 <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">

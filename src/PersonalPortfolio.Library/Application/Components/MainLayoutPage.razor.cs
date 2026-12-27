@@ -69,6 +69,9 @@ public partial class MainLayoutPage
 
     private MudTheme _currentTheme => ThemeManager.GetMudTheme(_configurations?.WebsiteTheme ?? WebsiteTheme.Blue);
     private MudTheme _preloadDarkTheme => ThemeManager.GetPreloadDarkTheme(_configurations?.WebsiteTheme ?? WebsiteTheme.Blue);
+    // The live app applies the real theme itself, so only react-snap needs the scoped copy.
+    private bool _isPrerendering => JsRuntime is IJSInProcessRuntime js
+                                    && js.GetValue<string>("navigator.userAgent").Contains("ReactSnap");
     private bool _hasLoaded;
     private bool _hasReleasedPreloadTheme;
     private WebsiteData _websiteDatabaseData;
