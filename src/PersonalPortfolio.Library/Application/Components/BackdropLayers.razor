@@ -1,0 +1,66 @@
+@implements IDisposable
+@inject ConsoleState State
+@inject IBrowserViewportService Viewport
+@inject IJSRuntime Js
+
+<div class="backdrop" aria-hidden="true">
+    @foreach (var (id, layer) in _layers)
+    {
+        var srcSet = ImageSources.GetSrcSet(layer.ImageUrl);
+        <MudImage @key="id" Src="@layer.ImageUrl" Alt="" srcset="@srcSet" sizes="@(srcSet is null ? null : "100vw")"
+                  ObjectFit="@(layer.Class is null ? ObjectFit.Cover : ObjectFit.Contain)"
+                  Class="@($"{layer.Class} {(id == _latest ? "is-on" : null)} {(id == 1 ? "is-first" : null)}")"/>
+    }
+    @if (_video is not null)
+    {
+        @* As a string, because browsers only autoplay a clip whose 'muted' was there when it was parsed. *@
+        @((MarkupString)$"<video src=\"{_video}\" autoplay muted loop playsinline></video>")
+    }
+</div>
+<div class="backdrop-shade" aria-hidden="true"></div>
+
+@code {
+    private readonly List<(int Id, Backdrop Layer)> _layers = [];
+    private int _latest;
+    private string _video;
+    private bool _playsClips;
+
+    protected override void OnInitialized()
+    {
+        State.Changed += Show;
+        Show();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender is false) return;
+        _playsClips = await Viewport.IsMediaQueryMatchAsync("(prefers-reduced-motion: no-preference)")
+                      && await Js.IsPrerenderAsync() is false;
+    }
+
+    private void Show()
+    {
+        if (State.Backdrop is { } backdrop && (_layers.Count == 0 || _layers[^1].Layer != backdrop))
+            _ = ShowAsync(backdrop);
+    }
+
+    // The new picture fades in on top of the old one, which is then removed. A clip follows a second later.
+    private async Task ShowAsync(Backdrop backdrop)
+    {
+        var id = ++_latest;
+        _video = null;
+        _layers.Add((id, backdrop));
+        StateHasChanged();
+
+        await Task.Delay(650);
+        _layers.RemoveAll(layer => layer.Id < id);
+        StateHasChanged();
+
+        await Task.Delay(950);
+        if (id != _latest || _playsClips is false || string.IsNullOrEmpty(backdrop.VideoUrl)) return;
+        _video = backdrop.VideoUrl;
+        StateHasChanged();
+    }
+
+    public void Dispose() => State.Changed -= Show;
+}

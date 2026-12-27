@@ -1,12 +1,19 @@
 // The files as crawlers and visitors without JavaScript get them. No app is started here.
 import { test, expect, readHead, expectHead } from '../fixtures.mjs';
-import { routes, dataRoutes, sitemap, publicUrl, landmarkText, normalize } from '../site.mjs';
+import { routes, dataRoutes, pages, sitemap, publicUrl, landmarkText, normalize } from '../site.mjs';
 
 test.use({ javaScriptEnabled: false });
 
 test('sitemap, prerender list and websiteData.json name the same routes', () => {
   expect([...routes].sort()).toEqual([...dataRoutes].sort());
   expect(sitemap.map(normalize).sort()).toEqual([...dataRoutes].sort());
+});
+
+test('every project is listed under a tab of its page', () => {
+  for (const page of pages.filter((candidate) => candidate.groups)) {
+    for (const card of page.cards) expect.soft(page.groups, card.title).toContain(card.group);
+    for (const group of page.groups) expect.soft(page.cards.map((card) => card.group), 'no empty tab').toContain(group);
+  }
 });
 
 test('sitemap uses the public address with trailing slashes', () => {
@@ -27,6 +34,15 @@ test('titles and descriptions are unique', async ({ page }) => {
   }
   expect.soft(new Set(heads.map((head) => head.title[0])).size).toBe(routes.length);
   expect.soft(new Set(heads.map((head) => head.description[0])).size).toBe(routes.length);
+});
+
+test('without JavaScript every project can be read', async ({ page }) => {
+  for (const { endpoint, cards } of pages) {
+    await page.goto(`/card/${endpoint}`);
+    for (const card of cards) {
+      await expect.soft(page.getByRole('heading', { name: card.title, exact: true })).toBeVisible();
+    }
+  }
 });
 
 for (const route of routes) {

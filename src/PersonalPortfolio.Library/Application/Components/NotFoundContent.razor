@@ -3,19 +3,17 @@
 @using PersonalPortfolio.Library.Infrastructure
 
 @* Shared body for unknown routes, unknown card pages, and unknown projects. *@
-<MudStack AlignItems="AlignItems.Center" Justify="Justify.Center" Spacing="3" Style="min-height:50vh;">
-    <MudIcon Icon="@Icons.Material.Filled.SearchOff" Size="Size.Large" Color="Color.Primary"/>
-    <MudText Typo="Typo.h4" HtmlTag="h1" Align="Align.Center"><b>@Title</b></MudText>
-    <MudText Typo="Typo.body1" Align="Align.Center">@Message</MudText>
-    <MudStack Row="true" Spacing="2" Class="mt-2 flex-wrap justify-center">
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Home" Href="/">Go to Homepage</MudButton>
+<div class="not-found">
+    <MudText Typo="Typo.h1">@Title</MudText>
+    <MudText>@Message</MudText>
+    <MudStack Row="true" Wrap="Wrap.Wrap" Class="pills">
+        <Pill Href="/" IsMain="true">Go to Homepage</Pill>
         @foreach (var item in _pages)
         {
-            <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@IconMapper.GetIcon(item.Icon)"
-                       Href="@RouteMapper.GetAllCardsRoute(item.Endpoint)">@item.Title</MudButton>
+            <Pill Href="@RouteMapper.GetAllCardsRoute(item.Endpoint)">@item.Title</Pill>
         }
     </MudStack>
-</MudStack>
+</div>
 
 @code {
     private List<OtherPages> _pages = [];
@@ -23,12 +21,13 @@
     [Parameter] public string Title { get; set; } = "Page not found";
     [Parameter, EditorRequired] public string Message { get; set; } = default!;
     [Inject] private IWebsiteRepo WebsiteRepo { get; set; } = default!;
+    [Inject] private ConsoleState State { get; set; } = default!;
 
     protected override async Task OnInitializedAsync()
     {
         var websiteData = await WebsiteRepo.GetWebsiteData();
+        State.ShowPage(null, new Backdrop(websiteData.MainPage.ImageRoute, "portrait far"));
         _pages = websiteData.OtherPages
-            .Where(x => x.PageFormat != CardType.ExternalLink)
             .OrderBy(x => x.SortOrder)
             .ToList();
     }
