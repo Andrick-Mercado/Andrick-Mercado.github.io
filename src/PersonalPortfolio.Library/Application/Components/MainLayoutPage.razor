@@ -27,7 +27,7 @@
                            aria-current="@(tab.Id == State.Tab ? "page" : null)">@tab.Label</MudButton>
             }
         </nav>
-        <MudText Typo="Typo.h6" HtmlTag="span" Class="console__clock" title="Time in San Diego">@_time</MudText>
+        <ConsoleClock/>
     </MudAppBar>
 
     <main id="main-content" tabindex="-1">

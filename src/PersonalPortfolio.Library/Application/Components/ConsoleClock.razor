@@ -1,0 +1,26 @@
+@implements IDisposable
+@inject IJSRuntime Js
+
+@* A component of its own, so that the passing of time does not render the whole page again. *@
+<MudText Typo="Typo.h6" HtmlTag="span" Class="console__clock" title="Time in San Diego">@_time</MudText>
+
+@code {
+    private string _time;
+    private Timer _timer;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && await Js.IsPrerenderAsync() is false)
+            _timer = new Timer(_ => InvokeAsync(ShowTimeAsync), null, 0, 15000);
+    }
+
+    private async Task ShowTimeAsync()
+    {
+        var time = await Js.InvokeAsync<string>("sanDiegoTime");
+        if (time == _time) return;
+        _time = time;
+        StateHasChanged();
+    }
+
+    public void Dispose() => _timer?.Dispose();
+}

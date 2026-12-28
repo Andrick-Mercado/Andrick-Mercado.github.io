@@ -7,12 +7,10 @@ namespace PersonalPortfolio.Library;
 
 public static class DependencyInjection
 {
-    public static async Task<IServiceCollection> AddBlazorLibraryAsync(this IServiceCollection services, string baseAddress)
+    public static IServiceCollection AddBlazorLibrary(this IServiceCollection services)
     {
-        var websiteRepo =
-            new WebsiteRepo(new WebDatabaseService(new HttpClient { BaseAddress = new Uri(baseAddress) }));
-        await websiteRepo.EnsureInitializedAsync();
-        services.AddSingleton<IWebsiteRepo>(websiteRepo);
+        services.AddSingleton<IDatabaseService, WebDatabaseService>();
+        services.AddSingleton<IWebsiteRepo, WebsiteRepo>();
         services.AddSingleton<ConsoleState>();
 
         return services;

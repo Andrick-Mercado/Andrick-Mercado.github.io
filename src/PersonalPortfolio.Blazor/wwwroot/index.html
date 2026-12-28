@@ -197,6 +197,19 @@
         }
     </style>
     <script>
+        // Called by WebDatabaseService. The answer comes from the preload above.
+        window.loadSiteData = function () {
+            return fetch('database/websiteData.json').then(function (response) {
+                if (!response.ok) throw new Error('websiteData.json: ' + response.status);
+                return response.arrayBuffer();
+            }).then(function (buffer) { return new Uint8Array(buffer); });
+        };
+
+        // Called by ConsoleClock. The browser knows the time zones already; .NET would first have to read its own copy.
+        window.sanDiegoTime = function () {
+            return new Date().toLocaleTimeString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' });
+        };
+
         // Moves the reading position for keyboard and screen reader users. MainLayoutPage calls it after
         // a route change; the skip link uses it because '#main-content' would resolve against <base>.
         window.focusPageStart = function () {

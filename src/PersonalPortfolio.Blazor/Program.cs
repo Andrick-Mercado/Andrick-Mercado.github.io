@@ -1,5 +1,6 @@
 using PersonalPortfolio.Blazor;
 using PersonalPortfolio.Library;
+using PersonalPortfolio.Library.Infrastructure;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using MudBlazor.Services;
@@ -8,9 +9,11 @@ var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
 
-builder.Services.AddScoped(_ => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
 builder.Services.AddMudServices();
 
-await builder.Services.AddBlazorLibraryAsync(builder.HostEnvironment.BaseAddress);
+builder.Services.AddBlazorLibrary();
 
-await builder.Build().RunAsync();
+var app = builder.Build();
+// Loaded before the first render, which replaces the complete prerendered page.
+await app.Services.GetRequiredService<IWebsiteRepo>().EnsureInitializedAsync();
+await app.RunAsync();

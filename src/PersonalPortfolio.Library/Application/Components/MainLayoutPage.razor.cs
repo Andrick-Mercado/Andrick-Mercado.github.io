@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using MudBlazor;
@@ -8,15 +7,11 @@ namespace PersonalPortfolio.Library.Application.Components;
 
 public partial class MainLayoutPage : IDisposable
 {
-    private static readonly TimeZoneInfo SanDiego = TimeZoneInfo.FindSystemTimeZoneById("America/Los_Angeles");
-
     private string _name;
     private string _portrait;
     private List<ConsoleTab> _tabs = [];
     private string _focusedPath;
     private string _shownTab;
-    private string _time;
-    private Timer _clock;
 
     [Inject] private IWebsiteRepo WebsiteRepo { get; set; } = default!;
     [Inject] private IJSRuntime JsRuntime { get; set; } = default!;
@@ -51,15 +46,6 @@ public partial class MainLayoutPage : IDisposable
             _shownTab = State.Tab;
             await Scroll.ScrollIntoViewAsync(".tabs [aria-current]", ScrollBehavior.Auto);
         }
-
-        if (firstRender && await JsRuntime.IsPrerenderAsync() is false)
-            _clock = new Timer(_ => InvokeAsync(ShowTime), null, 0, 15000);
-    }
-
-    private void ShowTime()
-    {
-        _time = TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, SanDiego).ToString("h:mm tt", CultureInfo.InvariantCulture);
-        StateHasChanged();
     }
 
     private void StepTab(int step)
@@ -72,6 +58,5 @@ public partial class MainLayoutPage : IDisposable
     public void Dispose()
     {
         State.Changed -= StateHasChanged;
-        _clock?.Dispose();
     }
 }
