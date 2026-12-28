@@ -457,8 +457,5 @@ $RECYCLE.BIN/
 ## Media conversion tooling scratch space
 ##
 tools/media/.tmp/
-
-##
-## Published and prerendered site
-##
-prerender/output/
+# Generated site
+/output/

@@ -1,0 +1,104 @@
+@* The page around every page. Robots, descriptions, canonical links, Open Graph tags and page-level
+   structured data come from SeoHead through HeadOutlet; only what never varies is written here. *@
+@using System.Security.Cryptography
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <base href="/"/>
+    <meta name="author" content="Andrick Mercado"/>
+    <meta name="theme-color" content="#070908"/>
+    <link rel="icon" type="image/x-icon" href="favicon.ico"/>
+    <link rel="apple-touch-icon" href="images/apple-touch-icon.png"/>
+
+    <link rel="preload" href="fonts/red-hat-display-latin.woff2" as="font" type="font/woff2" crossorigin/>
+    <link rel="preload" href="fonts/red-hat-text-latin.woff2" as="font" type="font/woff2" crossorigin/>
+    <link href="@Asset("fonts/fonts.css")" rel="stylesheet"/>
+    <link href="@Asset("css/console.css")" rel="stylesheet"/>
+    @* Browsing needs console.js. Without it every panel is listed below the other. *@
+    <noscript>
+        <style>
+            .stage [hidden] { display: flex !important; }
+            .stage .panel[hidden] { display: block !important; margin-top: 64px; }
+            .console:has(.stage), .stage { height: auto; }
+            .panels { max-height: none; }
+            .hints { display: none !important; }
+        </style>
+    </noscript>
+
+    @* Structured data: tells search engines who the site is about and what it is. *@
+    <script type="application/ld+json">
+    {
+        "@@context": "https://schema.org",
+        "@@graph": [
+            {
+                "@@type": "Person",
+                "@@id": "https://andrick-mercado.dev/#person",
+                "name": "Andrick Mercado",
+                "url": "https://andrick-mercado.dev/",
+                "image": "https://andrick-mercado.dev/images/headshot_01.webp",
+                "email": "mailto:andrickmercado17@gmail.com",
+                "jobTitle": "Software Engineer",
+                "worksFor": {
+                    "@@type": "Organization",
+                    "name": "Helix Electric"
+                },
+                "address": {
+                    "@@type": "PostalAddress",
+                    "addressLocality": "San Diego",
+                    "addressRegion": "CA",
+                    "addressCountry": "US"
+                },
+                "alumniOf": {
+                    "@@type": "CollegeOrUniversity",
+                    "name": "San Diego State University"
+                },
+                "knowsAbout": [ "C#", ".NET", "ASP.NET Core", "Blazor", "Azure Functions", "Cosmos DB", "Unity", "Git" ],
+                "sameAs": [
+                    "https://github.com/Andrick-Mercado",
+                    "https://www.linkedin.com/in/andrick-mercado",
+                    "https://andrick-mercado.itch.io"
+                ]
+            },
+            {
+                "@@type": "WebSite",
+                "@@id": "https://andrick-mercado.dev/#website",
+                "url": "https://andrick-mercado.dev/",
+                "name": "Andrick Mercado — Software Engineer",
+                "description": "Portfolio of Andrick Mercado, a software engineer in San Diego specializing in C# and .NET, building web applications, backend services, and games.",
+                "inLanguage": "en",
+                "author": { "@@id": "https://andrick-mercado.dev/#person" }
+            }
+        ]
+    }
+    </script>
+    <HeadOutlet/>
+</head>
+
+<body>
+    <LayoutView Layout="@typeof(MainLayoutPage)">
+        <DynamicComponent Type="@Page" Parameters="@Parameters"/>
+    </LayoutView>
+
+    <script src="@Asset("js/console.js")"></script>
+    <script src="@Asset("js/media.js")"></script>
+</body>
+
+</html>
+
+@code {
+    [Parameter, EditorRequired] public Type Page { get; set; } = default!;
+    [Parameter] public Dictionary<string, object> Parameters { get; set; } = [];
+
+    /// <summary>Folder with the styles and scripts.</summary>
+    [Parameter, EditorRequired] public string WebRoot { get; set; } = default!;
+
+    // Browsers keep these files for hours. The hash makes them fetch a changed one right after a deploy.
+    private string Asset(string path)
+    {
+        var hash = SHA256.HashData(File.ReadAllBytes(Path.Combine(WebRoot, path)));
+        return $"{path}?v={Convert.ToHexStringLower(hash)[..8]}";
+    }
+}

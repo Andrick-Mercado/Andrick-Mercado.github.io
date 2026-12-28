@@ -9,9 +9,12 @@ updates:
       aspnetcore:
         patterns:
           - "Microsoft.AspNetCore.*"
+          - "Microsoft.Extensions.*"
     ignore:
       # A new major version needs a new .NET SDK and target framework, so upgrade it by hand.
       - dependency-name: "Microsoft.AspNetCore.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.*"
         update-types: ["version-update:semver-major"]
   - package-ecosystem: "github-actions"
     directory: "/"

@@ -1,12 +1,11 @@
-// The files as crawlers and visitors without JavaScript get them. No app is started here.
+// The files as crawlers and visitors without JavaScript get them. No script runs here.
 import { test, expect, readHead, expectHead } from '../fixtures.mjs';
-import { data, routes, dataRoutes, pages, sitemap, publicUrl, landmarkText, normalize } from '../site.mjs';
+import { data, routes, pages, sitemap, publicUrl, landmarkText, normalize } from '../site.mjs';
 
 test.use({ javaScriptEnabled: false });
 
-test('sitemap, prerender list and websiteData.json name the same routes', () => {
-  expect([...routes].sort()).toEqual([...dataRoutes].sort());
-  expect(sitemap.map(normalize).sort()).toEqual([...dataRoutes].sort());
+test('sitemap and websiteData.json name the same routes', () => {
+  expect(sitemap.map(normalize).sort()).toEqual([...routes].sort());
 });
 
 test('every project is listed under a tab of its page', () => {
@@ -16,7 +15,7 @@ test('every project is listed under a tab of its page', () => {
   }
 });
 
-// Clips and embedded documents are not in the prerendered HTML, so a mistyped path would go unnoticed there.
+// Clips and embedded documents are not checked below, so a mistyped path would go unnoticed there.
 test('every file named in websiteData.json exists', async ({ request }) => {
   const files = new Set();
   JSON.stringify(data, (key, value) => {
@@ -64,14 +63,13 @@ test('without JavaScript every project can be read', async ({ page }) => {
 });
 
 for (const route of routes) {
-  test(`prerendered ${route}`, async ({ page, request }) => {
+  test(`static ${route}`, async ({ page, request }) => {
     const response = await page.goto(route);
     expect(response.status()).toBe(200);
 
     await expect(page.getByRole('heading', { name: landmarkText(route) }).first()).toBeVisible();
     const text = await page.locator('body').innerText();
     expect.soft(text.length, 'amount of text').toBeGreaterThan(300);
-    expect.soft(text, 'no loading placeholders').not.toContain('Loading...');
     await expect.soft(page.getByRole('heading', { level: 1 }), 'one h1').toHaveCount(1, { timeout: 2_000 });
 
     const head = await readHead(page);
@@ -99,11 +97,10 @@ for (const route of routes) {
   });
 }
 
-test('the scripts that start the app have a content hash in their names', async ({ request }) => {
-  // Browsers keep a script for hours. An old dotnet.js would ask for files that the last deploy removed.
+test('styles and scripts have a content hash in their addresses', async ({ request }) => {
+  // Browsers keep these files for hours, so a changed one needs a new address.
   const html = await (await request.get('/')).text();
-  expect(html).toMatch(/src="_framework\/blazor\.webassembly\.\w+\.js"/);
-  const { imports } = JSON.parse(html.match(/<script type="importmap">([^<]+)/)[1]);
-  expect(imports['./_framework/dotnet.js']).toMatch(/^\.\/_framework\/dotnet\.\w+\.js$/);
-  expect((await request.get(imports['./_framework/dotnet.js'])).ok()).toBe(true);
+  const files = [...html.matchAll(/(?:href|src)="([^"]+\.(?:css|js))([^"]*)"/g)];
+  expect(files.length).toBeGreaterThan(3);
+  for (const [, file, version] of files) expect.soft(version, file).toMatch(/^\?v=[0-9a-f]{8}$/);
 });

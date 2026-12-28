@@ -3,30 +3,30 @@
 @using PersonalPortfolio.Library.Infrastructure
 
 @* Shared body for unknown routes, unknown card pages, and unknown projects. *@
-<div class="not-found">
-    <MudText Typo="Typo.h1">@Title</MudText>
-    <MudText>@Message</MudText>
-    <MudStack Row="true" Wrap="Wrap.Wrap" Class="pills">
-        <Pill Href="/" IsMain="true">Go to Homepage</Pill>
+<div class="not-found" data-stage data-backdrop="@_portrait" data-backdrop-class="portrait far">
+    <h1>@Title</h1>
+    <p>@Message</p>
+    <div class="pills">
+        <a class="pill pill--main" href="/">Go to Homepage</a>
         @foreach (var item in _pages)
         {
-            <Pill Href="@RouteMapper.GetAllCardsRoute(item.Endpoint)">@item.Title</Pill>
+            <a class="pill" href="@RouteMapper.GetAllCardsRoute(item.Endpoint)">@item.Title</a>
         }
-    </MudStack>
+    </div>
 </div>
 
 @code {
     private List<OtherPages> _pages = [];
+    private string _portrait;
 
     [Parameter] public string Title { get; set; } = "Page not found";
     [Parameter, EditorRequired] public string Message { get; set; } = default!;
     [Inject] private IWebsiteRepo WebsiteRepo { get; set; } = default!;
-    [Inject] private ConsoleState State { get; set; } = default!;
 
     protected override async Task OnInitializedAsync()
     {
         var websiteData = await WebsiteRepo.GetWebsiteData();
-        State.ShowPage(null, new Backdrop(websiteData.MainPage.ImageRoute, "portrait far"));
+        _portrait = websiteData.MainPage.ImageRoute;
         _pages = websiteData.OtherPages
             .OrderBy(x => x.SortOrder)
             .ToList();

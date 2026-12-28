@@ -34,22 +34,17 @@ jobs:
           restore-keys: |
             nuget-${{ runner.os }}-
 
-      # With wasm-tools installed, publish leaves the parts of the .NET runtime that the app does not use out of
-      # dotnet.native.wasm, which halves that file. "workload restore" does not install it: nothing requires it.
-      - name: Install WebAssembly build tools
-        run: dotnet workload install wasm-tools
-
       - name: Restore
         run: dotnet restore
 
-      - name: Publish
-        run: dotnet publish src/PersonalPortfolio.Blazor/PersonalPortfolio.Blazor.csproj -c Release -o prerender/output --nologo --no-restore
+      - name: Generate site
+        run: dotnet run --project src/PersonalPortfolio.Blazor/PersonalPortfolio.Blazor.csproj -c Release --no-restore -- output
 
-      - name: Upload publish artifact
+      - name: Upload generated site
         uses: actions/upload-artifact@v7
         with:
           name: published-site
-          path: prerender/output
+          path: output
           retention-days: 1
 
   ui-tests:
@@ -60,11 +55,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Download publish artifact
+      - name: Download generated site
         uses: actions/download-artifact@v8
         with:
           name: published-site
-          path: prerender/output
+          path: output
 
       - name: Setup Node
         uses: actions/setup-node@v6
@@ -72,13 +67,6 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: tests/e2e/package-lock.json
-
-      - name: Prerender Blazor client
-        working-directory: prerender
-        env:
-          # Chrome stable, preinstalled on GitHub's Ubuntu runners.
-          PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
-        run: npx --yes react-snap@1.23.0
 
       - name: Install test dependencies
         working-directory: tests/e2e
@@ -96,7 +84,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: prerendered-site
-          path: prerender/output/wwwroot
+          path: output
           if-no-files-found: error
           retention-days: 1
 

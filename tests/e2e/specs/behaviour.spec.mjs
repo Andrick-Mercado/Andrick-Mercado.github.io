@@ -1,5 +1,5 @@
-// What a visitor can do. The tiles need the app; links between pages work before it has booted.
-import { test, expect, booted, tab, tile, readHead } from '../fixtures.mjs';
+// What a visitor can do.
+import { test, expect, tab, tile, readHead } from '../fixtures.mjs';
 import { data, fullName, pages, projectsPage, publicUrl } from '../site.mjs';
 
 const projectsRoute = `/card/${projectsPage.endpoint}`;
@@ -37,41 +37,15 @@ async function browse(page, isMobile) {
   await expect(title(page), 'wraps around').toHaveText(caseStudies.at(-1).title);
 }
 
-test.describe('before the app has booted', () => {
-  test('links between pages work', async ({ page }) => {
-    await page.route('**/_framework/blazor.webassembly*.js', (route) => route.fulfill({
-      contentType: 'text/javascript', body: 'window.Blazor = { start: () => new Promise(() => {}) };',
-    }));
-    await page.goto('/');
-    await tab(page, firstGroup).click();
-    await expect(page).toHaveURL(new RegExp(`${projectsRoute}/#`));
-    await expect(title(page)).toHaveText(project.title);
-    await caseStudyLink(page).click();
-    await expect(page).toHaveURL(at(projectRoute));
-    await backLink(page).click();
-    await expect(page).toHaveURL(at(projectsRoute, project.slug));
-  });
-
-  test('what was selected stays selected when the app takes over', async ({ page, open }) => {
-    const card = inGroup(secondGroup)[1];
-    await page.addInitScript((name) => {
-      document.addEventListener('DOMContentLoaded', () => document.querySelector(`.tile[aria-label="${name}"]`)?.click());
-    }, card.title);
-    await open(`${projectsRoute}/#${secondGroup.toLowerCase()}`);
-    await expect(title(page)).toHaveText(card.title);
-    await expect(currentTab(page)).toHaveText(secondGroup);
-  });
-});
-
 test.describe('navigation', () => {
-  test('browsing with tiles and keys', async ({ page, open, isMobile, problems }) => {
-    await open('/');
+  test('browsing with tiles and keys', async ({ page, isMobile, problems }) => {
+    await page.goto('/');
     await browse(page, isMobile);
     expect(problems).toEqual([]);
   });
 
-  test('every tab lists its own items', async ({ page, open, problems }) => {
-    await open('/');
+  test('every tab lists its own items', async ({ page, problems }) => {
+    await page.goto('/');
     const sections = [
       ...projectsPage.groups.map((group) => [group, inGroup(group)]),
       ['Career', careerCards],
@@ -89,9 +63,9 @@ test.describe('navigation', () => {
     expect(problems).toEqual([]);
   });
 
-  test('up and down change the tab', async ({ page, open, isMobile }) => {
+  test('up and down change the tab', async ({ page, isMobile }) => {
     test.skip(isMobile, 'phones have no arrow keys');
-    await open('/');
+    await page.goto('/');
     const names = ['Home', ...projectsPage.groups, 'Career', 'Home'];
     for (const name of names.slice(1)) {
       await page.keyboard.press('ArrowDown');
@@ -101,8 +75,8 @@ test.describe('navigation', () => {
     await expect(currentTab(page)).toHaveText('Career');
   });
 
-  test('case study opens, scrolls to the top and leads back', async ({ page, open, problems }) => {
-    await open('/');
+  test('case study opens, scrolls to the top and leads back', async ({ page, problems }) => {
+    await page.goto('/');
     await tile(page, project.title).click();
     await caseStudyLink(page).click();
     await expect(page).toHaveURL(at(projectRoute));
@@ -117,7 +91,6 @@ test.describe('navigation', () => {
     await tile(page, project.title).click(); // Pressing the selected tile opens it too.
     await expect(page).toHaveURL(at(projectRoute));
     await page.reload();
-    await booted(page);
     await expect(heading(page, project.blogSections[0].title)).toBeVisible();
 
     await page.goBack();
@@ -127,29 +100,28 @@ test.describe('navigation', () => {
     expect(problems).toEqual([]);
   });
 
-  test('case study opened from a search result leads back to the projects', async ({ page, open }) => {
-    await open(projectRoute);
+  test('case study opened from a search result leads back to the projects', async ({ page }) => {
+    await page.goto(projectRoute);
     await backLink(page).click();
     await expect(page).toHaveURL(at(projectsRoute, project.slug));
     await expect(title(page)).toHaveText(project.title);
   });
 
-  test('an address with an item opens on it', async ({ page, open }) => {
+  test('an address with an item opens on it', async ({ page }) => {
     const card = inGroup(secondGroup).at(-1);
-    await open(projectsRoute);
+    await page.goto(projectsRoute);
     await tab(page, secondGroup).click();
     await tile(page, card.title).click();
     await page.reload();
-    await booted(page);
     await expect(title(page)).toHaveText(card.title);
 
     await page.goto('about:blank');
-    await open(`${projectsRoute}/#no-such-item`);
+    await page.goto(`${projectsRoute}/#no-such-item`);
     await expect(title(page), 'an unknown item falls back to the first').toHaveText(inGroup(firstGroup)[0].title);
   });
 
-  test('title, canonical and robots follow in-app navigation', async ({ page, open }) => {
-    await open('/nope');
+  test('title, canonical and robots follow navigation', async ({ page }) => {
+    await page.goto('/nope');
     await tab(page, firstGroup).click();
     await expect.soft(page).toHaveTitle(new RegExp(`^${projectsPage.title}`));
     await tile(page, project.title).click();
@@ -162,27 +134,24 @@ test.describe('navigation', () => {
   });
 });
 
-test('every panel fits the screen or scrolls', async ({ page, open }) => {
+test('every panel fits the screen or scrolls', async ({ page }) => {
   for (const route of ['/', projectsRoute, `/card/${careerPages[0].endpoint}`]) {
-    await open(route);
-    const ids = await page.locator('.tile').evaluateAll((all) => all.map((one) => new URL(one.href)).map((url) => url.hash || `#${url.pathname.split('/').at(-2)}`));
-    for (const id of ids) {
-      await page.evaluate((hash) => { location.hash = hash; }, id);
-      await expect.poll(() => page.locator('.tile[aria-current]').count()).toBe(1);
-      const fits = await page.evaluate(() => {
-        const panels = document.querySelector('.panels');
-        const row = document.querySelector('.tile[aria-current]').closest('.tiles').getBoundingClientRect();
-        const box = panels.getBoundingClientRect();
-        return box.top >= row.bottom - 1 && box.bottom <= innerHeight + 1 && panels.scrollWidth <= panels.clientWidth;
-      });
-      expect.soft(fits, `${route}${id}`).toBe(true);
-    }
+    await page.goto(route);
+    const cut = await page.evaluate(() => [...document.querySelectorAll('.tile')].flatMap((one) => {
+      if (!one.hasAttribute('aria-current')) one.click();
+      const panels = document.querySelector('.panels');
+      const row = one.closest('.tiles').getBoundingClientRect();
+      const box = panels.getBoundingClientRect();
+      const fits = box.top >= row.bottom - 1 && box.bottom <= innerHeight + 1 && panels.scrollWidth <= panels.clientWidth;
+      return fits ? [] : [one.getAttribute('aria-label')];
+    }));
+    expect.soft(cut, route).toEqual([]);
   }
 });
 
-test('on a low screen the page scrolls instead of the panel', async ({ page, open }) => {
+test('on a low screen the page scrolls instead of the panel', async ({ page }) => {
   await page.setViewportSize({ width: 667, height: 340 });
-  await open(`/card/${careerPages[0].endpoint}`);
+  await page.goto(`/card/${careerPages[0].endpoint}`);
   const panels = await page.locator('.panels').evaluate((element) => [element.scrollHeight, element.clientHeight]);
   expect(panels[0], 'nothing is cut off').toBe(panels[1]);
   const link = page.locator('.panel:visible a').last();
@@ -195,8 +164,8 @@ test('on a low screen the page scrolls instead of the panel', async ({ page, ope
 test.describe('with high contrast colors', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce', forcedColors: 'active' } });
 
-  test('the open tile and tab are marked', async ({ page, open }) => {
-    await open('/');
+  test('the open tile and tab are marked', async ({ page }) => {
+    await page.goto('/');
     for (const marked of ['.tile[aria-current]', '.tabs [aria-current]']) {
       await expect(page.locator(marked)).toHaveCSS('border-top-width', '3px');
     }
@@ -204,8 +173,8 @@ test.describe('with high contrast colors', () => {
   });
 });
 
-test('resume opens in a new tab', async ({ page, open, external }) => {
-  await open('/');
+test('resume opens in a new tab', async ({ page, external }) => {
+  await page.goto('/');
   expect(external).toEqual([]);
   const link = page.getByRole('link', { name: /view resume/i });
   await expect(link).toHaveAttribute('href', data.mainPage.resume.learnMoreUrl);
@@ -216,8 +185,8 @@ test.describe('backdrop', () => {
   const layer = (page) => page.locator('.backdrop > .is-on');
   const clip = caseStudies.find((card) => card.blogSections.some((section) => section.videoUrl));
 
-  test('is the picture of the selected item', async ({ page, open }) => {
-    await open('/');
+  test('is the picture of the selected item', async ({ page }) => {
+    await page.goto('/');
     await expect(layer(page)).toHaveAttribute('src', data.mainPage.imageRoute);
     await tile(page, clip.title).click();
     await expect(layer(page)).toHaveCount(1);
@@ -229,8 +198,8 @@ test.describe('backdrop', () => {
   test.describe('with motion', () => {
     test.use({ contextOptions: { reducedMotion: 'no-preference' } });
 
-    test('plays a clip after a moment, and only for the selected item', async ({ page, open }) => {
-      await open('/');
+    test('plays a clip after a moment, and only for the selected item', async ({ page }) => {
+      await page.goto('/');
       await tile(page, clip.title).click();
       await expect(page.locator('.backdrop video')).toHaveAttribute('src', clip.blogSections.find((section) => section.videoUrl).videoUrl);
       await tile(page, fullName).click();
@@ -247,7 +216,7 @@ test.describe('videos', () => {
     const videos = [card, ...card.blogSections].map((item) => item.videoUrl).filter(Boolean);
     if (videos.length < 2) continue;
 
-    test(`videos of ${card.slug} load when scrolled to`, async ({ page, open }) => {
+    test(`videos of ${card.slug} load when scrolled to`, async ({ page }) => {
       // Low enough that two clips never share the screen.
       await page.setViewportSize({ width: page.viewportSize().width, height: 600 });
       const requested = new Set();
@@ -257,7 +226,7 @@ test.describe('videos', () => {
       });
       const name = (url) => url.replace(/\.\w+$/, '');
 
-      await open(`${projectsRoute}/${card.slug}`);
+      await page.goto(`${projectsRoute}/${card.slug}`);
       const players = page.locator('main video');
       await expect(players).toHaveCount(videos.length);
       for (const player of await players.all()) await expect(player).toHaveAttribute('poster', /\S/);
@@ -270,4 +239,22 @@ test.describe('videos', () => {
       await expect.poll(() => [...requested]).toContain(name(videos.at(-1)));
     });
   }
+});
+
+test.describe('embeds', () => {
+  const card = projectsPage.cards.find((item) => item.blogSections?.some((section) => /youtube/.test(section.embedUrl)));
+
+  test('load on request', async ({ page, external }) => {
+    await page.goto(`${projectsRoute}/${card.slug}`);
+    expect(external).toEqual([]);
+    // Pressed from script: scrolling to it would already load it.
+    await page.getByRole('button', { name: 'Play video' }).first().evaluate((button) => button.click());
+    await expect(page.locator('main iframe').first()).toHaveAttribute('src', /youtube/);
+  });
+
+  test('load when scrolled to', async ({ page }) => {
+    await page.goto(`${projectsRoute}/${card.slug}`);
+    await page.getByRole('button', { name: 'Play video' }).first().scrollIntoViewIfNeeded();
+    await expect(page.locator('main iframe').first()).toHaveAttribute('src', /youtube/);
+  });
 });

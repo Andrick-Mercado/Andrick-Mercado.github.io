@@ -1,65 +1,80 @@
-@implements IDisposable
-@inject ConsoleState State
-@inject NavigationManager Navigation
-@inject IScrollManager Scroll
-@inject IBrowserViewportService Viewport
-
-@* The address says which tile is open ('card/projects/#gravity'), so tiles are ordinary links and reloads and
-   the back button work. The other tiles and panels are rendered hidden: crawlers read the prerendered page. *@
-<MudHotkey Key="JsKey.ArrowRight" OnHotkeyPressed="@(() => Step(1))"/>
-<MudHotkey Key="JsKey.ArrowLeft" OnHotkeyPressed="@(() => Step(-1))"/>
-
-<div class="stage">
+@* Every row and panel is in the HTML; js/console.js shows the selected one. *@
+<div class="stage" data-stage data-initial="@InitialItem">
     @if (string.IsNullOrEmpty(Heading) is false)
     {
-        <h1 class="mud-sr-only">@Heading</h1>
+        <h1 class="sr-only">@Heading</h1>
     }
 
     @foreach (var row in Rows)
     {
-        <MudStack @key="row.Tab" Row="true" Spacing="3" AlignItems="AlignItems.Start" Class="tiles"
-                  role="group" aria-label="@row.Label" hidden="@(row != _row)">
+        <ul class="tiles" data-tab="@row.Tab" aria-label="@row.Label" hidden="@(row != _initialRow)">
             @foreach (var item in row.Items)
             {
-                <MudButton @key="item.Id" @ref="_tiles[item.Id]" Ripple="false" Class="tile" Href="@GetTileUrl(item)" OnClick="@(() => PressAsync(item))"
-                           aria-label="@item.Label" aria-current="@(item == _item ? "true" : null)">
-                    @if (string.IsNullOrEmpty(item.TileLabel) && string.IsNullOrEmpty(item.ImageUrl) is false)
-                    {
-                        var srcSet = ImageSources.GetSrcSet(item.ImageUrl);
-                        <MudImage Src="@item.ImageUrl" Alt="" ObjectFit="ObjectFit.Cover" srcset="@srcSet"
-                                  sizes="@(srcSet is null ? null : "134px")" loading="@(row == Rows[0] ? "eager" : "lazy")"/>
-                    }
-                    else
-                    {
-                        <MudText Typo="Typo.h5" HtmlTag="span" Align="Align.Center">@(item.TileLabel ?? item.Title)</MudText>
-                    }
-                </MudButton>
+                <li>
+                    <a class="tile" href="@($"{Url}#{item.Id}")" data-item="@item.Id" aria-label="@item.Label"
+                       aria-current="@(item == _initialItem ? "true" : null)">
+                        @if (string.IsNullOrEmpty(item.TileLabel) is false)
+                        {
+                            <span>@item.TileLabel</span>
+                        }
+                        else if (string.IsNullOrEmpty(item.ImageUrl) is false)
+                        {
+                            var srcSet = ImageSources.GetSrcSet(item.ImageUrl);
+                            <img srcset="@srcSet" sizes="@(srcSet is null ? null : "134px")" src="@item.ImageUrl" alt=""
+                                 loading="@(row == _initialRow ? "eager" : "lazy")" decoding="async"/>
+                        }
+                        else
+                        {
+                            <span>@item.Title</span>
+                        }
+                    </a>
+                </li>
             }
-        </MudStack>
+        </ul>
     }
 
     <div class="panels" aria-live="polite">
         @foreach (var item in Rows.SelectMany(row => row.Items))
         {
-            <ConsolePanel @key="item.Id" Item="@item" IsOpen="@(item == _item)" IsPageHeading="@(string.IsNullOrEmpty(Heading) && item == Rows[0].Items[0])"/>
+            <article class="@(item.TileLabel is not null || item.Title.Length > 24 ? "panel panel--long" : "panel")"
+                     data-panel="@item.Id" hidden="@(item != _initialItem)"
+                     data-backdrop="@item.ImageUrl" data-backdrop-set="@ImageSources.GetSrcSet(item.ImageUrl)"
+                     data-backdrop-class="@item.BackdropClass" data-video="@item.VideoUrl">
+                @if (string.IsNullOrEmpty(Heading) && item == _initialItem)
+                {
+                    <h1 class="panel__title">@item.Title</h1>
+                }
+                else
+                {
+                    <h2 class="panel__title">@item.Title</h2>
+                }
+                <p class="panel__meta">@item.Meta</p>
+                <p class="panel__lead">@item.Body</p>
+                @if (item.Tags.Count > 0)
+                {
+                    <ul class="tags" aria-label="Technologies">
+                        @foreach (var tag in item.Tags)
+                        {
+                            <li>@tag</li>
+                        }
+                    </ul>
+                }
+                <ConsoleLinks Links="@item.Links" Subject="@item.Title"/>
+            </article>
         }
     </div>
 
-    <MudStack Row="true" Class="hints" aria-hidden="true">
-        <MudText Typo="Typo.caption"><kbd>← →</kbd>Browse</MudText>
-        <MudText Typo="Typo.caption"><kbd>↑ ↓</kbd>Change section</MudText>
-        <MudText Typo="Typo.caption"><kbd>Enter</kbd>Open</MudText>
-        <MudText Typo="Typo.caption"><kbd>Esc</kbd>Back</MudText>
-    </MudStack>
+    <p class="hints" aria-hidden="true">
+        <span><kbd>← →</kbd>Browse</span>
+        <span><kbd>↑ ↓</kbd>Change section</span>
+        <span><kbd>Enter</kbd>Open</span>
+        <span><kbd>Esc</kbd>Back</span>
+    </p>
 </div>
 
 @code {
-    private readonly Dictionary<string, MudButton> _tiles = [];
-    private string _url;
-    private ConsoleRow _row;
-    private ConsoleItem _item;
-    private bool _hasMoved;
-    private bool _movesFocus;
+    private ConsoleRow _initialRow;
+    private ConsoleItem _initialItem;
 
     [Parameter, EditorRequired] public IReadOnlyList<ConsoleRow> Rows { get; set; } = default!;
 
@@ -72,91 +87,9 @@
     /// <summary>Id of the item to start on. The first one by default.</summary>
     [Parameter] public string InitialItem { get; set; }
 
-    protected override void OnInitialized()
-    {
-        Navigation.LocationChanged += OnLocationChanged;
-        State.TabPressed += OnTabPressed;
-    }
-
     protected override void OnParametersSet()
     {
-        if (_url == Url) return;
-        _url = Url;
-        OpenFromAddress();
-    }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (_hasMoved is false) return;
-        _hasMoved = false;
-
-        if (_movesFocus) await _tiles[_item.Id].FocusAsync();
-        _movesFocus = false;
-
-        // The tile before the open one stays in view, as a hint that there is more to the left.
-        var isPhone = (await Viewport.GetCurrentBrowserWindowSizeAsync()).Width <= 760;
-        var left = (_row.Items.ToList().IndexOf(_item) - 1) * (isPhone ? 84 : 104);
-        await Scroll.ScrollToAsync(".tiles:not([hidden])", Math.Max(0, left), 0, ScrollBehavior.Auto);
-        await Scroll.ScrollToTopAsync(".panels");
-    }
-
-    // A second press on the open tile opens its case study.
-    private string GetTileUrl(ConsoleItem item) =>
-        item == _item && item.Links.FirstOrDefault(link => link.IsCaseStudy) is { } caseStudy ? caseStudy.Url : $"{Url}#{item.Id}";
-
-    private void OnLocationChanged(object sender, LocationChangedEventArgs args)
-    {
-        var page = Navigation.ToAbsoluteUri(Url).AbsolutePath;
-        if (new Uri(args.Location).AbsolutePath.TrimEnd('/') != page.TrimEnd('/')) return;
-        OpenFromAddress();
-        StateHasChanged();
-    }
-
-    private async Task PressAsync(ConsoleItem item)
-    {
-        // Opening a tile changes its link, which the browser must have followed by then.
-        await Task.Delay(1);
-        Open(item);
-    }
-
-    private void OnTabPressed(string id)
-    {
-        if (Rows.FirstOrDefault(row => row.Tab == id) is not { } pressed) return;
-        Open(pressed.Items[0]);
-        StateHasChanged();
-    }
-
-    /// <summary>Opens what the address names: an item or a tab. The first item without a name, or with an unknown one.</summary>
-    private void OpenFromAddress()
-    {
-        var id = Uri.UnescapeDataString(new Uri(Navigation.Uri).Fragment.TrimStart('#'));
-        var items = Rows.SelectMany(row => row.Items).ToList();
-        Open(Rows.FirstOrDefault(row => row.Tab == id)?.Items[0]
-             ?? items.Find(candidate => candidate.Id == id)
-             ?? items.Find(candidate => candidate.Id == InitialItem)
-             ?? items[0]);
-    }
-
-    private void Open(ConsoleItem item)
-    {
-        _hasMoved |= item != _item;
-        _item = item;
-        _row = Rows.First(row => row.Items.Contains(item));
-        State.ShowTile(_row.Tab, new Backdrop(item.ImageUrl, item.BackdropClass, item.VideoUrl), $"{Url}#{item.Id}");
-    }
-
-    private void Step(int step)
-    {
-        var items = _row.Items.ToList();
-        var next = items[(items.IndexOf(_item) + step + items.Count) % items.Count];
-        _movesFocus = true;
-        Open(next);
-        Navigation.NavigateTo($"{Url}#{next.Id}", replace: true);
-    }
-
-    public void Dispose()
-    {
-        Navigation.LocationChanged -= OnLocationChanged;
-        State.TabPressed -= OnTabPressed;
+        _initialRow = Rows.FirstOrDefault(row => row.Items.Any(item => item.Id == InitialItem)) ?? Rows[0];
+        _initialItem = _initialRow.Items.FirstOrDefault(item => item.Id == InitialItem) ?? _initialRow.Items[0];
     }
 }
