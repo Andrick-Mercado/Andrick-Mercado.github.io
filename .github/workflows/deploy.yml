@@ -3,6 +3,9 @@ name: Deploy
 on:
   push:
     branches: [ main ]
+    # Documentation is not part of the site.
+    paths-ignore: [ '**.md' ]
+  workflow_dispatch:
 
 concurrency:
   group: deploy-main
@@ -20,6 +23,8 @@ jobs:
   deploy:
     name: Deploy
     needs: test
+    # A manual run can be started from any branch, but only main is published.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -37,7 +42,8 @@ jobs:
         run: touch prerender/output/wwwroot/.nojekyll
 
       - name: Deploy to GitHub Pages
-        uses: JamesIves/github-pages-deploy-action@v4
+        # Can write to the repository, so it is pinned to a commit. Dependabot updates it.
+        uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           branch: deployment-branch

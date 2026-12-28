@@ -166,12 +166,12 @@ Runs on every pull request targeting `main`:
 2. Set up the .NET 10.0.x SDK (pinned by `global.json`).
 3. Cache and restore NuGet packages.
 4. Restore workloads with `dotnet workload restore`.
-5. Build and publish the Blazor project in Release configuration.
+5. Publish the Blazor project in Release configuration.
 
 A second job then prerenders that build with `react-snap` and runs the UI tests in `tests/e2e` against it. If a test fails, its screenshots are attached to the run as `ui-test-results`. If they all pass, the tested site is uploaded as `prerendered-site`. Nothing is deployed from a pull request.
 
 ### Deploy (`.github/workflows/deploy.yml`)
-Runs on every push to `main`:
+Runs on every push to `main` that changes more than Markdown files. It can also be started by hand with **Run workflow** on the Actions page:
 1. Run the whole CI workflow above: build, prerender, and UI tests.
 2. Only if it passes, download the `prerendered-site` artifact, so the files that are published are the ones that were tested.
 3. Add a `.nojekyll` file.
