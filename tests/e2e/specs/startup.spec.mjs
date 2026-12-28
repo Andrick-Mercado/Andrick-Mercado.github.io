@@ -22,7 +22,7 @@ test.describe('when the app cannot start', () => {
   const failures = {
     'without WebAssembly': (page) => page.addInitScript(() => { delete window.WebAssembly; }),
     'when a download fails': (page) => page.route('**/_framework/dotnet.native*.wasm', (route) => route.abort()),
-    'when the start script is missing': (page) => page.route('**/_framework/blazor.webassembly.js', (route) => route.abort()),
+    'when the start script is missing': (page) => page.route('**/_framework/blazor.webassembly*.js', (route) => route.abort()),
   };
 
   for (const [name, breakApp] of Object.entries(failures)) {
