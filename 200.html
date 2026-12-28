@@ -1,46 +1,512 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-beasties-container>
 
 <head>
-    <meta charset="utf-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Andrick Mercado — Software Engineer</title>
-    <base href="/"/>
+    <base href="/">
 
     <!-- Robots, meta descriptions, canonical links, Open Graph tags, and page-level structured data
          are rendered per page by the SeoHead component; react-snap bakes them into the prerendered
          HTML. Only site-wide tags that never vary per page live here. -->
-    <meta name="author" content="Andrick Mercado"/>
-    <meta name="theme-color" content="#070908"/>
-    <link rel="icon" type="image/x-icon" href="favicon.ico"/>
-    <link rel="apple-touch-icon" href="images/apple-touch-icon.png"/>
+    <meta name="author" content="Andrick Mercado">
+    <meta name="theme-color" content="#070908">
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 
     <!-- Filled in at build time with the hashed names of the framework's scripts. -->
     <script type="importmap">{
   "imports": {
     "./_framework/blazor.webassembly.js": "./_framework/blazor.webassembly.sqtsbfbg9z.js",
-    "./_framework/dotnet.js": "./_framework/dotnet.7vrffpcb5f.js",
-    "./_framework/dotnet.native.js": "./_framework/dotnet.native.u5dti78vmk.js",
-    "./_framework/dotnet.runtime.js": "./_framework/dotnet.runtime.l54crp4aof.js"
+    "./_framework/dotnet.native.js": "./_framework/dotnet.native.rc6o56r11j.js",
+    "./_framework/dotnet.runtime.js": "./_framework/dotnet.runtime.l54crp4aof.js",
+    "./_framework/dotnet.js": "./_framework/dotnet.xg5fh8bvj2.js"
   },
   "scopes": {},
   "integrity": {
     "./_framework/blazor.webassembly.js": "sha256-bENDTeVDygKcWY0OWLqeiW3G77gsr9+HwOycG+C0gYA=",
     "./_framework/blazor.webassembly.sqtsbfbg9z.js": "sha256-bENDTeVDygKcWY0OWLqeiW3G77gsr9+HwOycG+C0gYA=",
-    "./_framework/dotnet.7vrffpcb5f.js": "sha256-LdIntDDH2suCdi+OF4Y06T37xzSUfyBzl3FzU+F+Llo=",
-    "./_framework/dotnet.js": "sha256-LdIntDDH2suCdi+OF4Y06T37xzSUfyBzl3FzU+F+Llo=",
-    "./_framework/dotnet.native.js": "sha256-HgrL2uMB6k+vRiWbzObyv7KnU6Amz010qbCTGH/416A=",
-    "./_framework/dotnet.native.u5dti78vmk.js": "sha256-HgrL2uMB6k+vRiWbzObyv7KnU6Amz010qbCTGH/416A=",
+    "./_framework/dotnet.js": "sha256-cQre4psMEjRKVeaZGOkIbR9+wgt2Za65FlQEqQutGpQ=",
+    "./_framework/dotnet.native.js": "sha256-1dwsIK2kBzyisj0LzHHaZ+FaNN31G+FIsWBJsi6I4OY=",
+    "./_framework/dotnet.native.rc6o56r11j.js": "sha256-1dwsIK2kBzyisj0LzHHaZ+FaNN31G+FIsWBJsi6I4OY=",
     "./_framework/dotnet.runtime.js": "sha256-CV91s0qrgeRX6YQJtZMc3TAjlZUHYJFvXPEmv2nIgjE=",
-    "./_framework/dotnet.runtime.l54crp4aof.js": "sha256-CV91s0qrgeRX6YQJtZMc3TAjlZUHYJFvXPEmv2nIgjE="
+    "./_framework/dotnet.runtime.l54crp4aof.js": "sha256-CV91s0qrgeRX6YQJtZMc3TAjlZUHYJFvXPEmv2nIgjE=",
+    "./_framework/dotnet.xg5fh8bvj2.js": "sha256-cQre4psMEjRKVeaZGOkIbR9+wgt2Za65FlQEqQutGpQ="
   }
 }</script>
 
-    <link rel="preload" href="fonts/red-hat-display-latin.woff2" as="font" type="font/woff2" crossorigin/>
-    <link rel="preload" href="fonts/red-hat-text-latin.woff2" as="font" type="font/woff2" crossorigin/>
-    <link href="fonts/fonts.css" rel="stylesheet"/>
-    <link href="_content/MudBlazor/MudBlazor.min.css" rel="stylesheet"/>
-    <link href="css/console.css" rel="stylesheet"/>
+    <link rel="preload" href="fonts/red-hat-display-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/red-hat-text-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <style>/* Red Hat Display and Red Hat Text, SIL Open Font License 1.1. Latin subsets of the variable fonts. */
+@font-face {
+  font-family: 'Red Hat Display';
+  font-style: normal;
+  font-weight: 500 800;
+  font-display: swap;
+  src: url(/fonts/red-hat-display-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Red Hat Text';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(/fonts/red-hat-text-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+    <style>*{box-sizing:border-box;margin:0;padding:0;border-width:0;border-style:solid;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-tap-highlight-color:rgba(0,0,0,0)}body{color:var(--mud-palette-text-primary);font-family:var(--mud-typography-default-family);font-size:var(--mud-typography-default-size);font-weight:var(--mud-typography-default-weight);line-height:var(--mud-typography-default-lineheight);letter-spacing:var(--mud-typography-default-letterspacing);text-transform:var(--mud-typography-default-text-transform);background-color:var(--mud-palette-background)}a{color:var(--mud-palette-text-primary)}#blazor-error-ui{background-color:var(--mud-palette-error);color:var(--mud-palette-error-text);bottom:0;box-shadow:0 -1px 2px rgba(0,0,0,.2);display:none;left:0;padding:.6rem 1.75rem .7rem 1.25rem;position:fixed;width:100%;z-index:9999}#blazor-error-ui .reload{color:inherit;text-decoration:underline}#blazor-error-ui .dismiss{color:inherit;cursor:pointer;position:absolute;right:.75rem;top:.5rem}@-webkit-keyframes mud-animation-fadein{0%{opacity:0}100%{opacity:1}}@-webkit-keyframes mud-scale-up-center{0%{-webkit-transform:scale(0.5);transform:scale(0.5)}100%{-webkit-transform:scale(1);transform:scale(1)}}@-webkit-keyframes mud-skeleton-keyframes-pulse{0%{opacity:1}50%{opacity:.4}100%{opacity:1}}@-webkit-keyframes mud-skeleton-keyframes-wave{0%{transform:translateX(-100%)}60%{transform:translateX(100%)}100%{transform:translateX(100%)}}@-webkit-keyframes mud-progress-circular-keyframes-circular-rotate{0%{transform-origin:50% 50%}100%{transform:rotate(360deg)}}@-webkit-keyframes mud-progress-circular-keyframes-circular-dash{0%{stroke-dasharray:1px,200px;stroke-dashoffset:0px}50%{stroke-dasharray:100px,200px;stroke-dashoffset:-15px}100%{stroke-dasharray:100px,200px;stroke-dashoffset:-125px}}@-webkit-keyframes mud-progress-linear-horizontal-keyframes-indeterminate1{0%{left:-35%;right:100%}60%{left:100%;right:-90%}100%{left:100%;right:-90%}}@-webkit-keyframes mud-progress-linear-horizontal-keyframes-indeterminate2{0%{left:-200%;right:100%}60%{left:107%;right:-8%}100%{left:107%;right:-8%}}@-webkit-keyframes mud-progress-linear-horizontal-keyframes-buffer{0%{opacity:1;background-position:0 50%}50%{opacity:0;background-position:0 50%}100%{opacity:1;background-position:-200px 50%}}@-webkit-keyframes mud-progress-linear-vertical-keyframes-indeterminate1{0%{bottom:-35%;top:100%}60%{bottom:100%;top:-90%}100%{bottom:100%;top:-90%}}@-webkit-keyframes mud-progress-linear-vertical-keyframes-indeterminate2{0%{bottom:-200%;top:100%}60%{bottom:107%;top:-8%}100%{bottom:107%;top:-8%}}@-webkit-keyframes mud-progress-linear-vertical-keyframes-buffer{0%{opacity:1;background-position:50% 0}50%{opacity:0;background-position:50% 0}100%{opacity:1;background-position:50% -200px}}a{text-decoration:none}a:focus-visible{outline:none}@-webkit-keyframes mud-open-dialog-center{0%{opacity:0}1%{-webkit-transform:scale(0.5);transform:scale(0.5);opacity:1}100%{-webkit-transform:scale(1);transform:scale(1)}}</style><link href="_content/MudBlazor/MudBlazor.min.css" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="_content/MudBlazor/MudBlazor.min.css" rel="stylesheet"></noscript>
+    <style>/* What MudBlazor's components and theme do not cover. Colors and type sizes are in ThemeManager.cs. */
+:root {
+    color-scheme: dark;
+    --edge: 4vw;
+}
+
+/* MudStack sets its display with !important. */
+.console [hidden] {
+    display: none !important;
+}
+
+.console :focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+
+.console h1,
+.console h2 {
+    text-wrap: balance;
+}
+
+/* Backdrop */
+.backdrop > *,
+.backdrop-shade {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.backdrop > * {
+    animation: backdrop-in .6s;
+}
+
+/* Replaces the identical prerendered picture, so it must not blink. */
+.backdrop > .is-first {
+    animation: none;
+}
+
+@keyframes backdrop-in {
+    from {
+        opacity: 0;
+    }
+}
+
+.backdrop > video {
+    object-fit: cover;
+}
+
+.backdrop > .portrait {
+    padding-top: 6vh;
+    background: #000;
+    object-position: calc(100% - 5vw) 100% !important;
+    image-rendering: pixelated;
+}
+
+.backdrop > .far {
+    opacity: .38;
+}
+
+.backdrop-shade {
+    pointer-events: none;
+    background:
+        linear-gradient(90deg, #070908f0 0, #070908b8 38%, #07090800 75%),
+        linear-gradient(0deg, #070908 0, #07090800 45%),
+        linear-gradient(180deg, #070908d9 0, #07090800 42%);
+}
+
+/* Frame: exactly one screen high while browsing, as tall as its text on a case study. */
+.console {
+    position: relative;
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+.console--browsing {
+    height: 100vh;
+    height: 100dvh;
+}
+
+.console__bar .mud-toolbar {
+    height: auto;
+    gap: 22px;
+    padding: 18px var(--edge) 6px;
+}
+
+.console__bar .console__portrait {
+    width: 40px;
+    height: 40px;
+    image-rendering: pixelated;
+}
+
+.tabs {
+    display: flex;
+    flex: 1;
+    gap: 2px;
+    min-width: 0;
+    padding-right: 1px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.tabs .mud-button-root {
+    flex: none;
+    min-height: 44px;
+    padding: 10px 14px;
+    scroll-margin-inline: 8px;
+    border-radius: 99px;
+    background: none;
+    color: var(--mud-palette-text-secondary);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.55;
+}
+
+.tabs .mud-button-root:hover {
+    color: var(--mud-palette-text-primary);
+}
+
+.tabs .mud-button-root[aria-current] {
+    background: #ffffff24;
+    color: var(--mud-palette-text-primary);
+}
+
+/* The scrolling row would cut off an outline drawn outside the link. */
+.tabs .mud-button-root:focus-visible {
+    outline-offset: -3px;
+}
+
+.console__clock {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Browsing */
+.stage {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+    height: 100%;
+}
+
+.tiles {
+    height: 174px;
+    padding: 16px var(--edge) 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.tiles .tile {
+    flex: none;
+    width: 92px;
+    min-width: 0;
+    height: 92px;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--mud-palette-tertiary);
+    box-shadow: 0 0 0 1px #ffffff2e;
+    transition: width .22s, height .22s, box-shadow .22s;
+}
+
+.tiles .tile[aria-current] {
+    width: 134px;
+    height: 134px;
+    box-shadow: 0 0 0 3px var(--mud-palette-background), 0 0 0 6px #fff;
+}
+
+.tiles .tile:hover:not([aria-current]) {
+    box-shadow: 0 0 0 2px #ffffff99;
+}
+
+/* The open tile already has a ring; focus thickens it. */
+.tiles .tile:focus-visible {
+    outline-offset: 5px;
+}
+
+.tile .mud-button-label,
+.tile img {
+    width: 100%;
+    height: 100%;
+}
+
+.tile .mud-typography {
+    width: 100%;
+    padding: 8px;
+}
+
+.panels {
+    align-self: end;
+    max-width: 860px;
+    max-height: 100%;
+    padding: 6px var(--edge) 18px;
+    overflow: auto;
+}
+
+.panel__meta {
+    margin: 10px 0 12px;
+}
+
+.panel__lead {
+    max-width: 62ch;
+}
+
+.tags {
+    gap: 4px 16px;
+    margin-top: 14px;
+}
+
+.pills {
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.console .pill {
+    min-height: 48px;
+    padding: 12px 24px;
+    border-radius: 99px;
+}
+
+.console .pill:not(.pill--main) {
+    background: #ffffff26;
+}
+
+.console .pill:not(.pill--main):hover {
+    background: #ffffff40;
+}
+
+.console .pill--main:hover {
+    background: #fff;
+}
+
+.hints {
+    gap: 22px;
+    padding: 12px var(--edge) 16px;
+    color: var(--mud-palette-text-secondary);
+}
+
+.hints kbd {
+    margin-right: 6px;
+    padding: 1px 7px;
+    border: 1px solid #ffffff59;
+    border-radius: 6px;
+    background: none;
+    color: var(--mud-palette-text-primary);
+    font: 600 13px "Red Hat Text", sans-serif;
+}
+
+/* Case study */
+.case {
+    --case-edge: max(5vw, (100vw - 1240px) / 2);
+    background: linear-gradient(180deg, #07090800 0, #070908 70vh);
+}
+
+.console .case__back:not(.pill--main) {
+    position: sticky;
+    top: 16px;
+    z-index: 5;
+    margin: 12px var(--edge) 0;
+    background: #1b1f1d;
+}
+
+.console .case__back:not(.pill--main):hover {
+    background: #2b2e2c;
+}
+
+.case__top {
+    min-height: 56vh;
+    padding: 40px var(--case-edge) 34px;
+}
+
+.case__lead {
+    max-width: 66ch;
+}
+
+.case__sections {
+    padding: 20px var(--case-edge) 80px;
+    background: var(--mud-palette-background);
+}
+
+.case__section {
+    row-gap: 18px;
+    align-items: center;
+    padding: 34px 0;
+}
+
+.case__section h2 {
+    margin-bottom: 12px;
+}
+
+.case__section p {
+    max-width: 68ch;
+}
+
+.case__caption {
+    margin-top: 12px;
+}
+
+.case__media {
+    border-radius: var(--mud-default-borderradius);
+}
+
+.not-found {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 70vh;
+    padding: 40px var(--edge);
+}
+
+.not-found h1 {
+    margin-bottom: 14px;
+}
+
+@media (min-width: 960px) {
+    .case__section > .mud-grid-item-md-5 {
+        padding-right: 5vw;
+    }
+}
+
+@media (max-width: 959px) {
+    /* The texts refer to "the video above". */
+    .case__section > .mud-grid-item-md-7 {
+        order: -1;
+    }
+}
+
+@media (hover: none) {
+    .hints {
+        display: none !important;
+    }
+}
+
+@media (max-width: 760px) {
+    .console__bar .mud-toolbar {
+        gap: 12px;
+    }
+
+    .console__clock,
+    .hints {
+        display: none !important;
+    }
+
+    .tiles {
+        height: 140px;
+        padding-block: 10px 12px;
+    }
+
+    .tiles .tile {
+        width: 72px;
+        height: 72px;
+    }
+
+    .tiles .tile[aria-current] {
+        width: 104px;
+        height: 104px;
+    }
+
+    .tile .mud-typography {
+        padding: 4px;
+        font-size: 14px;
+    }
+
+    .panels {
+        padding-bottom: 26px;
+    }
+
+    /* The picture fills the upper part, the text sits below it. */
+    .backdrop > * {
+        height: 68%;
+    }
+
+    .backdrop > .portrait {
+        top: 200px;
+        height: 44%;
+        padding-top: 0;
+        object-position: 50% 0 !important;
+    }
+
+    .backdrop-shade {
+        background:
+            linear-gradient(0deg, #070908 18%, #070908cc 48%, #07090800 72%),
+            linear-gradient(180deg, #070908d9 0, #07090800 38%);
+    }
+}
+
+@media (max-height: 620px) {
+    .panel .tags {
+        display: none;
+    }
+
+    .panel .panel__title {
+        font-size: 40px;
+    }
+}
+
+/* Phones on their side, and pages zoomed in a lot: too low for a panel of its own, so the page scrolls. */
+@media (max-height: 500px) {
+    .console--browsing,
+    .stage {
+        height: auto;
+    }
+
+    .console--browsing {
+        min-height: 100vh;
+        min-height: 100dvh;
+    }
+
+    .panels {
+        align-self: start;
+        max-height: none;
+        overflow: visible;
+    }
+
+    .hints {
+        display: none !important;
+    }
+}
+
+/* Windows high contrast drops shadows and backgrounds, which mark what is open. */
+@media (forced-colors: active) {
+    .backdrop,
+    .backdrop-shade {
+        display: none;
+    }
+
+    .tiles .tile[aria-current],
+    .tabs .mud-button-root[aria-current] {
+        border: 3px solid Highlight;
+    }
+
+    .console .pill {
+        border: 1px solid ButtonText;
+    }
+
+    .console :focus-visible {
+        outline-color: CanvasText;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .backdrop > * {
+        animation: none;
+    }
+
+    .tiles .tile {
+        transition: none;
+    }
+}
+</style>
     <!-- Browsing needs the app. Without it every panel is listed below the other. The script at the end of
          the body applies the same styles when the app cannot start. -->
     <noscript id="without-app">
@@ -102,7 +568,7 @@
 
     <!-- Every page waits on this file, but it is only discoverable after the WebAssembly
          runtime has booted, so fetch it in parallel with the framework download instead. -->
-    <link rel="preload" href="database/websiteData.json" as="fetch" crossorigin="anonymous"/>
+    <link rel="preload" href="database/websiteData.json" as="fetch" crossorigin="anonymous">
     <style>
         /* Shown when a button is pressed before the app has loaded; see the script at the end of the body. */
         html.app-pending {
@@ -221,6 +687,19 @@
         }
     </style>
     <script>
+        // Called by WebDatabaseService. The answer comes from the preload above.
+        window.loadSiteData = function () {
+            return fetch('database/websiteData.json').then(function (response) {
+                if (!response.ok) throw new Error('websiteData.json: ' + response.status);
+                return response.arrayBuffer();
+            }).then(function (buffer) { return new Uint8Array(buffer); });
+        };
+
+        // Called by ConsoleClock. The browser knows the time zones already; .NET would first have to read its own copy.
+        window.sanDiegoTime = function () {
+            return new Date().toLocaleTimeString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' });
+        };
+
         // Moves the reading position for keyboard and screen reader users. MainLayoutPage calls it after
         // a route change; the skip link uses it because '#main-content' would resolve against <base>.
         window.focusPageStart = function () {
@@ -251,7 +730,7 @@
 
     <div id="blazor-error-ui">
         An unhandled error has occurred.
-        <a href="" class="reload">Reload</a>
+        <a href class="reload">Reload</a>
         <span class="dismiss">🗙</span>
     </div>
     <script defer src="_content/MudBlazor/MudBlazor.min.js"></script>
