@@ -39,7 +39,7 @@ async function browse(page, isMobile) {
 
 test.describe('before the app has booted', () => {
   test('links between pages work', async ({ page }) => {
-    await page.route('**/_framework/blazor.webassembly.js', (route) => route.abort());
+    await page.route('**/_framework/blazor.webassembly.*.js', (route) => route.abort());
     await page.goto('/');
     await tab(page, firstGroup).click();
     await expect(page).toHaveURL(new RegExp(`${projectsRoute}/#`));

@@ -26,6 +26,15 @@ test('robots.txt points at the sitemap', async ({ request }) => {
   expect(robots).toMatch(/^Sitemap:\s*https:\/\/andrick-mercado\.dev\/sitemap\.xml\s*$/mi);
 });
 
+test('the scripts that start the app have a content hash in their names', async ({ request }) => {
+  // Browsers keep a script for hours. An old dotnet.js would ask for files that the last deploy removed.
+  const html = await (await request.get('/')).text();
+  expect(html).toMatch(/src="_framework\/blazor\.webassembly\.\w+\.js"/);
+  const { imports } = JSON.parse(html.match(/<script type="importmap">([^<]+)/)[1]);
+  expect(imports['./_framework/dotnet.js']).toMatch(/^\.\/_framework\/dotnet\.\w+\.js$/);
+  expect((await request.get(imports['./_framework/dotnet.js'])).ok()).toBe(true);
+});
+
 test('titles and descriptions are unique', async ({ page }) => {
   const heads = [];
   for (const route of routes) {
