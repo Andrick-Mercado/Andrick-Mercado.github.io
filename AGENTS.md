@@ -67,6 +67,8 @@ PortfolioV2/
 
 ## Startup notes
 
+- After react-snap, `prerender/inline-styles.mjs` puts the MudBlazor rules each page uses, and all of `console.css` and `fonts.css`, into its HTML. The complete MudBlazor file loads without holding up the first paint. Paths in `console.css` and `fonts.css` therefore have to start with a slash.
+- The site data and the clock's time come from the browser (`loadSiteData` and `sanDiegoTime` in `index.html`): `HttpClient` and .NET's time zones are slow to start up in WebAssembly.
 - Touch devices (`pointer: coarse`) boot the WebAssembly app on the first scroll, key press or tap, not on page load. The script at the end of `wwwroot/index.html` decides; `canWait()` lists the pages that must boot right away.
 - Tiles need the app. A tile pressed before it has booted changes the address, which starts the app; the app then opens what the address names. `tests/e2e/specs/startup.spec.mjs` covers it.
 - Blazor raises no `LocationChanged` when only the `#` part of the address changes, so tiles and tabs also call `Open` themselves (`ConsoleStage.razor`).

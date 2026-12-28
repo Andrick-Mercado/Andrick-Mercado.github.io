@@ -48,7 +48,7 @@ for (const { family, weights, file } of fonts) {
   font-style: normal;
   font-weight: ${weights.join(' ')};
   font-display: swap;
-  src: url(${file}) format('woff2');
+  src: url(/fonts/${file}) format('woff2');
   ${latin.match(/unicode-range:[^;]+;/)[0]}
 }
 `;

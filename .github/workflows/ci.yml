@@ -92,6 +92,12 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
 
+      - name: Inline the styles each page uses
+        working-directory: prerender
+        run: |
+          npm ci
+          node inline-styles.mjs
+
       - name: Run UI tests
         working-directory: tests/e2e
         run: npm test

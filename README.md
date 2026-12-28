@@ -128,6 +128,13 @@ If Puppeteer picks a bundled Chromium that is too old for the Blazor runtime, po
 PUPPETEER_EXECUTABLE_PATH="/path/to/chrome" npx react-snap
 ```
 
+Then put the styles each page uses into its HTML, so that the first paint does not wait for MudBlazor's whole stylesheet:
+
+```bash
+npm ci
+node inline-styles.mjs
+```
+
 ## Updating site content
 
 Most content changes do not require touching Razor markup:
