@@ -40,9 +40,6 @@ jobs:
       - name: Restore
         run: dotnet restore
 
-      - name: Build
-        run: dotnet build src/PersonalPortfolio.Blazor/PersonalPortfolio.Blazor.csproj -c Release --no-restore
-
       - name: Publish
         run: dotnet publish src/PersonalPortfolio.Blazor/PersonalPortfolio.Blazor.csproj -c Release -o prerender/output --nologo --no-restore
 
@@ -74,23 +71,19 @@ jobs:
           cache: npm
           cache-dependency-path: tests/e2e/package-lock.json
 
-      - name: Setup Chrome
-        id: chrome
-        uses: browser-actions/setup-chrome@v2
-        with:
-          chrome-version: stable
-
       - name: Prerender Blazor client
         working-directory: prerender
         env:
-          PUPPETEER_EXECUTABLE_PATH: ${{ steps.chrome.outputs.chrome-path }}
-        run: npx --yes react-snap
+          # Chrome stable, preinstalled on GitHub's Ubuntu runners.
+          PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
+        run: npx --yes react-snap@1.23.0
 
       - name: Install test dependencies
         working-directory: tests/e2e
         run: |
           npm ci
-          npx playwright install --with-deps chromium
+          # The runner already has the system libraries, so --with-deps is not needed.
+          npx playwright install --only-shell chromium
 
       - name: Run UI tests
         working-directory: tests/e2e
