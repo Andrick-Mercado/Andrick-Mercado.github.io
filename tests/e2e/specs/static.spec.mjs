@@ -1,6 +1,6 @@
 // The files as crawlers and visitors without JavaScript get them. No script runs here.
 import { test, expect, readHead, expectHead } from '../fixtures.mjs';
-import { routes, pages, sitemap, publicUrl, landmarkText, normalize } from '../site.mjs';
+import { data, routes, pages, sitemap, publicUrl, landmarkText, normalize } from '../site.mjs';
 
 test.use({ javaScriptEnabled: false });
 
@@ -15,6 +15,17 @@ test('every project is listed under a tab of its page', () => {
   }
 });
 
+// Clips and embedded documents are not checked below, so a mistyped path would go unnoticed there.
+test('every file named in websiteData.json exists', async ({ request }) => {
+  const files = new Set();
+  JSON.stringify(data, (key, value) => {
+    if (/(Url|Route)$/.test(key) && value && !/^https?:/.test(value)) files.add(value);
+    return value;
+  });
+  expect(files.size).toBeGreaterThan(0);
+  for (const file of files) expect.soft((await request.head(`/${file}`)).status(), file).toBe(200);
+});
+
 test('sitemap uses the public address with trailing slashes', () => {
   // Without the slash GitHub Pages answers with a redirect, which crawlers count against a page.
   for (const url of sitemap) expect.soft(url).toMatch(/^https:\/\/andrick-mercado\.dev\/(.*\/)?$/);
@@ -23,6 +34,13 @@ test('sitemap uses the public address with trailing slashes', () => {
 test('robots.txt points at the sitemap', async ({ request }) => {
   const robots = await (await request.get('/robots.txt')).text();
   expect(robots).toMatch(/^Sitemap:\s*https:\/\/andrick-mercado\.dev\/sitemap\.xml\s*$/mi);
+});
+
+test('phones get an icon for the home screen', async ({ page, request }) => {
+  await page.goto('/');
+  const icon = await request.get(`/${await page.locator('link[rel="apple-touch-icon"]').getAttribute('href')}`);
+  expect(icon.status()).toBe(200);
+  expect(icon.headers()['content-type']).toBe('image/png');
 });
 
 test('titles and descriptions are unique', async ({ page }) => {
@@ -78,3 +96,11 @@ for (const route of routes) {
     }
   });
 }
+
+test('styles and scripts have a content hash in their addresses', async ({ request }) => {
+  // Browsers keep these files for hours, so a changed one needs a new address.
+  const html = await (await request.get('/')).text();
+  const files = [...html.matchAll(/(?:href|src)="([^"]+\.(?:css|js))([^"]*)"/g)];
+  expect(files.length).toBeGreaterThan(3);
+  for (const [, file, version] of files) expect.soft(version, file).toMatch(/^\?v=[0-9a-f]{8}$/);
+});

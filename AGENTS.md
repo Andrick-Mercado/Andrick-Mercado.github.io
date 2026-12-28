@@ -61,6 +61,7 @@ PortfolioV2/
 
 - Components are rendered once, by `Program.cs`. `@onclick`, `OnAfterRender` and `IJSRuntime` do nothing: put behaviour in `wwwroot/js`.
 - `ConsoleStage.razor` renders every tile and panel; `console.js` moves the selection. `media.js` plays clips and loads embeds.
+- Browsers keep styles and scripts for hours after a deploy. `Document.razor` links them with a content hash (`?v=`), so link new ones through `Asset()` too.
 
 ## Build / run notes
 
@@ -77,7 +78,7 @@ node tests/e2e/server.mjs                           # serves it on http://127.0.
 Two workflows:
 
 - **`.github/workflows/ci.yml`** — Runs on pull requests to `main`. Generates the site and runs the Playwright suite in `tests/e2e`. Also callable from other workflows. Does not deploy.
-- **`.github/workflows/deploy.yml`** — Runs on push to `main`. Calls `ci.yml`, then deploys the site it tested (the `prerendered-site` artifact) to the `deployment-branch`. A failing build or UI test skips the deploy.
+- **`.github/workflows/deploy.yml`** — Runs on push to `main` (except Markdown-only changes) or by hand. Calls `ci.yml`, then deploys the site it tested (the `prerendered-site` artifact) to the `deployment-branch`. A failing build or UI test skips the deploy.
 
 The build in `ci.yml` uses:
 - `.NET 10.0.x` (pinned via `global.json` with `rollForward: latestFeature`)

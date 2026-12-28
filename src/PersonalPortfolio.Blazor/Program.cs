@@ -53,6 +53,7 @@ async Task WritePage<TPage>(string file, Dictionary<string, object> parameters =
     {
         var document = await renderer.RenderComponentAsync<Document>(ParameterView.FromDictionary(new Dictionary<string, object>
         {
+            [nameof(Document.WebRoot)] = source,
             [nameof(Document.Page)] = typeof(TPage),
             [nameof(Document.Parameters)] = parameters ?? []
         }));

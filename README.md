@@ -131,7 +131,7 @@ Runs on every pull request targeting `main`:
 A second job then runs the UI tests in `tests/e2e` against those files. If a test fails, its screenshots are attached to the run as `ui-test-results`. If they all pass, the tested site is uploaded as `prerendered-site`. Nothing is deployed from a pull request.
 
 ### Deploy (`.github/workflows/deploy.yml`)
-Runs on every push to `main`:
+Runs on every push to `main` that changes more than Markdown files. It can also be started by hand with **Run workflow** on the Actions page:
 1. Run the whole CI workflow above: generate and UI tests.
 2. Only if it passes, download the `prerendered-site` artifact, so the files that are published are the ones that were tested.
 3. Add a `.nojekyll` file.
