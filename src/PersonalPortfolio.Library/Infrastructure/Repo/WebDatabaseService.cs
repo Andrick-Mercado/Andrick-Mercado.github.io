@@ -1,21 +1,19 @@
-﻿using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.JSInterop;
 using PersonalPortfolio.Library.Domain;
 
 namespace PersonalPortfolio.Library.Infrastructure.Repo;
 
-public class WebDatabaseService : IDatabaseService
+/// <summary>
+/// Reads the site data through the browser's own fetch (<c>loadSiteData</c> in index.html). HttpClient does the
+/// same, but on a phone the WebAssembly interpreter needs a few hundred milliseconds just to start it up.
+/// </summary>
+public class WebDatabaseService(IJSRuntime jsRuntime) : IDatabaseService
 {
-    private readonly HttpClient _httpClient;
-
-    public WebDatabaseService(HttpClient httpClient)
-    {
-        _httpClient = httpClient;
-    }
-
     public async Task<WebsiteDatabaseData> GetWebsiteDatabaseDataAsync()
     {
-        return await _httpClient.GetFromJsonAsync("database/websiteData.json",
-                   LibraryJsonContext.Default.WebsiteDatabaseData)
+        var json = await jsRuntime.InvokeAsync<byte[]>("loadSiteData");
+        return JsonSerializer.Deserialize(json, LibraryJsonContext.Default.WebsiteDatabaseData)
                ?? throw new InvalidOperationException();
     }
 }

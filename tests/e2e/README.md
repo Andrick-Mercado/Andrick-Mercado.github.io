@@ -5,7 +5,7 @@ Playwright tests for the published, prerendered site: the same files GitHub Page
 ```shell
 # 1. Build the site (from the repository root)
 dotnet publish src/PersonalPortfolio.Blazor/PersonalPortfolio.Blazor.csproj -c Release -o prerender/output --nologo
-(cd prerender && npx react-snap)
+(cd prerender && npx react-snap && npm ci && node inline-styles.mjs)
 
 # 2. Run the tests
 cd tests/e2e
@@ -27,6 +27,7 @@ npm test
 
 - `specs/static.spec.mjs`: files as crawlers get them, without JavaScript (metadata, sitemap, images).
 - `specs/routes.spec.mjs`: every route in the running app (boot, layout, axe), and unknown addresses.
+- `specs/styles.spec.mjs`: pages look right before MudBlazor's stylesheet has loaded.
 - `specs/behaviour.spec.mjs`: tiles, tabs, keys, case studies, backdrop, resume and videos.
 - `specs/startup.spec.mjs`: when the app starts, and that a tile pressed before that is opened.
 - `site.mjs`: routes and expected content, read from `prerender/package.json`, `websiteData.json` and `sitemap.xml`. New pages are tested without changes here.

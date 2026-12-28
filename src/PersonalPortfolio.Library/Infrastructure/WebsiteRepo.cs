@@ -5,6 +5,7 @@ namespace PersonalPortfolio.Library.Infrastructure;
 
 public interface IWebsiteRepo
 {
+    Task EnsureInitializedAsync();
     Task<PersonalInformation> GetPersonalInformation();
     Task<WebsiteData> GetWebsiteData();
 }
