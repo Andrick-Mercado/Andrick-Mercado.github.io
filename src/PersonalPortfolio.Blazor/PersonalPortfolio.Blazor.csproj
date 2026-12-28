@@ -8,6 +8,8 @@
         <!-- Puts a content hash in the names of blazor.webassembly.js and dotnet.js. dotnet.js lists the app's other
              files, and a cached copy from before a deploy would ask for files that no longer exist. -->
         <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+        <!-- GitHub Pages compresses responses itself and never serves the .br and .gz copies. -->
+        <CompressionEnabled Condition="'$(Configuration)' == 'Release'">false</CompressionEnabled>
     </PropertyGroup>
 
     <ItemGroup>
