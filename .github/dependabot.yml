@@ -4,7 +4,28 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      # Released together, so they arrive as one pull request and one deploy.
+      aspnetcore:
+        patterns:
+          - "Microsoft.AspNetCore.*"
+    ignore:
+      # A new major version needs a new .NET SDK and target framework, so upgrade it by hand.
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      actions:
+        patterns:
+          - "*"
+  - package-ecosystem: "npm"
+    directory: "/tests/e2e"
+    schedule:
+      interval: "weekly"
+    groups:
+      e2e:
+        patterns:
+          - "*"
