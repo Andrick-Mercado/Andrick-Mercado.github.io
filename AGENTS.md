@@ -97,7 +97,7 @@ Two workflows:
 
 The build in `ci.yml` uses:
 - `.NET 10.0.x` (pinned via `global.json` with `rollForward: latestFeature`)
-- Workloads restored automatically with `dotnet workload restore`
+- The `wasm-tools` workload, which makes the published .NET runtime about 0.6 MB (gzipped) smaller. It is optional for local builds: without it, publish works but the download is larger
 - NuGet caching
 
-When upgrading to a new major .NET version, update `dotnet-version` in `ci.yml` and the `version` field in `global.json`. Workload restore handles the rest.
+When upgrading to a new major .NET version, update `dotnet-version` in `ci.yml` and the `version` field in `global.json`.

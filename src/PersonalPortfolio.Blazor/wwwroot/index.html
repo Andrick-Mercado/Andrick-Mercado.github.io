@@ -14,6 +14,9 @@
     <meta name="theme-color" content="#070908"/>
     <link rel="icon" type="image/x-icon" href="favicon.ico"/>
 
+    <!-- Filled in at build time with the hashed names of the framework's scripts. -->
+    <script type="importmap"></script>
+
     <link rel="preload" href="fonts/red-hat-display-latin.woff2" as="font" type="font/woff2" crossorigin/>
     <link rel="preload" href="fonts/red-hat-text-latin.woff2" as="font" type="font/woff2" crossorigin/>
     <link href="fonts/fonts.css" rel="stylesheet"/>
@@ -224,7 +227,7 @@
         <span class="dismiss">🗙</span>
     </div>
     <script defer src="_content/MudBlazor/MudBlazor.min.js"></script>
-    <script defer src="_framework/blazor.webassembly.js" autostart="false"></script>
+    <script defer src="_framework/blazor.webassembly#[.{fingerprint}].js" autostart="false"></script>
     <script>
         // The page is already on screen as static HTML while the WebAssembly app downloads. This script
         // starts the app, and keeps the wait from swallowing input: links to other pages work natively, and a tile or
@@ -320,7 +323,8 @@
             // Fills the browser cache, so that a later start only has to boot. The published dotnet.js lists the
             // app's files. If that ever changes nothing is lost: Blazor.start() downloads whatever is missing.
             function downloadApp() {
-                fetch('_framework/dotnet.js')
+                var imports = JSON.parse(document.querySelector('script[type="importmap"]').textContent).imports;
+                fetch(imports['./_framework/dotnet.js'])
                     .then(function (response) { return response.text(); })
                     .then(function (text) {
                         if (started) return;

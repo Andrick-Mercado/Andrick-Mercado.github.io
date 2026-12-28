@@ -80,3 +80,12 @@ for (const route of routes) {
     }
   });
 }
+
+test('the scripts that start the app have a content hash in their names', async ({ request }) => {
+  // Browsers keep a script for hours. An old dotnet.js would ask for files that the last deploy removed.
+  const html = await (await request.get('/')).text();
+  expect(html).toMatch(/src="_framework\/blazor\.webassembly\.\w+\.js"/);
+  const { imports } = JSON.parse(html.match(/<script type="importmap">([^<]+)/)[1]);
+  expect(imports['./_framework/dotnet.js']).toMatch(/^\.\/_framework\/dotnet\.\w+\.js$/);
+  expect((await request.get(imports['./_framework/dotnet.js'])).ok()).toBe(true);
+});
