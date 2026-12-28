@@ -1,6 +1,6 @@
 // The files as crawlers and visitors without JavaScript get them. No app is started here.
 import { test, expect, readHead, expectHead } from '../fixtures.mjs';
-import { routes, dataRoutes, pages, sitemap, publicUrl, landmarkText, normalize } from '../site.mjs';
+import { data, routes, dataRoutes, pages, sitemap, publicUrl, landmarkText, normalize } from '../site.mjs';
 
 test.use({ javaScriptEnabled: false });
 
@@ -14,6 +14,17 @@ test('every project is listed under a tab of its page', () => {
     for (const card of page.cards) expect.soft(page.groups, card.title).toContain(card.group);
     for (const group of page.groups) expect.soft(page.cards.map((card) => card.group), 'no empty tab').toContain(group);
   }
+});
+
+// Clips and embedded documents are not in the prerendered HTML, so a mistyped path would go unnoticed there.
+test('every file named in websiteData.json exists', async ({ request }) => {
+  const files = new Set();
+  JSON.stringify(data, (key, value) => {
+    if (/(Url|Route)$/.test(key) && value && !/^https?:/.test(value)) files.add(value);
+    return value;
+  });
+  expect(files.size).toBeGreaterThan(0);
+  for (const file of files) expect.soft((await request.head(`/${file}`)).status(), file).toBe(200);
 });
 
 test('sitemap uses the public address with trailing slashes', () => {
