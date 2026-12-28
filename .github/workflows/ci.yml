@@ -34,8 +34,10 @@ jobs:
           restore-keys: |
             nuget-${{ runner.os }}-
 
-      - name: Restore workloads
-        run: dotnet workload restore
+      # With wasm-tools installed, publish leaves the parts of the .NET runtime that the app does not use out of
+      # dotnet.native.wasm, which halves that file. "workload restore" does not install it: nothing requires it.
+      - name: Install WebAssembly build tools
+        run: dotnet workload install wasm-tools
 
       - name: Restore
         run: dotnet restore
