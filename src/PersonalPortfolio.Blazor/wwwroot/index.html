@@ -210,6 +210,13 @@
             target.tabIndex = -1;
             target.focus({ preventScroll: true });
         };
+        // Scrolls the row of tabs sideways only: on low screens the page itself may be scrolled down.
+        window.showCurrentTab = function () {
+            var tab = document.querySelector('.tabs [aria-current]');
+            if (!tab) return;
+            var row = tab.parentElement;
+            row.scrollLeft += tab.getBoundingClientRect().left - row.getBoundingClientRect().left - 8;
+        };
         document.addEventListener('click', function (event) {
             if (!event.target.closest || !event.target.closest('.skip-link')) return;
             event.preventDefault();

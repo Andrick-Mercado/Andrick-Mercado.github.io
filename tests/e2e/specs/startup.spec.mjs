@@ -61,6 +61,16 @@ test.describe('on a touch device', () => {
     expect(problems).toEqual([]);
   });
 
+  test('a phone on its side keeps its place when the app starts', async ({ page, visit }) => {
+    await page.setViewportSize({ width: 667, height: 340 });
+    await visit('/card/experience/');
+    await settle(page);
+    await page.evaluate(() => window.scrollTo(0, 150));
+    await expect.poll(() => isBooted(page)).toBe(true);
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => scrollY)).toBe(150);
+  });
+
   test('a tile pressed first starts the app and is opened', async ({ page, visit }) => {
     await visit('/');
     await settle(page);
