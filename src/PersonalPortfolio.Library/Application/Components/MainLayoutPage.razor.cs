@@ -50,7 +50,7 @@ public partial class MainLayoutPage : IDisposable
             await JsRuntime.InvokeVoidAsync("showCurrentTab");
         }
 
-        if (firstRender && await JsRuntime.IsPrerenderAsync() is false)
+        if (firstRender)
             _clock = new Timer(_ => InvokeAsync(ShowTime), null, 0, 15000);
     }
 

@@ -5,7 +5,7 @@ Playwright tests for the published, prerendered site: the same files GitHub Page
 ```shell
 # 1. Build the site (from the repository root)
 dotnet publish src/PersonalPortfolio.Blazor/PersonalPortfolio.Blazor.csproj -c Release -o prerender/output --nologo
-(cd prerender && npx react-snap)
+dotnet run --project src/PersonalPortfolio.Prerender -c Release -- prerender/output/wwwroot
 
 # 2. Run the tests
 cd tests/e2e
@@ -29,7 +29,7 @@ npm test
 - `specs/routes.spec.mjs`: every route in the running app (boot, layout, axe), and unknown addresses.
 - `specs/behaviour.spec.mjs`: tiles, tabs, keys, case studies, backdrop, resume and videos.
 - `specs/startup.spec.mjs`: when the app starts, and that a tile pressed before that is opened.
-- `site.mjs`: routes and expected content, read from `prerender/package.json`, `websiteData.json` and `sitemap.xml`. New pages are tested without changes here.
+- `site.mjs`: routes and expected content, read from `websiteData.json` and `sitemap.xml`. New pages are tested without changes here.
 - `env.mjs`: the variables above.
 - `server.mjs`: static server that mimics GitHub Pages (redirects, gzip, ranges, `404.html`).
 

@@ -112,10 +112,6 @@ public partial class MediaFrame : IAsyncDisposable
             if (_observerHandle != 0)
                 return;
 
-            // Prerendering must not pull megabytes of video into the react-snap run.
-            if (await _module.InvokeAsync<bool>("isPrerender"))
-                return;
-
             _observerHandle = await _module.InvokeAsync<int>("autoplayInView", _videoElement, _selfReference);
             return;
         }

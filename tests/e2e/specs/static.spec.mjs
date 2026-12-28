@@ -1,12 +1,11 @@
 // The files as crawlers and visitors without JavaScript get them. No app is started here.
 import { test, expect, readHead, expectHead } from '../fixtures.mjs';
-import { data, routes, dataRoutes, pages, sitemap, publicUrl, landmarkText, normalize } from '../site.mjs';
+import { data, routes, pages, sitemap, publicUrl, landmarkText, normalize } from '../site.mjs';
 
 test.use({ javaScriptEnabled: false });
 
-test('sitemap, prerender list and websiteData.json name the same routes', () => {
-  expect([...routes].sort()).toEqual([...dataRoutes].sort());
-  expect(sitemap.map(normalize).sort()).toEqual([...dataRoutes].sort());
+test('sitemap and websiteData.json name the same routes', () => {
+  expect(sitemap.map(normalize).sort()).toEqual([...routes].sort());
 });
 
 test('every project is listed under a tab of its page', () => {

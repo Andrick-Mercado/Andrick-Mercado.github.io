@@ -61,16 +61,6 @@ function whenIdle(callback) {
     }
 }
 
-/**
- * react-snap drives the real app through Puppeteer and saves whatever DOM it finds. Its
- * user agent is the only reliable signal that we are being prerendered, and we use it to
- * keep deferred iframes out of the snapshot - a half-initialised third-party embed baked
- * into the static HTML is worse than no embed at all.
- */
-export function isPrerender() {
-    return typeof navigator !== 'undefined' && navigator.userAgent.indexOf('ReactSnap') >= 0;
-}
-
 function register(observer, element, start) {
     const handle = nextHandle++;
     observers.set(handle, observer);

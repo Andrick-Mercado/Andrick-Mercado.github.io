@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <!-- The same text and number formatting as the app in the browser. -->
+        <InvariantGlobalization>true</InvariantGlobalization>
+        <!-- The published site already has all files; only HTML is added to it. -->
+        <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
+    </PropertyGroup>
+
+    <!-- The app's router and pages. Compiled here instead of referenced, because a reference to the app builds a
+         WebAssembly runtime as well. -->
+    <PropertyGroup>
+        <RootNamespace>PersonalPortfolio.Blazor</RootNamespace>
+        <AppFolder>..\PersonalPortfolio.Blazor\</AppFolder>
+    </PropertyGroup>
+    <ItemGroup>
+        <Content Include="$(AppFolder)*.razor" Link="%(Filename)%(Extension)" />
+        <Content Include="$(AppFolder)Pages\**\*.razor" LinkBase="Pages" />
+        <Compile Include="$(AppFolder)Pages\**\*.cs" LinkBase="Pages" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.16" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\PersonalPortfolio.Library\PersonalPortfolio.Library.csproj" />
+    </ItemGroup>
+
+</Project>

@@ -1,4 +1,4 @@
-// HeadOutlet appends to <head> without knowing about the tags react-snap baked into the page, so
+// HeadOutlet appends to <head> without knowing about the tags that prerendering put into the page, so
 // after boot each one exists twice. The app's own copy is always the later one: keep that.
 export function removePrerenderedTags() {
     const latest = new Map();

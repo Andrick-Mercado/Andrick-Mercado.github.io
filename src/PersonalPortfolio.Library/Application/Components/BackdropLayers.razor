@@ -1,7 +1,6 @@
 @implements IDisposable
 @inject ConsoleState State
 @inject IBrowserViewportService Viewport
-@inject IJSRuntime Js
 
 <div class="backdrop" aria-hidden="true">
     @foreach (var (id, layer) in _layers)
@@ -34,8 +33,7 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender is false) return;
-        _playsClips = await Viewport.IsMediaQueryMatchAsync("(prefers-reduced-motion: no-preference)")
-                      && await Js.IsPrerenderAsync() is false;
+        _playsClips = await Viewport.IsMediaQueryMatchAsync("(prefers-reduced-motion: no-preference)");
     }
 
     private void Show()

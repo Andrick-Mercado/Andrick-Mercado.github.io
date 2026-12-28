@@ -45,6 +45,9 @@ jobs:
       - name: Publish
         run: dotnet publish src/PersonalPortfolio.Blazor/PersonalPortfolio.Blazor.csproj -c Release -o prerender/output --nologo --no-restore
 
+      - name: Prerender the pages
+        run: dotnet run --project src/PersonalPortfolio.Prerender -c Release -- prerender/output/wwwroot
+
       - name: Upload publish artifact
         uses: actions/upload-artifact@v7
         with:
@@ -72,13 +75,6 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: tests/e2e/package-lock.json
-
-      - name: Prerender Blazor client
-        working-directory: prerender
-        env:
-          # Chrome stable, preinstalled on GitHub's Ubuntu runners.
-          PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
-        run: npx --yes react-snap@1.23.0
 
       - name: Install test dependencies
         working-directory: tests/e2e

@@ -51,12 +51,6 @@ public partial class DeferredEmbed : IAsyncDisposable
         if (_module is null || _isMounted || _isObserving)
             return;
 
-        // react-snap runs the real app in Puppeteer and saves the resulting DOM. Auto-mounting
-        // here would bake a third-party iframe into the static snapshot, so during prerender
-        // the placeholder is all that gets captured and the live app takes over from there.
-        if (await _module.InvokeAsync<bool>("isPrerender"))
-            return;
-
         _isObserving = true;
         _observerHandle = await _module.InvokeAsync<int>("observeOnce", _container, _selfReference);
     }

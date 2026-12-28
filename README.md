@@ -1,6 +1,6 @@
 # Personal Portfolio
 
-A personal portfolio and interactive resume website built with .NET 10 Blazor WebAssembly, MudBlazor, and a react-snap prerendering step, deployed automatically to GitHub Pages.
+A personal portfolio and interactive resume website built with .NET 10 Blazor WebAssembly, and MudBlazor, prerendered to static HTML and deployed automatically to GitHub Pages.
 
 [![CI](https://github.com/Andrick-Mercado/Andrick-Mercado.github.io/actions/workflows/ci.yml/badge.svg)](https://github.com/Andrick-Mercado/Andrick-Mercado.github.io/actions/workflows/ci.yml)
 [![Deploy](https://github.com/Andrick-Mercado/Andrick-Mercado.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/Andrick-Mercado/Andrick-Mercado.github.io/actions/workflows/deploy.yml)
@@ -20,7 +20,7 @@ Because the repository is named `Andrick-Mercado.github.io`, GitHub Pages serves
 
 * **.NET 10 Blazor WebAssembly.** A client-side single-page application running entirely in the browser via WebAssembly, with no server-side runtime to host or pay for.
 * **Console interface.** Every project and job is a tile; the selected one fills the screen with its picture or clip. Works with mouse, touch and arrow keys, from desktop down to mobile. Built from MudBlazor components and theme settings, with one small stylesheet for what those do not cover.
-* **Static prerendering with react-snap.** Published output is crawled and prerendered by [react-snap](https://github.com/stereobooster/react-snap) so visitors and crawlers get meaningful HTML before the WASM payload finishes downloading.
+* **Static prerendering in .NET.** After publishing, a small console app renders every page to HTML with Blazor's own [`HtmlRenderer`](https://learn.microsoft.com/aspnet/core/blazor/components/render-components-outside-of-aspnetcore), so visitors and crawlers get meaningful HTML before the WASM payload finishes downloading.
 * **Data-driven content.** Resume and portfolio content lives in `wwwroot/database/websiteData.json`, loaded through a repository/service layer, so updating the site is mostly a matter of editing data rather than markup.
 * **Layered class library.** Domain, application, and infrastructure concerns are separated into `PersonalPortfolio.Library` and wired up with a single dependency-injection extension method.
 * **Zero-touch deployment.** Every push to `main` builds, prerenders, tests, and publishes the site through GitHub Actions.
@@ -32,7 +32,7 @@ Because the repository is named `Andrick-Mercado.github.io`, GitHub Pages serves
 | Framework | .NET 10 / Blazor WebAssembly |
 | Language | C# 14 |
 | UI components | MudBlazor 9.17.0 |
-| Prerendering | react-snap via `npx` (Puppeteer + Chrome stable) |
+| Prerendering | Blazor `HtmlRenderer` in a console app |
 | CI/CD | GitHub Actions |
 | Hosting | GitHub Pages |
 
@@ -48,8 +48,6 @@ Andrick-Mercado.github.io/
 │   └── workflows/
 │       ├── ci.yml                    # Pull request CI (build + UI tests)
 │       └── deploy.yml                # Deploy on push to main
-├── prerender/
-│   └── package.json               # react-snap configuration
 ├── tools/
 │   └── media/                     # Images and media assets used by the site
 └── src/
@@ -61,6 +59,7 @@ Andrick-Mercado.github.io/
     │   │   └── database/
     │   │       └── websiteData.json
     │   └── PersonalPortfolio.Blazor.csproj
+    ├── PersonalPortfolio.Prerender/ # Writes each page as HTML after publishing
     └── PersonalPortfolio.Library/ # Shared Razor class library
         ├── Application/
         ├── Domain/
@@ -85,8 +84,7 @@ On touch devices the app does not boot when a page loads, because that blocks a 
 
 * [.NET 10 SDK](https://dotnet.microsoft.com/download) (10.0.x)
 * The `wasm-tools` workload, required for release builds and AOT-related tooling
-* [Node.js](https://nodejs.org/) and npm, only if you want to run the prerender step locally
-* A recent Chrome or Chromium install, only if you want to run the prerender step locally
+* [Node.js](https://nodejs.org/) and npm, only for the end-to-end tests and the media tools
 
 Install the WebAssembly workload once per machine:
 
@@ -115,18 +113,13 @@ Static output lands in `prerender/output/wwwroot`. This is the exact command CI 
 
 ### Run the prerender step locally
 
-After publishing to `prerender/output`, run react-snap from the `prerender` directory:
+After publishing to `prerender/output`, write the pages into it:
 
 ```bash
-cd prerender
-npx react-snap
+dotnet run --project src/PersonalPortfolio.Prerender -c Release -- prerender/output/wwwroot
 ```
 
-If Puppeteer picks a bundled Chromium that is too old for the Blazor runtime, point it at a local Chrome install:
-
-```bash
-PUPPETEER_EXECUTABLE_PATH="/path/to/chrome" npx react-snap
-```
+It takes a few seconds and needs no browser. To run it again, publish again first.
 
 ## Updating site content
 
@@ -136,7 +129,7 @@ Most content changes do not require touching Razor markup:
 2. Add or replace any accompanying images under `tools/media/` and the app's `wwwroot` assets.
 3. Run the site locally to confirm the new content renders correctly.
 4. A project appears under the tab named by its `group`, which has to be one of the page's `groups`. Jobs and degrees show their `tileLabel` on the tile. An `imageUrl` becomes the tile and the backdrop.
-5. If you added or removed a page (`otherPages` endpoint) or a card with a `slug`, update the route lists in `src/PersonalPortfolio.Blazor/wwwroot/sitemap.xml` and the `reactSnap.include` array in `prerender/package.json` so crawlers and the prerender step see the new routes.
+5. If you added or removed a page (`otherPages` endpoint) or a card with a `slug`, update `src/PersonalPortfolio.Blazor/wwwroot/sitemap.xml` so crawlers see the new routes. Prerendering finds them by itself.
 6. New project images need a phone-sized copy (`npm run small-images` in `tools/media`), and each new `slug` needs a social card (`npm run og` in `tools/seo`).
 7. Run the end-to-end suite (below), then commit and push to `main`; the deployment workflow handles the rest.
 
@@ -167,8 +160,9 @@ Runs on every pull request targeting `main`:
 3. Cache and restore NuGet packages.
 4. Restore workloads with `dotnet workload restore`.
 5. Publish the Blazor project in Release configuration.
+6. Prerender every page into the published site.
 
-A second job then prerenders that build with `react-snap` and runs the UI tests in `tests/e2e` against it. If a test fails, its screenshots are attached to the run as `ui-test-results`. If they all pass, the tested site is uploaded as `prerendered-site`. Nothing is deployed from a pull request.
+A second job then runs the UI tests in `tests/e2e` against it. If a test fails, its screenshots are attached to the run as `ui-test-results`. If they all pass, the tested site is uploaded as `prerendered-site`. Nothing is deployed from a pull request.
 
 ### Deploy (`.github/workflows/deploy.yml`)
 Runs on every push to `main` that changes more than Markdown files. It can also be started by hand with **Run workflow** on the Actions page:
@@ -190,7 +184,7 @@ The default `<base href="/">` is correct for this user site served from the root
 ## Troubleshooting
 
 * **Blank page after deploy, 404s on `_framework` files.** The `.nojekyll` file is missing from the published output, or Pages is pointed at the wrong branch.
-* **Prerender step hangs or crashes.** Usually a Chrome/Puppeteer mismatch. Set `PUPPETEER_EXECUTABLE_PATH` to a modern Chrome binary.
+* **Prerender step fails.** The message names the cause: a component that calls JavaScript before `OnAfterRenderAsync`, a service that is not registered in `PrerenderServices.cs`, or a site that was already prerendered (publish it again).
 * **Assets resolve to the wrong path.** Check that `<base href>` matches how the site is served, root for a user site, `/<repo>/` for a project site.
 * **`wasm-tools` workload errors on publish.** Run `dotnet workload restore` and confirm the installed SDK is 10.0.x with `dotnet --info`.
 
