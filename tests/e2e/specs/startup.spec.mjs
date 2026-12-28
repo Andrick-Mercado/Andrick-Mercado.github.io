@@ -17,6 +17,30 @@ test('desktop starts the app by itself', async ({ page, visit, isMobile }) => {
   await expect.poll(() => isBooted(page)).toBe(true);
 });
 
+test.describe('when the app cannot start', () => {
+  const card = projectsPage.cards.filter((one) => one.group === projectsPage.groups[0]).at(-1);
+  const failures = {
+    'without WebAssembly': (page) => page.addInitScript(() => { delete window.WebAssembly; }),
+    'when a download fails': (page) => page.route('**/_framework/dotnet.native*.wasm', (route) => route.abort()),
+    'when the start script is missing': (page) => page.route('**/_framework/blazor.webassembly*.js', (route) => route.abort()),
+  };
+
+  for (const [name, breakApp] of Object.entries(failures)) {
+    test(`${name}, tiles and tabs lead to their text`, async ({ page, visit, isMobile }) => {
+      await breakApp(page);
+      await visit(projectsRoute);
+      await (isMobile ? tile(page, card.title).tap() : tile(page, card.title).click());
+      const heading = page.locator('.panel__title', { hasText: card.title });
+      await expect(heading).toBeInViewport();
+      await expect(page.locator('html')).not.toHaveClass(/app-pending/);
+
+      await visit(`${projectsRoute}#${projectsPage.groups[1].toLowerCase()}`);
+      await page.reload();
+      await expect(page.locator(`.tiles[aria-label="${projectsPage.groups[1]}"]`)).toBeInViewport();
+    });
+  }
+});
+
 test.describe('on a touch device', () => {
   test.beforeEach(({ isMobile }) => test.skip(!isMobile));
 
@@ -35,6 +59,16 @@ test.describe('on a touch device', () => {
     expect(all, 'nothing was left to download').toEqual(early);
     expect(await page.evaluate(() => scrollY), 'keeps its place').toBe(200);
     expect(problems).toEqual([]);
+  });
+
+  test('a phone on its side keeps its place when the app starts', async ({ page, visit }) => {
+    await page.setViewportSize({ width: 667, height: 340 });
+    await visit('/card/experience/');
+    await settle(page);
+    await page.evaluate(() => window.scrollTo(0, 150));
+    await expect.poll(() => isBooted(page)).toBe(true);
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => scrollY)).toBe(150);
   });
 
   test('a tile pressed first starts the app and is opened', async ({ page, visit }) => {

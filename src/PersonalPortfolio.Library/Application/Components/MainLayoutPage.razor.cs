@@ -1,7 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
-using MudBlazor;
 using PersonalPortfolio.Library.Infrastructure;
 
 namespace PersonalPortfolio.Library.Application.Components;
@@ -21,7 +20,6 @@ public partial class MainLayoutPage : IDisposable
     [Inject] private IWebsiteRepo WebsiteRepo { get; set; } = default!;
     [Inject] private IJSRuntime JsRuntime { get; set; } = default!;
     [Inject] private NavigationManager Navigation { get; set; } = default!;
-    [Inject] private IScrollManager Scroll { get; set; } = default!;
     [Inject] private ConsoleState State { get; set; } = default!;
 
     protected override async Task OnInitializedAsync()
@@ -49,7 +47,7 @@ public partial class MainLayoutPage : IDisposable
         if (State.IsBrowsing && _shownTab != State.Tab)
         {
             _shownTab = State.Tab;
-            await Scroll.ScrollIntoViewAsync(".tabs [aria-current]", ScrollBehavior.Auto);
+            await JsRuntime.InvokeVoidAsync("showCurrentTab");
         }
 
         if (firstRender && await JsRuntime.IsPrerenderAsync() is false)

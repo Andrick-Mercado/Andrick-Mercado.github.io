@@ -71,6 +71,7 @@ PortfolioV2/
 - Tiles need the app. A tile pressed before it has booted changes the address, which starts the app; the app then opens what the address names. `tests/e2e/specs/startup.spec.mjs` covers it.
 - Blazor raises no `LocationChanged` when only the `#` part of the address changes, so tiles and tabs also call `Open` themselves (`ConsoleStage.razor`).
 - A component that has to do something before the visitor scrolls or taps will not run in time on phones. Add its page to `canWait()`.
+- When the app cannot start (no WebAssembly, or a failed download), `browseWithoutApp()` in `index.html` lists every panel with the styles of the `<noscript id="without-app">` block, and tiles scroll to their panel.
 
 ## Build / run notes
 

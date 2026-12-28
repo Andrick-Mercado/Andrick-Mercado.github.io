@@ -180,6 +180,30 @@ test('every panel fits the screen or scrolls', async ({ page, open }) => {
   }
 });
 
+test('on a low screen the page scrolls instead of the panel', async ({ page, open }) => {
+  await page.setViewportSize({ width: 667, height: 340 });
+  await open(`/card/${careerPages[0].endpoint}`);
+  const panels = await page.locator('.panels').evaluate((element) => [element.scrollHeight, element.clientHeight]);
+  expect(panels[0], 'nothing is cut off').toBe(panels[1]);
+  const link = page.locator('.panel:visible a').last();
+  await link.scrollIntoViewIfNeeded();
+  await expect(link).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(667);
+});
+
+test.describe('with high contrast colors', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce', forcedColors: 'active' } });
+
+  test('the open tile and tab are marked', async ({ page, open }) => {
+    await open('/');
+    for (const marked of ['.tile[aria-current]', '.tabs [aria-current]']) {
+      await expect(page.locator(marked)).toHaveCSS('border-top-width', '3px');
+    }
+    await expect(page.locator('.backdrop')).toBeHidden();
+  });
+});
+
 test('resume opens in a new tab', async ({ page, open, external }) => {
   await open('/');
   expect(external).toEqual([]);

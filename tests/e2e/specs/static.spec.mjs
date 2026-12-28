@@ -37,6 +37,13 @@ test('robots.txt points at the sitemap', async ({ request }) => {
   expect(robots).toMatch(/^Sitemap:\s*https:\/\/andrick-mercado\.dev\/sitemap\.xml\s*$/mi);
 });
 
+test('phones get an icon for the home screen', async ({ page, request }) => {
+  await page.goto('/');
+  const icon = await request.get(`/${await page.locator('link[rel="apple-touch-icon"]').getAttribute('href')}`);
+  expect(icon.status()).toBe(200);
+  expect(icon.headers()['content-type']).toBe('image/png');
+});
+
 test('titles and descriptions are unique', async ({ page }) => {
   const heads = [];
   for (const route of routes) {

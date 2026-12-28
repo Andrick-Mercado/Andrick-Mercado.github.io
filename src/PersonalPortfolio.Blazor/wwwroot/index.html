@@ -13,6 +13,7 @@
     <meta name="author" content="Andrick Mercado"/>
     <meta name="theme-color" content="#070908"/>
     <link rel="icon" type="image/x-icon" href="favicon.ico"/>
+    <link rel="apple-touch-icon" href="images/apple-touch-icon.png"/>
 
     <!-- Filled in at build time with the hashed names of the framework's scripts. -->
     <script type="importmap"></script>
@@ -22,13 +23,15 @@
     <link href="fonts/fonts.css" rel="stylesheet"/>
     <link href="_content/MudBlazor/MudBlazor.min.css" rel="stylesheet"/>
     <link href="css/console.css" rel="stylesheet"/>
-    <!-- Browsing needs the app. Without it every panel is listed below the other. -->
-    <noscript>
+    <!-- Browsing needs the app. Without it every panel is listed below the other. The script at the end of
+         the body applies the same styles when the app cannot start. -->
+    <noscript id="without-app">
         <style>
             .stage [hidden] { display: flex !important; }
             .stage .panel[hidden] { display: block !important; margin-top: 64px; }
             html .console, .stage { height: auto; }
             .panels { max-height: none; }
+            .hints { display: none !important; }
         </style>
     </noscript>
 
@@ -210,6 +213,13 @@
             target.tabIndex = -1;
             target.focus({ preventScroll: true });
         };
+        // Scrolls the row of tabs sideways only: on low screens the page itself may be scrolled down.
+        window.showCurrentTab = function () {
+            var tab = document.querySelector('.tabs [aria-current]');
+            if (!tab) return;
+            var row = tab.parentElement;
+            row.scrollLeft += tab.getBoundingClientRect().left - row.getBoundingClientRect().left - 8;
+        };
         document.addEventListener('click', function (event) {
             if (!event.target.closest || !event.target.closest('.skip-link')) return;
             event.preventDefault();
@@ -288,7 +298,36 @@
             function start() {
                 if (started) return;
                 started = true;
-                Blazor.start();
+                // Starting fails without WebAssembly (iPhone Lockdown Mode, old browsers) or when a download breaks
+                // off. The promise of Blazor.start() then stays pending; only this event tells.
+                window.addEventListener('unhandledrejection', function (event) {
+                    if (/Failed to start platform/.test(event.reason)) browseWithoutApp();
+                });
+                if (window.Blazor) Blazor.start();
+                else browseWithoutApp();
+            }
+
+            // Lists every panel, as without JavaScript, and lets tiles and tabs scroll to what they name.
+            function browseWithoutApp() {
+                if (snapshot.parentNode !== app) return;
+                observer.disconnect();
+                document.removeEventListener('click', onEarlyClick, true);
+                document.documentElement.classList.remove('app-pending');
+                document.head.insertAdjacentHTML('beforeend', document.getElementById('without-app').textContent);
+                window.addEventListener('hashchange', showNamed);
+                showNamed();
+            }
+
+            function showNamed() {
+                if (!location.hash) return;
+                var links = Array.prototype.slice.call(app.querySelectorAll('.tile'));
+                // Tiles and panels are in the same order.
+                var index = links.findIndex(function (tile) { return tile.hash === location.hash; });
+                var tab = app.querySelector('.tabs a[href$="' + CSS.escape(location.hash) + '"]');
+                var target = index >= 0
+                    ? app.querySelectorAll('.panel')[index]
+                    : tab && app.querySelector('.tiles[aria-label="' + CSS.escape(tab.textContent.trim()) + '"]');
+                if (target) target.scrollIntoView();
             }
 
             // True when the static page can stand in for the app until the visitor does something.
