@@ -394,6 +394,50 @@
     }
 }
 
+/* Phones on their side, and pages zoomed in a lot: too low for a panel of its own, so the page scrolls. */
+@media (max-height: 500px) {
+    .console--browsing,
+    .stage {
+        height: auto;
+    }
+
+    .console--browsing {
+        min-height: 100vh;
+        min-height: 100dvh;
+    }
+
+    .panels {
+        align-self: start;
+        max-height: none;
+        overflow: visible;
+    }
+
+    .hints {
+        display: none !important;
+    }
+}
+
+/* Windows high contrast drops shadows and backgrounds, which mark what is open. */
+@media (forced-colors: active) {
+    .backdrop,
+    .backdrop-shade {
+        display: none;
+    }
+
+    .tiles .tile[aria-current],
+    .tabs .mud-button-root[aria-current] {
+        border: 3px solid Highlight;
+    }
+
+    .console .pill {
+        border: 1px solid ButtonText;
+    }
+
+    .console :focus-visible {
+        outline-color: CanvasText;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .backdrop > * {
         animation: none;
