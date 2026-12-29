@@ -252,6 +252,8 @@ test.describe('backdrop', () => {
 test('stills of clips far down the page wait', async ({ page, visit }) => {
   const stills = (card) => card.blogSections.filter((section) => section.posterUrl).length;
   const card = caseStudies.toSorted((a, b) => stills(b) - stills(a))[0];
+  // Chrome loads what is up to 2500px away, or 1250px on a fast connection. On a narrow page the last clip is further down.
+  await page.setViewportSize({ width: 360, height: 600 });
   const requested = new Set();
   page.on('request', (request) => /-poster(-640)?\.webp$/.test(request.url()) && requested.add(request.url()));
   await visit(`${projectsRoute}/${card.slug}`, { waitUntil: 'load' });
