@@ -23,9 +23,8 @@
     <link href="fonts/fonts.css" rel="stylesheet"/>
     <link href="_content/MudBlazor/MudBlazor.min.css" rel="stylesheet"/>
     <link href="css/console.css" rel="stylesheet"/>
-    <!-- Browsing needs the app. Without it every panel is listed below the other. The script at the end of
-         the body applies the same styles when the app cannot start. -->
-    <noscript id="without-app">
+    <!-- Browsing needs a script. Without any, every panel is listed below the other. -->
+    <noscript>
         <style>
             .stage [hidden] { display: flex !important; }
             .stage .panel[hidden] { display: block !important; margin-top: 64px; }
@@ -86,7 +85,7 @@
          runtime has booted, so fetch it in parallel with the framework download instead. -->
     <link rel="preload" href="database/websiteData.json" as="fetch" crossorigin="anonymous"/>
     <style>
-        /* Shown when a button is pressed before the app has loaded; see the script at the end of the body. */
+        /* Shown when a button is pressed that only the app can handle; see the script at the end of the body. */
         html.app-pending {
             cursor: progress;
         }
@@ -244,11 +243,22 @@
 <body>
     <div id="app">Loading...</div>
     <script>
-        // A page is prerendered once, with its first tile open. The part of the address after '#' never reaches the
-        // server, so this opens the tile or tab it names, as ConsoleStage.razor does once the app runs. It has to
-        // stay right behind the page's HTML, to run before the browser shows the page.
+        // Browsing without the app. Starting it blocks a phone for seconds, so until it has taken over, this opens tiles
+        // and tabs, by the address as ConsoleStage.razor does. A page is prerendered once, with its first tile open, and
+        // the part of the address after '#' never reaches the server: this has to stay right behind the page's HTML, to
+        // open what the address names before the browser shows the page.
         (function () {
             var app = document.getElementById('app');
+            var snapshot = app.firstChild;
+            var firstTile = app.querySelector('.tile[aria-current]');
+            // Elsewhere the app starts right away, and brings the clip and the time itself.
+            var isTouch = window.matchMedia('(pointer: coarse)').matches;
+            var clipTimer;
+
+            // The app's first render replaces the page.
+            function isStatic() {
+                return snapshot.parentNode === app;
+            }
 
             function all(selector) {
                 return Array.prototype.slice.call(app.querySelectorAll(selector));
@@ -257,10 +267,10 @@
             /** The tile that the address names, or the first one of the tab that it names. */
             window.findNamedTile = function () {
                 var id = location.hash.slice(1);
-                if (!id) return undefined;
-                var tab = all('.tabs a').find(function (link) { return link.hash === '#' + id; });
+                var tab = id && all('.tabs a').find(function (link) { return link.hash === '#' + id; });
                 var row = tab && all('.tiles').find(function (tiles) { return isRowOf(tiles, tab); });
-                return row ? row.querySelector('.tile') : all('.tile').find(function (tile) { return tile.dataset.id === id; });
+                return row ? row.querySelector('.tile')
+                    : all('.tile').find(function (tile) { return tile.dataset.id === id; });
             };
 
             function isRowOf(row, tab) {
@@ -272,8 +282,8 @@
                 else element.removeAttribute('aria-current');
             }
 
-            function openNamed() {
-                var tile = window.findNamedTile();
+            function openNamed(isFirst) {
+                var tile = window.findNamedTile() || firstTile;
                 var previous = app.querySelector('.tile[aria-current]');
                 if (!tile || tile === previous) return;
 
@@ -288,31 +298,91 @@
                 });
                 // Only the open tile leads to its case study.
                 var caseStudy = panels[all('.tile').indexOf(tile)].querySelector('a[href$="/' + tile.dataset.id + '/"]');
-                if (previous) previous.href = location.pathname + '#' + previous.dataset.id;
+                previous.href = location.pathname + '#' + previous.dataset.id;
                 if (caseStudy) tile.href = caseStudy.href;
 
-                showBackdrop(tile.dataset);
+                showBackdrop(tile.dataset, isFirst);
                 // The tile before the open one stays in view.
                 row.scrollLeft = tile.previousElementSibling ? tile.previousElementSibling.offsetLeft - row.firstElementChild.offsetLeft : 0;
+                app.querySelector('.panels').scrollTop = 0;
                 window.showCurrentTab();
             }
 
-            function showBackdrop(data) {
-                var picture = app.querySelector('.backdrop img');
-                if (!picture || !data.backdrop) return;
+            // As BackdropLayers.razor does: the new picture fades in on top of the old one, and a clip follows.
+            function showBackdrop(data, isFirst) {
+                var backdrop = app.querySelector('.backdrop');
+                clearTimeout(clipTimer);
+                all('.backdrop video').forEach(function (video) { video.remove(); });
+
+                var old = all('.backdrop img');
+                var latest = old[old.length - 1];
                 var fit = data.backdropClass ? 'object-contain' : 'object-cover';
-                picture.className = 'mud-image ' + fit + ' object-center ' + (data.backdropClass || '') + ' is-on is-first';
-                if (data.backdropSrcset) {
-                    picture.sizes = '100vw';
-                    picture.srcset = data.backdropSrcset;
-                } else {
-                    picture.removeAttribute('srcset');
-                    picture.removeAttribute('sizes');
+                var name = 'mud-image ' + fit + ' object-center ' + (data.backdropClass || '') + ' is-on';
+                if (data.backdrop && latest && (latest.getAttribute('src') !== data.backdrop || latest.className.indexOf(name) !== 0)) {
+                    // On arrival there is nothing to fade from.
+                    var picture = isFirst ? latest : new Image();
+                    picture.alt = '';
+                    picture.className = isFirst ? name + ' is-first' : name;
+                    if (data.backdropSrcset) {
+                        picture.sizes = '100vw';
+                        picture.srcset = data.backdropSrcset;
+                    } else {
+                        picture.removeAttribute('srcset');
+                        picture.removeAttribute('sizes');
+                    }
+                    picture.setAttribute('src', data.backdrop);
+                    if (!isFirst) {
+                        backdrop.appendChild(picture);
+                        setTimeout(function () { old.forEach(function (image) { image.remove(); }); }, 650);
+                    }
                 }
-                picture.setAttribute('src', data.backdrop);
+
+                if (!isTouch || !data.backdropVideo || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+                clipTimer = setTimeout(function () {
+                    if (!isStatic()) return;
+                    var video = document.createElement('video');
+                    video.muted = video.autoplay = video.loop = video.playsInline = true;
+                    video.src = data.backdropVideo;
+                    backdrop.appendChild(video);
+                }, 1600);
             }
 
-            openNamed();
+            function step(items, current, by) {
+                return items[(items.indexOf(current) + by + items.length) % items.length];
+            }
+
+            function onKey(event) {
+                if (!isStatic() || event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return;
+                var tile = app.querySelector('.tile[aria-current]');
+                var by = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[event.key];
+                if (tile && by) {
+                    event.preventDefault();
+                    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+                        step(all('.tabs a'), app.querySelector('.tabs [aria-current]'), by).click();
+                        return;
+                    }
+                    var next = step(all('.tiles:not([hidden]) .tile'), tile, by);
+                    history.replaceState(history.state, '', location.pathname + '#' + next.dataset.id);
+                    next.focus({ preventScroll: true });
+                    window.hasStepped = true;
+                    openNamed();
+                } else if (event.key === 'Escape') {
+                    var back = app.querySelector('.case__back');
+                    if (back) back.click();
+                }
+            }
+
+            function showTime() {
+                var clock = app.querySelector('.console__clock');
+                if (!clock || !isStatic()) return;
+                clock.textContent = window.sanDiegoTime();
+                setTimeout(showTime, 15000);
+            }
+
+            openNamed(true);
+            if (isTouch) showTime();
+            window.addEventListener('hashchange', function () { if (isStatic()) openNamed(); });
+            document.addEventListener('keydown', onKey);
         })();
     </script>
 
@@ -325,10 +395,10 @@
     <script defer src="_framework/blazor.webassembly#[.{fingerprint}].js" autostart="false"></script>
     <script>
         // The page is already on screen as static HTML while the WebAssembly app downloads. This script
-        // starts the app, and keeps the wait from swallowing input: links to other pages work natively, and a tile or
-        // button pressed too early takes effect once the app has taken over.
+        // starts the app, and keeps the wait from swallowing input: links work natively, the script above opens tiles
+        // and tabs, and a button pressed too early takes effect once the app has taken over.
         // Booting blocks the main thread for seconds on a phone. The static page looks the same as the running
-        // one, so touch devices download the app up front but boot it only when the visitor does something.
+        // one, so touch devices download the app up front but boot it only for what the static page cannot do.
         (function () {
             var app = document.getElementById('app');
             var controls = 'button, .mud-clickable, [role="button"]';
@@ -356,6 +426,14 @@
             function takeOver() {
                 document.removeEventListener('click', onEarlyClick, true);
                 document.documentElement.classList.remove('app-pending');
+                // The app reads the address early in its start, and misses a tile that was pressed after that.
+                var named = window.findNamedTile();
+                if (named && !named.hasAttribute('aria-current')) named.click();
+                // The tile that the arrow keys had moved to went away with the static page.
+                if (window.hasStepped && document.activeElement === document.body) {
+                    var tile = named || app.querySelector('.tile[aria-current]');
+                    if (tile) tile.focus({ preventScroll: true });
+                }
                 if (!pending) return;
                 var matches = Array.prototype.filter.call(app.querySelectorAll(controls), function (element) {
                     return describe(element) === pending.label;
@@ -386,39 +464,25 @@
                 // Starting fails without WebAssembly (iPhone Lockdown Mode, old browsers) or when a download breaks
                 // off. The promise of Blazor.start() then stays pending; only this event tells.
                 window.addEventListener('unhandledrejection', function (event) {
-                    if (/Failed to start platform/.test(event.reason)) browseWithoutApp();
+                    if (/Failed to start platform/.test(event.reason)) stayStatic();
                 });
                 if (window.Blazor) Blazor.start();
-                else browseWithoutApp();
+                else stayStatic();
             }
 
-            // Lists every panel, as without JavaScript, and lets tiles and tabs scroll to what they name.
-            function browseWithoutApp() {
+            // Tiles, tabs and links keep working; buttons will not.
+            function stayStatic() {
                 if (snapshot.parentNode !== app) return;
                 observer.disconnect();
                 document.removeEventListener('click', onEarlyClick, true);
                 document.documentElement.classList.remove('app-pending');
-                document.head.insertAdjacentHTML('beforeend', document.getElementById('without-app').textContent);
-                window.addEventListener('hashchange', showNamed);
-                showNamed();
-            }
-
-            function showNamed() {
-                var tile = window.findNamedTile();
-                if (!tile) return;
-                var isTab = tile.dataset.id !== location.hash.slice(1);
-                // Tiles and panels are in the same order.
-                var index = Array.prototype.indexOf.call(app.querySelectorAll('.tile'), tile);
-                var target = isTab ? tile.closest('.tiles') : app.querySelectorAll('.panel')[index];
-                target.scrollIntoView();
             }
 
             // True when the static page can stand in for the app until the visitor does something.
             function canWait() {
                 return window.matchMedia('(pointer: coarse)').matches
-                    && !location.hash // Someone who follows or reloads such an address is browsing tiles, which needs the app.
                     && app.firstElementChild // Not the bare "Loading..." shell.
-                    && !Array.prototype.some.call(app.querySelectorAll('video'), isOnScreen);
+                    && !Array.prototype.some.call(app.querySelectorAll('main video'), isOnScreen);
             }
 
             // Clips on screen play by themselves; the 25% matches autoplayInView in media.js.
@@ -428,18 +492,18 @@
             }
 
             function startOnEngagement() {
-                var events = ['scroll', 'keydown', 'click', 'hashchange'];
+                // Browsing tiles needs the app only for what a keyboard does; reading a case study plays its clips.
+                var isBrowsing = app.querySelector('.stage');
+                var events = isBrowsing ? ['keydown'] : ['scroll', 'keydown', 'click'];
                 function onEngaged(event) {
                     // The browser follows links by itself, and booting would only hold up the next page.
                     if (event.target.closest && event.target.closest('a[href]')) return;
                     events.forEach(function (name) { window.removeEventListener(name, onEngaged); });
-                    // A tile was pressed, which only the app can open.
-                    if (event.type === 'hashchange') document.documentElement.classList.add('app-pending');
                     start();
                 }
                 events.forEach(function (name) { window.addEventListener(name, onEngaged, { passive: true }); });
                 // The page can already be scrolled, by a restored position.
-                if (window.scrollY > 0) start();
+                if (!isBrowsing && window.scrollY > 0) start();
             }
 
             // Fills the browser cache, so that a later start only has to boot. The published dotnet.js lists the

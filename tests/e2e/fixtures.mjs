@@ -61,6 +61,7 @@ export async function booted(page) {
   await page.waitForLoadState('load');
   await page.waitForFunction(() => {
     window.dispatchEvent(new Event('scroll'));
+    window.dispatchEvent(new Event('keydown'));
     return !window.__prerendered?.isConnected;
   }, undefined, { timeout: 30_000, polling: 100 });
   await page.waitForFunction(() => {

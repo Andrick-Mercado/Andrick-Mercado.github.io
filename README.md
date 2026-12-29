@@ -77,7 +77,7 @@ Andrick-Mercado.github.io/
 
 The console has four parts. `ConsoleContent` turns `websiteData.json` into tabs, tiles and panels; `ConsoleStage.razor` shows them and handles the arrow keys; `BackdropLayers.razor` fades between pictures and starts clips; `ConsoleState` is how a page tells the layout which tab is lit and what is behind the text. The open item is kept in the address (`/card/projects/#gravity`). Colors and type sizes are in `ThemeManager.cs`, the rest in `wwwroot/css/console.css`.
 
-On touch devices the app does not boot when a page loads, because that blocks a phone's main thread for seconds. The script at the end of `wwwroot/index.html` downloads the app in the background and boots it on the first scroll, key press or tap. Opening a tile needs the app, so the first tap on one waits for the boot, with a progress bar at the top. Pages the static HTML cannot stand in for (a video on the first screen, an address that names a tile or tab, a page that was not prerendered) boot right away, as every page does on a desktop.
+On touch devices the app does not boot when a page loads, because that blocks a phone's main thread for seconds. Two scripts in `wwwroot/index.html` stand in for it. The one right behind the page's HTML opens tiles and tabs, handles the arrow keys and plays clips until the app takes over. The one at the end downloads the app in the background and boots it when it is needed: on a key press while browsing tiles, on the first scroll, key press or tap on a case study. Pages the static HTML cannot stand in for (a video on the first screen, a page that was not prerendered) boot right away, as every page does on a desktop.
 
 ## Getting started
 
