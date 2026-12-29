@@ -74,8 +74,8 @@ jobs:
           cache-dependency-path: tests/e2e/package-lock.json
 
       - name: Prerender Blazor client
-        # react-snap, rewritten in Blood. Its output is deployed, so it is pinned to a commit.
-        uses: Andrick-Mercado/react-snap-blood@9495085ccf8b1aee6a5b7cfde41fda07d8c84afb
+        # react-snap, rewritten in Blood. An exact version, because its output is deployed. Dependabot updates it.
+        uses: Andrick-Mercado/react-snap-blood@v0.1.0
         with:
           working-directory: prerender
           # Chrome stable, preinstalled on GitHub's Ubuntu runners.
