@@ -5,7 +5,9 @@
 @inject IBrowserViewportService Viewport
 
 @* The address says which tile is open ('card/projects/#gravity'), so tiles are ordinary links and reloads and
-   the back button work. The other tiles and panels are rendered hidden: crawlers read the prerendered page. *@
+   the back button work. The other tiles and panels are rendered hidden: crawlers read the prerendered page, and
+   openNamed() in index.html opens the one that the address names before the app has started. It reads 'data-id' and
+   the backdrop from the tiles. *@
 <MudHotkey Key="JsKey.ArrowRight" OnHotkeyPressed="@(() => Step(1))"/>
 <MudHotkey Key="JsKey.ArrowLeft" OnHotkeyPressed="@(() => Step(-1))"/>
 
@@ -22,7 +24,8 @@
             @foreach (var item in row.Items)
             {
                 <MudButton @key="item.Id" @ref="_tiles[item.Id]" Ripple="false" Class="tile" Href="@GetTileUrl(item)" OnClick="@(() => PressAsync(item))"
-                           aria-label="@item.Label" aria-current="@(item == _item ? "true" : null)">
+                           aria-label="@item.Label" aria-current="@(item == _item ? "true" : null)" data-id="@item.Id"
+                           data-backdrop="@item.ImageUrl" data-backdrop-srcset="@ImageSources.GetSrcSet(item.ImageUrl)" data-backdrop-class="@item.BackdropClass">
                     @if (string.IsNullOrEmpty(item.TileLabel) && string.IsNullOrEmpty(item.ImageUrl) is false)
                     {
                         var srcSet = ImageSources.GetSrcSet(item.ImageUrl);

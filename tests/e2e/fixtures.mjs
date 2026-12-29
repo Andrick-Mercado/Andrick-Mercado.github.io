@@ -39,7 +39,7 @@ export const test = base.extend({
   /** Opens a route and leaves the start of the app to the page. */
   visit: async ({ page }, use) => {
     await page.addInitScript(rememberPrerendered);
-    await use((route) => page.goto(route));
+    await use((route, options) => page.goto(route, options));
   },
 
   /** Opens a route, starts the app and waits until the live app has replaced the prerendered markup. */

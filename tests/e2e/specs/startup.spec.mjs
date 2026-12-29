@@ -1,6 +1,6 @@
 // When the app starts. What works before it does is in behaviour.spec.mjs.
 import { test, expect, isBooted, booted, tab, tile } from '../fixtures.mjs';
-import { projectsPage } from '../site.mjs';
+import { pages, projectsPage } from '../site.mjs';
 
 const projectsRoute = `/card/${projectsPage.endpoint}/`;
 const project = projectsPage.cards.find((card) => card.slug);
@@ -15,6 +15,64 @@ test('desktop starts the app by itself', async ({ page, visit, isMobile }) => {
   test.skip(isMobile);
   await visit('/');
   await expect.poll(() => isBooted(page)).toBe(true);
+});
+
+test.describe('the static page opens what the address names', () => {
+  // As the running app shows it, so that nothing moves when the app takes over.
+  const readStage = (page) => page.evaluate(() => {
+    const visible = (selector) => [...document.querySelectorAll(selector)].filter((one) => one.checkVisibility());
+    const picture = document.querySelector('.backdrop img:last-of-type');
+    return {
+      tab: visible('.tabs [aria-current]').map((one) => one.textContent.trim()),
+      row: visible('.tiles').map((one) => [one.ariaLabel, one.scrollLeft]),
+      tiles: visible('.tile').map((one) => [one.ariaLabel, one.href, one.ariaCurrent]),
+      panels: visible('.panel__title').map((one) => one.textContent.trim()),
+      backdrop: ['src', 'srcset', 'sizes'].map((name) => picture.getAttribute(name)),
+      backdropClass: [...picture.classList].sort(),
+    };
+  });
+  const group = projectsPage.groups.at(-2);
+  const inGroup = projectsPage.cards.filter((card) => card.group === group);
+  const toId = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const idOf = (card) => card.slug || toId(card.tileLabel ?? card.title);
+  const career = pages.filter((one) => one !== projectsPage);
+  const lastJob = career[0].cards.at(-1);
+  const addresses = {
+    'a tab': [`${projectsRoute}#${toId(group)}`, inGroup[0].title],
+    'a project': [`${projectsRoute}#${idOf(inGroup.at(-1))}`, inGroup.at(-1).title],
+    'a case study on the home page': [`/#${project.slug}`, project.title],
+    'a job': [`/card/${career[1].endpoint}/#${idOf(lastJob)}`, lastJob.title],
+    'nothing that exists': [`${projectsRoute}#no-such-item`, projectsPage.cards.find((card) => card.group === projectsPage.groups[0]).title],
+  };
+
+  for (const [name, [address, title]] of Object.entries(addresses)) {
+    test(name, async ({ page, visit, problems }) => {
+      let letStart;
+      const held = new Promise((resolve) => { letStart = resolve; });
+      await page.route('**/_framework/blazor.webassembly*.js', async (route) => { await held; await route.continue(); });
+      await page.addInitScript(() => {
+        // The first frame that has a page in it.
+        const look = () => {
+          const panel = [...document.querySelectorAll('.panel')].find((one) => one.checkVisibility());
+          if (panel) window.__firstTitle = panel.querySelector('.panel__title').textContent.trim();
+          else requestAnimationFrame(look);
+        };
+        requestAnimationFrame(look);
+      });
+      // Deferred scripts hold up DOMContentLoaded, and the start script is held back here.
+      await visit(address, { waitUntil: 'commit' });
+      await expect.poll(() => page.evaluate(() => window.__firstTitle)).toBe(title);
+      await page.reload({ waitUntil: 'commit' });
+      await expect.poll(() => page.evaluate(() => window.__firstTitle)).toBe(title);
+      const before = await readStage(page);
+
+      letStart();
+      await booted(page);
+      await expect.poll(() => readStage(page)).toEqual(before);
+      // The browser drops the first tile's picture halfway when another takes its place. A missing one is a 404.
+      expect(problems.filter((problem) => !/^failed: .*\/images\//.test(problem))).toEqual([]);
+    });
+  }
 });
 
 test.describe('when the app cannot start', () => {
