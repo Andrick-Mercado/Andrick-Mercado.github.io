@@ -243,6 +243,78 @@
 
 <body>
     <div id="app">Loading...</div>
+    <script>
+        // A page is prerendered once, with its first tile open. The part of the address after '#' never reaches the
+        // server, so this opens the tile or tab it names, as ConsoleStage.razor does once the app runs. It has to
+        // stay right behind the page's HTML, to run before the browser shows the page.
+        (function () {
+            var app = document.getElementById('app');
+
+            function all(selector) {
+                return Array.prototype.slice.call(app.querySelectorAll(selector));
+            }
+
+            /** The tile that the address names, or the first one of the tab that it names. */
+            window.findNamedTile = function () {
+                var id = location.hash.slice(1);
+                if (!id) return undefined;
+                var tab = all('.tabs a').find(function (link) { return link.hash === '#' + id; });
+                var row = tab && all('.tiles').find(function (tiles) { return isRowOf(tiles, tab); });
+                return row ? row.querySelector('.tile') : all('.tile').find(function (tile) { return tile.dataset.id === id; });
+            };
+
+            function isRowOf(row, tab) {
+                return row.getAttribute('aria-label') === tab.textContent.trim();
+            }
+
+            function mark(element, isCurrent, value) {
+                if (isCurrent) element.setAttribute('aria-current', value);
+                else element.removeAttribute('aria-current');
+            }
+
+            function openNamed() {
+                var tile = window.findNamedTile();
+                var previous = app.querySelector('.tile[aria-current]');
+                if (!tile || tile === previous) return;
+
+                var row = tile.closest('.tiles');
+                all('.tiles').forEach(function (other) { other.hidden = other !== row; });
+                all('.tabs a').forEach(function (tab) { mark(tab, isRowOf(row, tab), 'page'); });
+                // Tiles and panels are in the same order.
+                var panels = all('.panel');
+                all('.tile').forEach(function (other, index) {
+                    mark(other, other === tile, 'true');
+                    panels[index].hidden = other !== tile;
+                });
+                // Only the open tile leads to its case study.
+                var caseStudy = panels[all('.tile').indexOf(tile)].querySelector('a[href$="/' + tile.dataset.id + '/"]');
+                if (previous) previous.href = location.pathname + '#' + previous.dataset.id;
+                if (caseStudy) tile.href = caseStudy.href;
+
+                showBackdrop(tile.dataset);
+                // The tile before the open one stays in view.
+                row.scrollLeft = tile.previousElementSibling ? tile.previousElementSibling.offsetLeft - row.firstElementChild.offsetLeft : 0;
+                window.showCurrentTab();
+            }
+
+            function showBackdrop(data) {
+                var picture = app.querySelector('.backdrop img');
+                if (!picture || !data.backdrop) return;
+                var fit = data.backdropClass ? 'object-contain' : 'object-cover';
+                picture.className = 'mud-image ' + fit + ' object-center ' + (data.backdropClass || '') + ' is-on is-first';
+                if (data.backdropSrcset) {
+                    picture.sizes = '100vw';
+                    picture.srcset = data.backdropSrcset;
+                } else {
+                    picture.removeAttribute('srcset');
+                    picture.removeAttribute('sizes');
+                }
+                picture.setAttribute('src', data.backdrop);
+            }
+
+            openNamed();
+        })();
+    </script>
 
     <div id="blazor-error-ui">
         An unhandled error has occurred.
@@ -332,21 +404,19 @@
             }
 
             function showNamed() {
-                if (!location.hash) return;
-                var links = Array.prototype.slice.call(app.querySelectorAll('.tile'));
+                var tile = window.findNamedTile();
+                if (!tile) return;
+                var isTab = tile.dataset.id !== location.hash.slice(1);
                 // Tiles and panels are in the same order.
-                var index = links.findIndex(function (tile) { return tile.hash === location.hash; });
-                var tab = app.querySelector('.tabs a[href$="' + CSS.escape(location.hash) + '"]');
-                var target = index >= 0
-                    ? app.querySelectorAll('.panel')[index]
-                    : tab && app.querySelector('.tiles[aria-label="' + CSS.escape(tab.textContent.trim()) + '"]');
-                if (target) target.scrollIntoView();
+                var index = Array.prototype.indexOf.call(app.querySelectorAll('.tile'), tile);
+                var target = isTab ? tile.closest('.tiles') : app.querySelectorAll('.panel')[index];
+                target.scrollIntoView();
             }
 
             // True when the static page can stand in for the app until the visitor does something.
             function canWait() {
                 return window.matchMedia('(pointer: coarse)').matches
-                    && !location.hash // The static page shows the first tile, whichever the address names.
+                    && !location.hash // Someone who follows or reloads such an address is browsing tiles, which needs the app.
                     && app.firstElementChild // Not the bare "Loading..." shell.
                     && !Array.prototype.some.call(app.querySelectorAll('video'), isOnScreen);
             }
