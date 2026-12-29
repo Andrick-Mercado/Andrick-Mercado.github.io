@@ -1,7 +1,14 @@
 ﻿@using PersonalPortfolio.Library.Application.Components
+@using PersonalPortfolio.Library.Domain
+
+@* Ahead of the page so the prerendered HTML never paints before the palette and size variables
+   it depends on have been parsed. Outside the layout, because both render themselves again with every page there. *@
+<MudThemeProvider Theme="@ThemeManager.Theme" IsDarkMode="true" ObserveSystemDarkModeChange="false"/>
 
 <Router AppAssembly="@typeof(App).Assembly" NotFoundPage="@typeof(Pages.NotFoundPage)">
     <Found Context="routeData">
         <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayoutPage)"/>
     </Found>
 </Router>
+
+<MudPopoverProvider/>

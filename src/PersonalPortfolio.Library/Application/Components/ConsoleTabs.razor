@@ -1,0 +1,57 @@
+@implements IDisposable
+@inject ConsoleState State
+@inject IWebsiteRepo WebsiteRepo
+@inject IJSRuntime Js
+@inject NavigationManager Navigation
+@using PersonalPortfolio.Library.Infrastructure
+
+@* A component of its own, so that changing the tab does not render the whole layout again. *@
+@{ _rendered = (State.Tab, State.IsBrowsing); }
+@if (State.IsBrowsing)
+{
+    <MudHotkey Key="JsKey.ArrowDown" OnHotkeyPressed="@(() => StepTab(1))"/>
+    <MudHotkey Key="JsKey.ArrowUp" OnHotkeyPressed="@(() => StepTab(-1))"/>
+}
+
+<nav class="tabs" aria-label="Main">
+    @foreach (var tab in _tabs)
+    {
+        <MudButton @key="tab.Id" Ripple="false" Href="@tab.Url" OnClick="@(() => State.PressTab(tab.Id))"
+                   aria-current="@(tab.Id == State.Tab ? "page" : null)">@tab.Label</MudButton>
+    }
+</nav>
+
+@code {
+    private List<ConsoleTab> _tabs = [];
+    private (string Tab, bool IsBrowsing) _rendered;
+    private string _shownTab;
+
+    protected override async Task OnInitializedAsync()
+    {
+        State.Changed += OnStateChanged;
+        _tabs = ConsoleContent.Tabs(await WebsiteRepo.GetWebsiteData()).ToList();
+    }
+
+    // Most changes are a new tile on the same tab.
+    private void OnStateChanged()
+    {
+        if (_rendered != (State.Tab, State.IsBrowsing)) StateHasChanged();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Not on a case study, which may be scrolled down.
+        if (State.IsBrowsing is false || _shownTab == State.Tab) return;
+        _shownTab = State.Tab;
+        await Js.InvokeVoidAsync("showCurrentTab");
+    }
+
+    private void StepTab(int step)
+    {
+        var next = _tabs[(_tabs.FindIndex(tab => tab.Id == State.Tab) + step + _tabs.Count) % _tabs.Count];
+        Navigation.NavigateTo(next.Url);
+        State.PressTab(next.Id);
+    }
+
+    public void Dispose() => State.Changed -= OnStateChanged;
+}

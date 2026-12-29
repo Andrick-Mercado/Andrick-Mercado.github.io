@@ -89,6 +89,16 @@ test.describe('navigation', () => {
     expect(problems).toEqual([]);
   });
 
+  test('the first page holds every panel for crawlers, later ones only what was opened', async ({ page, open }) => {
+    await open(projectsRoute);
+    await expect(page.locator('.panel')).toHaveCount(projectsPage.cards.length);
+    await tab(page, 'Career').click();
+    await expect(title(page)).toHaveText(careerCards[0].title);
+    await tab(page, firstGroup).click();
+    await expect(title(page)).toHaveText(inGroup(firstGroup)[0].title);
+    await expect(page.locator('.panel')).not.toHaveCount(projectsPage.cards.length);
+  });
+
   test('up and down change the tab', async ({ page, open, isMobile }) => {
     test.skip(isMobile, 'phones have no arrow keys');
     await open('/');
