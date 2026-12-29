@@ -217,8 +217,9 @@ test.describe('on a touch device', () => {
       await visit('/');
       await settle(page);
       await tile(page, card.title).tap();
+      // The new picture lies on top of the old one until it has faded in.
+      await expect(page.locator('.backdrop img').last()).toHaveAttribute('src', card.imageUrl);
       await expect(page.locator('.backdrop img')).toHaveCount(1);
-      await expect(page.locator('.backdrop img')).toHaveAttribute('src', card.imageUrl);
       const clip = page.locator('.backdrop video');
       await expect(clip).toHaveAttribute('src', card.blogSections.find((section) => section.videoUrl).videoUrl);
       await expect.poll(() => clip.evaluate((video) => video.muted && !video.paused)).toBe(true);

@@ -63,6 +63,7 @@ PortfolioV2/
 
 - The site is a dark-only game console home screen. It is built from MudBlazor components. Colors and type sizes live in `ThemeManager.cs`; `wwwroot/css/console.css` holds only what components and theme cannot express.
 - Tabs, tiles and panels are built from `websiteData.json` by `ConsoleContent.cs`. A project's `group` must be one of its page's `groups`; jobs and degrees use `tileLabel`.
+- After adding or replacing a picture in `wwwroot/images`, or giving a project another one, rerun `npm run small-images` in `tools/media`. It writes the copies for tiles, phones and clip stills, and lists them in `ImageSources.cs`.
 - Opening a tile or tab should render as little as possible, because rendering is the slow part on phones. `ConsoleTile`, `ConsoleTabs` and `ConsolePanel` are components of their own for that reason, and `ConsoleStage` switches off Blazor's automatic render around events, so its event handlers call `StateHasChanged` themselves.
 - The page that a visit starts on contains every row and panel, hidden, for crawlers. Pages opened from within the app render a row or panel when it is first opened (`_rendersAll` in `ConsoleStage.razor`).
 - Fonts are self-hosted; `tools/media/fetch-fonts.mjs` downloads them.
