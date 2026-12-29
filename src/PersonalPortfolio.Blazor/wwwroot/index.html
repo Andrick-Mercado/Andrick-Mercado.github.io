@@ -451,7 +451,8 @@
                     .then(function (text) {
                         if (started) return;
                         Array.from(text.matchAll(/"name":\s*"([^"]+\.(?:wasm|js))"/g)).forEach(function (match) {
-                            fetch('_framework/' + match[1], { priority: 'low' })
+                            // The names contain a hash, so a copy in the cache is right however old it is.
+                            fetch('_framework/' + match[1], { priority: 'low', cache: 'force-cache' })
                                 .then(function (response) { return response.arrayBuffer(); })
                                 .catch(function () { });
                         });
