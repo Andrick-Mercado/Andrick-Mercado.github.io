@@ -1,0 +1,31 @@
+@* A component of its own, so that opening a tile renders two of them again instead of the whole page's. *@
+@{ _rendered = (Item, Href, IsOpen); }
+<MudButton @ref="_button" Ripple="false" Class="tile" Href="@Href" OnClick="@(() => OnPress.InvokeAsync(Item))"
+           aria-label="@Item.Label" aria-current="@(IsOpen ? "true" : null)" data-id="@Item.Id"
+           data-backdrop="@Item.ImageUrl" data-backdrop-srcset="@ImageSources.GetSrcSet(Item.ImageUrl)" data-backdrop-class="@Item.BackdropClass" data-backdrop-video="@Item.VideoUrl">
+    @if (string.IsNullOrEmpty(Item.TileLabel) && string.IsNullOrEmpty(Item.ImageUrl) is false)
+    {
+        var srcSet = ImageSources.GetSrcSet(Item.ImageUrl);
+        <MudImage Src="@Item.ImageUrl" Alt="" ObjectFit="ObjectFit.Cover" srcset="@srcSet"
+                  sizes="@(srcSet is null ? null : "134px")" loading="@(IsEager ? "eager" : "lazy")"/>
+    }
+    else
+    {
+        <MudText Typo="Typo.h5" HtmlTag="span" Align="Align.Center">@(Item.TileLabel ?? Item.Title)</MudText>
+    }
+</MudButton>
+
+@code {
+    private MudButton _button;
+    private (ConsoleItem, string, bool) _rendered;
+
+    [Parameter, EditorRequired] public ConsoleItem Item { get; set; } = default!;
+    [Parameter, EditorRequired] public string Href { get; set; } = default!;
+    [Parameter] public bool IsOpen { get; set; }
+    [Parameter] public bool IsEager { get; set; }
+    [Parameter] public EventCallback<ConsoleItem> OnPress { get; set; }
+
+    public ValueTask FocusAsync() => _button.FocusAsync();
+
+    protected override bool ShouldRender() => _rendered != (Item, Href, IsOpen);
+}

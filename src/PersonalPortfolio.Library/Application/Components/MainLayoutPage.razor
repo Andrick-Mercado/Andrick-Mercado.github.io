@@ -1,32 +1,16 @@
 @inherits LayoutComponentBase
-@using PersonalPortfolio.Library.Domain
-
-@* Ahead of the layout so the prerendered HTML never paints before the palette and size variables
-   it depends on have been parsed. *@
-<MudThemeProvider Theme="@ThemeManager.Theme" IsDarkMode="true" ObserveSystemDarkModeChange="false"/>
+@{ _isBrowsing = State.IsBrowsing; }
 
 <a class="skip-link" href="#main-content">Skip to main content</a>
 
-@if (State.IsBrowsing)
-{
-    <MudHotkey Key="JsKey.ArrowDown" OnHotkeyPressed="@(() => StepTab(1))"/>
-    <MudHotkey Key="JsKey.ArrowUp" OnHotkeyPressed="@(() => StepTab(-1))"/>
-}
-
 <BackdropLayers/>
 
-<div class="@(State.IsBrowsing ? "console console--browsing" : "console")">
+<div class="@(_isBrowsing ? "console console--browsing" : "console")">
     <MudAppBar Fixed="false" Elevation="0" Gutters="false" Class="console__bar">
         <MudLink Href="/" Underline="Underline.None" aria-label="@($"{_name}, home")">
             <MudAvatar Class="console__portrait"><MudImage Src="@_portrait" Alt="" Width="40" Height="40"/></MudAvatar>
         </MudLink>
-        <nav class="tabs" aria-label="Main">
-            @foreach (var tab in _tabs)
-            {
-                <MudButton @key="tab.Id" Ripple="false" Href="@tab.Url" OnClick="@(() => State.PressTab(tab.Id))"
-                           aria-current="@(tab.Id == State.Tab ? "page" : null)">@tab.Label</MudButton>
-            }
-        </nav>
+        <ConsoleTabs/>
         <ConsoleClock/>
     </MudAppBar>
 
@@ -34,5 +18,3 @@
         @Body
     </main>
 </div>
-
-<MudPopoverProvider/>

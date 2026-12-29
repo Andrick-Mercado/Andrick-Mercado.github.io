@@ -8,9 +8,8 @@ public partial class MainLayoutPage : IDisposable
 {
     private string _name;
     private string _portrait;
-    private List<ConsoleTab> _tabs = [];
     private string _focusedPath;
-    private string _shownTab;
+    private bool _isBrowsing;
 
     [Inject] private IWebsiteRepo WebsiteRepo { get; set; } = default!;
     [Inject] private IJSRuntime JsRuntime { get; set; } = default!;
@@ -19,11 +18,10 @@ public partial class MainLayoutPage : IDisposable
 
     protected override async Task OnInitializedAsync()
     {
-        State.Changed += StateHasChanged;
+        State.Changed += OnStateChanged;
         var websiteData = await WebsiteRepo.GetWebsiteData();
         _name = (await WebsiteRepo.GetPersonalInformation()).Person.FullName;
         _portrait = websiteData.MainPage.ImageRoute;
-        _tabs = ConsoleContent.Tabs(websiteData).ToList();
     }
 
     /// <summary>
@@ -37,24 +35,16 @@ public partial class MainLayoutPage : IDisposable
         _focusedPath = path;
         if (hasNavigated)
             await JsRuntime.InvokeVoidAsync("focusPageStart");
-
-        // Not on a case study, which may be scrolled down.
-        if (State.IsBrowsing && _shownTab != State.Tab)
-        {
-            _shownTab = State.Tab;
-            await JsRuntime.InvokeVoidAsync("showCurrentTab");
-        }
     }
 
-    private void StepTab(int step)
+    // Which tile is open concerns the tabs and the backdrop, which follow the state themselves.
+    private void OnStateChanged()
     {
-        var next = _tabs[(_tabs.FindIndex(tab => tab.Id == State.Tab) + step + _tabs.Count) % _tabs.Count];
-        Navigation.NavigateTo(next.Url);
-        State.PressTab(next.Id);
+        if (_isBrowsing != State.IsBrowsing) StateHasChanged();
     }
 
     public void Dispose()
     {
-        State.Changed -= StateHasChanged;
+        State.Changed -= OnStateChanged;
     }
 }

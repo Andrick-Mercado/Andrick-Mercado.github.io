@@ -1,4 +1,5 @@
 @implements IDisposable
+@implements IHandleEvent
 @inject ConsoleState State
 @inject NavigationManager Navigation
 @inject IScrollManager Scroll
@@ -7,7 +8,8 @@
 @* The address says which tile is open ('card/projects/#gravity'), so tiles are ordinary links and reloads and
    the back button work. The other tiles and panels are rendered hidden: crawlers read the prerendered page, and the
    script behind '#app' in index.html opens them until the app has started. It reads 'data-id' and the backdrop from
-   the tiles, and has to do what this component and BackdropLayers.razor do. *@
+   the tiles, and has to do what this component and BackdropLayers.razor do. A page opened later, from within the app, renders
+   a row or panel when it is first opened. *@
 <MudHotkey Key="JsKey.ArrowRight" OnHotkeyPressed="@(() => Step(1))"/>
 <MudHotkey Key="JsKey.ArrowLeft" OnHotkeyPressed="@(() => Step(-1))"/>
 
@@ -17,32 +19,20 @@
         <h1 class="mud-sr-only">@Heading</h1>
     }
 
-    @foreach (var row in Rows)
+    @foreach (var row in Rows.Where(row => _rendersAll || row.Items.Any(item => _opened.Contains(item.Id))))
     {
         <MudStack @key="row.Tab" Row="true" Spacing="3" AlignItems="AlignItems.Start" Class="tiles"
                   role="group" aria-label="@row.Label" hidden="@(row != _row)">
             @foreach (var item in row.Items)
             {
-                <MudButton @key="item.Id" @ref="_tiles[item.Id]" Ripple="false" Class="tile" Href="@GetTileUrl(item)" OnClick="@(() => PressAsync(item))"
-                           aria-label="@item.Label" aria-current="@(item == _item ? "true" : null)" data-id="@item.Id"
-                           data-backdrop="@item.ImageUrl" data-backdrop-srcset="@ImageSources.GetSrcSet(item.ImageUrl)" data-backdrop-class="@item.BackdropClass" data-backdrop-video="@item.VideoUrl">
-                    @if (string.IsNullOrEmpty(item.TileLabel) && string.IsNullOrEmpty(item.ImageUrl) is false)
-                    {
-                        var srcSet = ImageSources.GetSrcSet(item.ImageUrl);
-                        <MudImage Src="@item.ImageUrl" Alt="" ObjectFit="ObjectFit.Cover" srcset="@srcSet"
-                                  sizes="@(srcSet is null ? null : "134px")" loading="@(row == Rows[0] ? "eager" : "lazy")"/>
-                    }
-                    else
-                    {
-                        <MudText Typo="Typo.h5" HtmlTag="span" Align="Align.Center">@(item.TileLabel ?? item.Title)</MudText>
-                    }
-                </MudButton>
+                <ConsoleTile @key="item.Id" @ref="_tiles[item.Id]" Item="@item" Href="@GetTileUrl(item)" IsOpen="@(item == _item)"
+                             IsEager="@(row == Rows[0])" OnPress="PressAsync"/>
             }
         </MudStack>
     }
 
     <div class="panels" aria-live="polite">
-        @foreach (var item in Rows.SelectMany(row => row.Items))
+        @foreach (var item in Rows.SelectMany(row => row.Items).Where(item => _rendersAll || _opened.Contains(item.Id)))
         {
             <ConsolePanel @key="item.Id" Item="@item" IsOpen="@(item == _item)" IsPageHeading="@(string.IsNullOrEmpty(Heading) && item == Rows[0].Items[0])"/>
         }
@@ -57,7 +47,9 @@
 </div>
 
 @code {
-    private readonly Dictionary<string, MudButton> _tiles = [];
+    private readonly Dictionary<string, ConsoleTile> _tiles = [];
+    private readonly HashSet<string> _opened = [];
+    private bool _rendersAll;
     private string _url;
     private ConsoleRow _row;
     private ConsoleItem _item;
@@ -85,6 +77,9 @@
     {
         if (_url == Url) return;
         _url = Url;
+        // No backdrop yet: this is the page that the visit started on, or that is being prerendered.
+        _rendersAll = State.Backdrop is null;
+        _opened.Clear();
         OpenFromAddress();
     }
 
@@ -120,7 +115,11 @@
         // Opening a tile changes its link, which the browser must have followed by then.
         await Task.Delay(1);
         Open(item);
+        StateHasChanged();
     }
+
+    // Blazor would render before and after every event. The handlers here say themselves when something has changed.
+    Task IHandleEvent.HandleEventAsync(EventCallbackWorkItem callback, object arg) => callback.InvokeAsync(arg);
 
     private void OnTabPressed(string id)
     {
@@ -144,6 +143,7 @@
     {
         _hasMoved |= item != _item;
         _item = item;
+        _opened.Add(item.Id);
         _row = Rows.First(row => row.Items.Contains(item));
         State.ShowTile(_row.Tab, new Backdrop(item.ImageUrl, item.BackdropClass, item.VideoUrl), $"{Url}#{item.Id}");
     }
@@ -154,6 +154,7 @@
         var next = items[(items.IndexOf(_item) + step + items.Count) % items.Count];
         _movesFocus = true;
         Open(next);
+        StateHasChanged();
         Navigation.NavigateTo($"{Url}#{next.Id}", replace: true);
     }
 
