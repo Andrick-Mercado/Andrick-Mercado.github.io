@@ -27,7 +27,7 @@ npm test
 
 - `specs/static.spec.mjs`: files as crawlers get them, without JavaScript (metadata, sitemap, images).
 - `specs/routes.spec.mjs`: every route in the running app (boot, layout, axe), and unknown addresses.
-- `specs/styles.spec.mjs`: pages look right before MudBlazor's stylesheet has loaded.
+- `specs/styles.spec.mjs`: pages need no stylesheet, and no MudBlazor style that the app uses was left out.
 - `specs/behaviour.spec.mjs`: tiles, tabs, keys, case studies, backdrop, resume and videos.
 - `specs/startup.spec.mjs`: when the app starts, that a tile pressed before that is opened, and that the static page shows what the address names.
 - `site.mjs`: routes and expected content, read from `prerender/package.json`, `websiteData.json` and `sitemap.xml`. New pages are tested without changes here.

@@ -91,7 +91,7 @@ On touch devices the app does not boot when a page loads, because that blocks a 
 Install the WebAssembly workload once per machine:
 
 ```bash
-dotnet workload restore
+dotnet workload install wasm-tools
 ```
 
 ### Clone and run
@@ -130,7 +130,7 @@ PUPPETEER_EXECUTABLE_PATH="/path/to/chrome" /path/to/react-snap
 
 The original also works with the same settings: `npx react-snap@1.23.0`.
 
-Then put the styles each page uses into its HTML, so that the first paint does not wait for MudBlazor's whole stylesheet:
+Then put the styles into each page, without the parts of MudBlazor's stylesheet that the site does not use:
 
 ```bash
 npm ci

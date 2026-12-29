@@ -67,7 +67,8 @@ PortfolioV2/
 
 ## Startup notes
 
-- After react-snap, `prerender/inline-styles.mjs` puts the MudBlazor rules each page uses, and all of `console.css` and `fonts.css`, into its HTML. The complete MudBlazor file loads without holding up the first paint. Paths in `console.css` and `fonts.css` therefore have to start with a slash.
+- After react-snap, `prerender/inline-styles.mjs` puts all styles into each page's HTML, so the published site requests no stylesheet. It leaves out MudBlazor's rules for classes whose name occurs neither in a prerendered page nor in the source. A class that only a MudBlazor component adds, and only while the app runs, is therefore missing: `tests/e2e/specs/styles.spec.mjs` fails when that happens. Paths in `console.css` and `fonts.css` have to start with a slash.
+- .NET has no time zones here (`InvariantTimezone`), so `TimeZoneInfo` knows only UTC. Use the browser for local times, as `sanDiegoTime` does. Publishing with this setting requires the `wasm-tools` workload.
 - The site data and the clock's time come from the browser (`loadSiteData` and `sanDiegoTime` in `index.html`): `HttpClient` and .NET's time zones are slow to start up in WebAssembly.
 - Touch devices (`pointer: coarse`) boot the WebAssembly app on the first scroll, key press or tap, not on page load. The script at the end of `wwwroot/index.html` decides; `canWait()` lists the pages that must boot right away.
 - A page is prerendered once, with its first tile open, and the server never sees the `#` part of an address. The script right behind `#app` in `index.html` (`openNamed()`) opens the tile or tab that the address names before the first paint. It has to show what `ConsoleStage.razor` and `BackdropLayers.razor` show, and reads the `data-id` and `data-backdrop*` attributes of the tiles.
@@ -101,7 +102,7 @@ Two workflows:
 
 The build in `ci.yml` uses:
 - `.NET 10.0.x` (pinned via `global.json` with `rollForward: latestFeature`)
-- The `wasm-tools` workload, which makes the published .NET runtime about 0.6 MB (gzipped) smaller. It is optional for local builds: without it, publish works but the download is larger
+- The `wasm-tools` workload, which makes the published .NET runtime about 0.6 MB (gzipped) smaller. Publishing needs it, also locally (`dotnet workload install wasm-tools`), because of `InvariantTimezone`
 - NuGet caching
 
 When upgrading to a new major .NET version, update `dotnet-version` in `ci.yml` and the `version` field in `global.json`.
