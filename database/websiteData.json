@@ -229,6 +229,49 @@
           },
           {
             "name": "Projects",
+            "title": "react-snap-blood",
+            "group": "Simulation and tools",
+            "subtitle": "Blood · Headless Chrome · GitHub Action",
+            "period": "Dec 2026",
+            "body": "A command-line tool and GitHub Action that prerenders single-page apps into static HTML with headless Chrome. It is a rewrite of the open-source react-snap in Blood that needs no Node.js, Puppeteer or npm packages, and it prerenders this site.",
+            "icon": "Terminal",
+            "imageUrl": "images/cover-react-snap-blood.svg",
+            "embedUrl": "",
+            "learnMoreUrl": "https://github.com/Andrick-Mercado/react-snap-blood",
+            "slug": "react-snap-blood",
+            "tags": [
+              "Blood",
+              "Headless Chrome",
+              "DevTools Protocol",
+              "GitHub Actions",
+              "Prerendering"
+            ],
+            "blogSections": [
+              {
+                "title": "Overview",
+                "body": "A single-page app sends visitors and crawlers an almost empty page until its scripts have run. react-snap-blood fixes that after the build: it opens the site in Chrome, follows its links and saves each page as a static HTML file. It works with any framework, because it reads what the browser rendered. The idea, the design and the settings come from react-snap by stereobooster and its contributors; this project ports their work, together with their test suite, to Blood.",
+                "imageUrl": "",
+                "imageCaption": "",
+                "sectionType": "Text"
+              },
+              {
+                "title": "How It Works",
+                "body": "The program serves the build from its own local web server, starts the installed Chrome and controls it through the DevTools protocol over a pipe, so it needs no open debugging port and no Puppeteer. A crawler works through several pages at a time, and the HTML and CSS minifiers are written in Blood too. Existing reactSnap settings in package.json keep working.",
+                "imageUrl": "",
+                "imageCaption": "",
+                "sectionType": "Text"
+              },
+              {
+                "title": "Releases and Results",
+                "body": "In GitHub Actions it takes one step, which downloads a released program and checks its SHA-256 sum. A benchmark compares it with the original on the same sites and the same Chrome. Run times are about equal, because both spend nearly all their time waiting for the browser. Setup is where it gains: in one run, getting it onto a fresh machine took 0.4 seconds, against 11.9 seconds for the original from npm. This portfolio is prerendered with it on every deploy.",
+                "imageUrl": "",
+                "imageCaption": "",
+                "sectionType": "Text"
+              }
+            ]
+          },
+          {
+            "name": "Projects",
             "title": "Notie Taker",
             "group": "Apps",
             "subtitle": "ASP.NET Core Web App",
