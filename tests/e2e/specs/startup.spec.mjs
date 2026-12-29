@@ -1,10 +1,14 @@
 // When the app starts. What works before it does is in behaviour.spec.mjs.
 import { test, expect, isBooted, booted, tab, tile } from '../fixtures.mjs';
-import { pages, projectsPage } from '../site.mjs';
+import { fullName, pages, projectsPage } from '../site.mjs';
 
 const projectsRoute = `/card/${projectsPage.endpoint}/`;
 const project = projectsPage.cards.find((card) => card.slug);
 const embedProject = projectsPage.cards.find((card) => card.blogSections?.some((section) => /youtube/.test(section.embedUrl)));
+/** The title of the one panel on screen. */
+const openTitle = (page) => page.locator('.panel:visible .panel__title');
+/** The browser drops the first tile's picture halfway when another takes its place. A missing one is a 404. */
+const isRealProblem = (problem) => !/^failed: .*\/images\//.test(problem);
 /** Long enough for the app to have started if it was going to. */
 const settle = async (page) => {
   await page.waitForLoadState('networkidle');
@@ -69,10 +73,58 @@ test.describe('the static page opens what the address names', () => {
       letStart();
       await booted(page);
       await expect.poll(() => readStage(page)).toEqual(before);
-      // The browser drops the first tile's picture halfway when another takes its place. A missing one is a 404.
-      expect(problems.filter((problem) => !/^failed: .*\/images\//.test(problem))).toEqual([]);
+      expect(problems.filter(isRealProblem)).toEqual([]);
     });
   }
+});
+
+test.describe('what is pressed before the app has started', () => {
+  test.beforeEach(async ({ page, isMobile }) => {
+    test.skip(isMobile);
+    await page.route('**/_framework/dotnet.native*.wasm', async (route) => { await page.waitForTimeout(3000); await route.continue(); });
+  });
+
+  test('arrows browse, and the app takes over from there', async ({ page, visit }) => {
+    await visit(projectsRoute);
+    const [first, second] = projectsPage.groups.map((group) => projectsPage.cards.filter((card) => card.group === group));
+    await page.keyboard.press('ArrowRight');
+    await expect(openTitle(page)).toHaveText(first[1].title);
+    await expect(tile(page, first[1].title)).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await expect(openTitle(page), 'wraps around').toHaveText(first.at(-1).title);
+    await page.keyboard.press('ArrowDown');
+    await expect(openTitle(page)).toHaveText(second[0].title);
+    await page.keyboard.press('ArrowRight');
+    expect(await isBooted(page)).toBe(false);
+    await booted(page);
+    await expect(openTitle(page)).toHaveText(second[1].title);
+    await expect(tile(page, second[1].title), 'keeps the focus').toBeFocused();
+  });
+
+  test('a tile pressed just before the app takes over stays open', async ({ page, visit }) => {
+    const card = projectsPage.cards.filter((one) => one.group === projectsPage.groups[0])[2];
+    // The app has read the address by the time it asks for the data.
+    await page.addInitScript((name) => {
+      document.addEventListener('DOMContentLoaded', () => {
+        const load = window.loadSiteData;
+        window.loadSiteData = () => {
+          document.querySelector(`.tile[aria-label="${name}"]`).click();
+          return load();
+        };
+      });
+    }, card.title);
+    await visit(projectsRoute);
+    await booted(page);
+    await expect(openTitle(page)).toHaveText(card.title);
+    await expect(page).toHaveURL(/#/);
+  });
+
+  test('Escape leaves a case study', async ({ page, visit }) => {
+    await visit(`${projectsRoute}${project.slug}/`);
+    await page.keyboard.press('Escape');
+    await expect(page).toHaveURL(new RegExp(`${projectsRoute}#${project.slug}$`));
+  });
 });
 
 test.describe('when the app cannot start', () => {
@@ -84,16 +136,15 @@ test.describe('when the app cannot start', () => {
   };
 
   for (const [name, breakApp] of Object.entries(failures)) {
-    test(`${name}, tiles and tabs lead to their text`, async ({ page, visit, isMobile }) => {
+    test(`${name}, tiles and tabs still work`, async ({ page, visit, isMobile }) => {
       await breakApp(page);
       await visit(projectsRoute);
       await (isMobile ? tile(page, card.title).tap() : tile(page, card.title).click());
-      const heading = page.locator('.panel__title', { hasText: card.title });
-      await expect(heading).toBeInViewport();
+      await expect(openTitle(page)).toHaveText(card.title);
+      await expect(openTitle(page)).toBeInViewport();
       await expect(page.locator('html')).not.toHaveClass(/app-pending/);
 
-      await visit(`${projectsRoute}#${projectsPage.groups[1].toLowerCase()}`);
-      await page.reload();
+      await tab(page, projectsPage.groups[1]).click();
       await expect(page.locator(`.tiles[aria-label="${projectsPage.groups[1]}"]`)).toBeInViewport();
     });
   }
@@ -124,27 +175,57 @@ test.describe('on a touch device', () => {
     await visit('/card/experience/');
     await settle(page);
     await page.evaluate(() => window.scrollTo(0, 150));
-    await expect.poll(() => isBooted(page)).toBe(true);
+    await settle(page);
+    expect(await isBooted(page), 'scrolling while browsing does not need the app').toBe(false);
+    await booted(page);
     await page.waitForTimeout(500);
     expect(await page.evaluate(() => scrollY)).toBe(150);
   });
 
-  test('a tile pressed first starts the app and is opened', async ({ page, visit }) => {
+  test('tiles, tabs and the back button work without starting the app', async ({ page, visit, problems }) => {
     await visit('/');
     await settle(page);
-    expect(await isBooted(page)).toBe(false);
     await tile(page, project.title).tap();
-    await expect.poll(() => isBooted(page)).toBe(true);
-    await expect(page.locator('.panel:visible .panel__title')).toHaveText(project.title);
-  });
+    await expect(openTitle(page)).toHaveText(project.title);
+    await page.goBack();
+    await expect(openTitle(page)).toHaveText(fullName);
 
-  test('an address that names a tab starts the app right away', async ({ page, visit }) => {
-    await visit('/');
-    await settle(page);
     await tab(page, projectsPage.groups[1]).tap();
     await expect(page).toHaveURL(new RegExp(projectsRoute));
-    await expect.poll(() => isBooted(page)).toBe(true);
+    await settle(page);
     await expect(page.locator('nav a[aria-current]')).toHaveText(projectsPage.groups[1]);
+    await tab(page, projectsPage.groups[2]).tap();
+    await expect(page.locator('nav a[aria-current]')).toHaveText(projectsPage.groups[2]);
+    await settle(page);
+    expect(await isBooted(page)).toBe(false);
+
+    // One that is not open already as the first of its tab.
+    const other = projectsPage.cards.find((card) => card.slug && card !== projectsPage.cards.find((one) => one.group === card.group));
+    await tab(page, other.group).tap();
+    await tile(page, other.title).tap();
+    await expect(openTitle(page)).toHaveText(other.title);
+    await tile(page, other.title).tap(); // A second press opens the case study.
+    await expect(page).toHaveURL(new RegExp(`${projectsRoute}${other.slug}/$`));
+    expect(problems.filter(isRealProblem)).toEqual([]);
+  });
+
+  test.describe('with motion', () => {
+    test.use({ contextOptions: { reducedMotion: 'no-preference' } });
+
+    test('an opened tile shows its picture, then its clip', async ({ page, visit }) => {
+      const card = projectsPage.cards.find((one) => one.slug && one.blogSections.some((section) => section.videoUrl));
+      await visit('/');
+      await settle(page);
+      await tile(page, card.title).tap();
+      await expect(page.locator('.backdrop img')).toHaveCount(1);
+      await expect(page.locator('.backdrop img')).toHaveAttribute('src', card.imageUrl);
+      const clip = page.locator('.backdrop video');
+      await expect(clip).toHaveAttribute('src', card.blogSections.find((section) => section.videoUrl).videoUrl);
+      await expect.poll(() => clip.evaluate((video) => video.muted && !video.paused)).toBe(true);
+      await tile(page, fullName).tap();
+      await expect(clip).toHaveCount(0);
+      expect(await isBooted(page)).toBe(false);
+    });
   });
 
   test('an embed button pressed first starts the app and is applied', async ({ page, visit }) => {

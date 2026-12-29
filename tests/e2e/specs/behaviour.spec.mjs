@@ -1,4 +1,4 @@
-// What a visitor can do. The tiles need the app; links between pages work before it has booted.
+// What a visitor can do in the running app. Tiles and tabs before it runs are in startup.spec.mjs.
 import { test, expect, booted, tab, tile, readHead } from '../fixtures.mjs';
 import { data, fullName, pages, projectsPage, publicUrl } from '../site.mjs';
 

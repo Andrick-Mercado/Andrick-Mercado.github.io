@@ -2,7 +2,7 @@
 @{ _rendered = (Item, Href, IsOpen); }
 <MudButton @ref="_button" Ripple="false" Class="tile" Href="@Href" OnClick="@(() => OnPress.InvokeAsync(Item))"
            aria-label="@Item.Label" aria-current="@(IsOpen ? "true" : null)" data-id="@Item.Id"
-           data-backdrop="@Item.ImageUrl" data-backdrop-srcset="@ImageSources.GetSrcSet(Item.ImageUrl)" data-backdrop-class="@Item.BackdropClass">
+           data-backdrop="@Item.ImageUrl" data-backdrop-srcset="@ImageSources.GetSrcSet(Item.ImageUrl)" data-backdrop-class="@Item.BackdropClass" data-backdrop-video="@Item.VideoUrl">
     @if (string.IsNullOrEmpty(Item.TileLabel) && string.IsNullOrEmpty(Item.ImageUrl) is false)
     {
         var srcSet = ImageSources.GetSrcSet(Item.ImageUrl);

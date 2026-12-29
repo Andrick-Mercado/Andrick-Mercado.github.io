@@ -88,7 +88,7 @@ jobs:
           # The runner already has the system libraries, so --with-deps is not needed.
           npx playwright install --only-shell chromium
 
-      - name: Inline the styles each page uses
+      - name: Put the styles into each page
         working-directory: prerender
         run: |
           npm ci
