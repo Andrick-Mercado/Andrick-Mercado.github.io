@@ -1,4 +1,4 @@
-// What a visitor can do. The tiles need the app; links between pages work before it has booted.
+// What a visitor can do in the running app. Tiles and tabs before it runs are in startup.spec.mjs.
 import { test, expect, booted, tab, tile, readHead } from '../fixtures.mjs';
 import { data, fullName, pages, projectsPage, publicUrl } from '../site.mjs';
 
@@ -87,6 +87,16 @@ test.describe('navigation', () => {
         .toEqual(cards.map((card) => (card.tileLabel ? `${card.tileLabel}: ${card.title}` : card.title)));
     }
     expect(problems).toEqual([]);
+  });
+
+  test('the first page holds every panel for crawlers, later ones only what was opened', async ({ page, open }) => {
+    await open(projectsRoute);
+    await expect(page.locator('.panel')).toHaveCount(projectsPage.cards.length);
+    await tab(page, 'Career').click();
+    await expect(title(page)).toHaveText(careerCards[0].title);
+    await tab(page, firstGroup).click();
+    await expect(title(page)).toHaveText(inGroup(firstGroup)[0].title);
+    await expect(page.locator('.panel')).not.toHaveCount(projectsPage.cards.length);
   });
 
   test('up and down change the tab', async ({ page, open, isMobile }) => {

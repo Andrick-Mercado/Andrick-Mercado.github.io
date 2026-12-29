@@ -5,6 +5,10 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <!-- English-only site: skips the ~550 KB ICU locale bundle the runtime would otherwise download. -->
         <InvariantGlobalization>true</InvariantGlobalization>
+        <!-- The clock's time comes from the browser (sanDiegoTime in index.html): leaves out .NET's own time zones. -->
+        <InvariantTimezone>true</InvariantTimezone>
+        <!-- With wasm-tools installed: optimize the .NET runtime for size. -->
+        <EmccLinkOptimizationFlag>-Oz</EmccLinkOptimizationFlag>
         <!-- Puts a content hash in the names of blazor.webassembly.js and dotnet.js. dotnet.js lists the app's other
              files, and a cached copy from before a deploy would ask for files that no longer exist. -->
         <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
