@@ -74,11 +74,12 @@ jobs:
           cache-dependency-path: tests/e2e/package-lock.json
 
       - name: Prerender Blazor client
-        working-directory: prerender
-        env:
+        # react-snap, rewritten in Blood. An exact version, because its output is deployed. Dependabot updates it.
+        uses: Andrick-Mercado/react-snap-blood@v0.1.0
+        with:
+          working-directory: prerender
           # Chrome stable, preinstalled on GitHub's Ubuntu runners.
-          PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
-        run: npx --yes react-snap@1.23.0
+          chrome-path: /usr/bin/google-chrome
 
       - name: Install test dependencies
         working-directory: tests/e2e

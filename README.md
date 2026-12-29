@@ -20,7 +20,7 @@ Because the repository is named `Andrick-Mercado.github.io`, GitHub Pages serves
 
 * **.NET 10 Blazor WebAssembly.** A client-side single-page application running entirely in the browser via WebAssembly, with no server-side runtime to host or pay for.
 * **Console interface.** Every project and job is a tile; the selected one fills the screen with its picture or clip. Works with mouse, touch and arrow keys, from desktop down to mobile. Built from MudBlazor components and theme settings, with one small stylesheet for what those do not cover.
-* **Static prerendering with react-snap.** Published output is crawled and prerendered by [react-snap](https://github.com/stereobooster/react-snap) so visitors and crawlers get meaningful HTML before the WASM payload finishes downloading.
+* **Static prerendering with react-snap.** Published output is crawled and prerendered by [react-snap-blood](https://github.com/Andrick-Mercado/react-snap-blood), a rewrite of [react-snap](https://github.com/stereobooster/react-snap) in Blood, so visitors and crawlers get meaningful HTML before the WASM payload finishes downloading.
 * **Data-driven content.** Resume and portfolio content lives in `wwwroot/database/websiteData.json`, loaded through a repository/service layer, so updating the site is mostly a matter of editing data rather than markup.
 * **Layered class library.** Domain, application, and infrastructure concerns are separated into `PersonalPortfolio.Library` and wired up with a single dependency-injection extension method.
 * **Zero-touch deployment.** Every push to `main` builds, prerenders, tests, and publishes the site through GitHub Actions.
@@ -32,7 +32,7 @@ Because the repository is named `Andrick-Mercado.github.io`, GitHub Pages serves
 | Framework | .NET 10 / Blazor WebAssembly |
 | Language | C# 14 |
 | UI components | MudBlazor 9.17.0 |
-| Prerendering | react-snap via `npx` (Puppeteer + Chrome stable) |
+| Prerendering | react-snap-blood (Chrome stable) |
 | CI/CD | GitHub Actions |
 | Hosting | GitHub Pages |
 
@@ -115,18 +115,20 @@ Static output lands in `prerender/output/wwwroot`. This is the exact command CI 
 
 ### Run the prerender step locally
 
-After publishing to `prerender/output`, run react-snap from the `prerender` directory:
+After publishing to `prerender/output`, [build react-snap-blood](https://github.com/Andrick-Mercado/react-snap-blood#use-it-on-your-computer) and run it from the `prerender` directory:
 
 ```bash
 cd prerender
-npx react-snap
+/path/to/react-snap
 ```
 
-If Puppeteer picks a bundled Chromium that is too old for the Blazor runtime, point it at a local Chrome install:
+It uses the Chrome that is installed. To use another one:
 
 ```bash
-PUPPETEER_EXECUTABLE_PATH="/path/to/chrome" npx react-snap
+PUPPETEER_EXECUTABLE_PATH="/path/to/chrome" /path/to/react-snap
 ```
+
+The original also works with the same settings: `npx react-snap@1.23.0`.
 
 Then put the styles each page uses into its HTML, so that the first paint does not wait for MudBlazor's whole stylesheet:
 

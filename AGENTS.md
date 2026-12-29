@@ -46,7 +46,7 @@ PortfolioV2/
 - `Microsoft.AspNetCore.Components.WebAssembly.DevServer`
 - `Microsoft.AspNetCore.Components.Web`
 - `MudBlazor`
-- `react-snap` via `npx` for prerendering
+- [`react-snap-blood`](https://github.com/Andrick-Mercado/react-snap-blood), react-snap rewritten in Blood, for prerendering. "react-snap" in this repository means this program; it reads the same `reactSnap` settings
 
 ## SEO notes
 
