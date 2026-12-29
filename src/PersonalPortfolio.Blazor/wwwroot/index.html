@@ -312,6 +312,18 @@
                 picture.setAttribute('src', data.backdrop);
             }
 
+            // Pointing at a tile already loads the picture that opening it shows, a moment before the press arrives.
+            document.addEventListener('pointerover', function (event) {
+                var tile = event.target.closest && event.target.closest('.tile');
+                if (!tile || !tile.dataset.backdrop) return;
+                var picture = new Image();
+                if (tile.dataset.backdropSrcset) {
+                    picture.sizes = '100vw';
+                    picture.srcset = tile.dataset.backdropSrcset;
+                }
+                picture.src = tile.dataset.backdrop;
+            }, { passive: true });
+
             openNamed();
         })();
     </script>

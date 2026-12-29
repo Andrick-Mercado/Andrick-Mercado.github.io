@@ -28,9 +28,8 @@
                            data-backdrop="@item.ImageUrl" data-backdrop-srcset="@ImageSources.GetSrcSet(item.ImageUrl)" data-backdrop-class="@item.BackdropClass">
                     @if (string.IsNullOrEmpty(item.TileLabel) && string.IsNullOrEmpty(item.ImageUrl) is false)
                     {
-                        var srcSet = ImageSources.GetSrcSet(item.ImageUrl);
-                        <MudImage Src="@item.ImageUrl" Alt="" ObjectFit="ObjectFit.Cover" srcset="@srcSet"
-                                  sizes="@(srcSet is null ? null : "134px")" loading="@(row == Rows[0] ? "eager" : "lazy")"/>
+                        <MudImage Src="@ImageSources.GetTile(item.ImageUrl)" Alt="" ObjectFit="ObjectFit.Cover"
+                                  loading="@(row == Rows[0] ? "eager" : "lazy")"/>
                     }
                     else
                     {

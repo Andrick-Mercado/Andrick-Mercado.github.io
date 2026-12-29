@@ -12,8 +12,9 @@
 
     @if (IsVideo)
     {
+        @* 'loading' holds the poster back: all of them at once would compete with the picture at the top. *@
         <video @ref="_videoElement" class="media-frame__media" style="@MediaStyle"
-               poster="@PosterSrc" aria-label="@Alt"
+               loading="lazy" poster="@ImageSources.GetPoster(PosterSrc)" aria-label="@Alt"
                controls muted loop playsinline preload="none">
             @if (string.IsNullOrEmpty(_webmSrc) is false)
             {

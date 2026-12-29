@@ -226,6 +226,16 @@ test.describe('backdrop', () => {
     await expect(page.locator('.backdrop video'), 'no clip with reduced motion').toHaveCount(0);
   });
 
+  test('starts loading when a tile is pointed at', async ({ page, open, isMobile }) => {
+    test.skip(isMobile, 'a finger does not point before it presses');
+    await open('/');
+    const name = clip.imageUrl.replace(/^.*\/|\.\w+$/g, '');
+    const picture = page.waitForRequest((request) => new RegExp(`/${name}(-640)?\\.\\w+$`).test(request.url()));
+    await tile(page, clip.title).hover();
+    await picture;
+    await expect(title(page), 'nothing is opened yet').toHaveText(fullName);
+  });
+
   test.describe('with motion', () => {
     test.use({ contextOptions: { reducedMotion: 'no-preference' } });
 
@@ -237,6 +247,16 @@ test.describe('backdrop', () => {
       await expect(page.locator('.backdrop video')).toHaveCount(0);
     });
   });
+});
+
+test('stills of clips far down the page wait', async ({ page, visit }) => {
+  const stills = (card) => card.blogSections.filter((section) => section.posterUrl).length;
+  const card = caseStudies.toSorted((a, b) => stills(b) - stills(a))[0];
+  const requested = new Set();
+  page.on('request', (request) => /-poster(-640)?\.webp$/.test(request.url()) && requested.add(request.url()));
+  await visit(`${projectsRoute}/${card.slug}`, { waitUntil: 'load' });
+  await expect(page.locator('main video[loading="lazy"]')).toHaveCount(stills(card));
+  expect(requested.size).toBeLessThan(stills(card));
 });
 
 test.describe('videos', () => {

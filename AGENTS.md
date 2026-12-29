@@ -63,6 +63,7 @@ PortfolioV2/
 
 - The site is a dark-only game console home screen. It is built from MudBlazor components. Colors and type sizes live in `ThemeManager.cs`; `wwwroot/css/console.css` holds only what components and theme cannot express.
 - Tabs, tiles and panels are built from `websiteData.json` by `ConsoleContent.cs`. A project's `group` must be one of its page's `groups`; jobs and degrees use `tileLabel`.
+- After adding or replacing a picture in `wwwroot/images`, or giving a project another one, rerun `npm run small-images` in `tools/media`. It writes the copies for tiles, phones and clip stills, and lists them in `ImageSources.cs`.
 - Fonts are self-hosted; `tools/media/fetch-fonts.mjs` downloads them.
 
 ## Startup notes
