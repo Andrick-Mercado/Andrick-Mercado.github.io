@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pacific New Year streams</title>
+<meta name="description" content="Watch Pacific Time New Year's Eve 2027 streams side by side: Disneyland, San Diego, Las Vegas, San Francisco and Seattle.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Pacific New Year streams">
+<meta property="og:description" content="New Year's Eve live streams side by side, with a countdown to midnight Pacific.">
+<meta property="og:url" content="https://andrick-mercado.dev/new-year/">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07201f;--panel:#0e302e;--line:#24504c;--ink:#f0f7f3;--dim:#a9c6bf;--hot:#ff7a66}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}button,input,.go{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 14px}
+button,.go{cursor:pointer}button:hover,.go:hover{border-color:var(--hot)}:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+[aria-pressed=true],.go{background:var(--hot);border-color:var(--hot);color:#2b0904;font-weight:500}
+header{display:flex;flex-direction:column-reverse;position:relative;background:#0b2b31;overflow:hidden}
+header svg{display:block;width:100%;height:330px}
+.head{position:absolute;inset:0;padding:24px max(16px,calc(50vw - 604px));pointer-events:none}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 8px;max-width:12em}
+#clock{font-size:clamp(40px,8vw,72px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.head p{margin:0}
+main{max-width:1240px;margin:auto;padding:20px 16px 48px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;align-items:center}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.card{background:var(--panel);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.card h3{margin:0;font-size:19px;line-height:1.25}.card p{margin:0;color:var(--dim);font-size:15px}.card .row{display:flex;gap:8px;margin-top:auto;padding-top:8px;flex-wrap:wrap}
+.go{display:inline-flex;align-items:center;text-decoration:none}.plain{background:none;border-color:var(--line);color:var(--ink)}
+h2{font-size:26px;line-height:1.15;margin:32px 0 12px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px 28px;padding:0;margin:0;list-style:none}.notes b{display:block;color:var(--hot);font-size:20px}
+small{font-size:14px;color:var(--dim)}
+/* wall */
+body:not(.wall) .wo{display:none}.wall header svg{height:170px}.wall .head{display:flex;flex-wrap:wrap;gap:0 32px;align-items:center;padding-block:12px}.wall main{max-width:none}
+.wall h1{font-size:30px;margin:0}.wall #clock{font-size:44px}.wall .head{align-content:center}
+#wall{display:grid;gap:8px;grid-template-columns:repeat(var(--c,2),minmax(0,1fr));margin-bottom:16px}
+.tile{background:#000;border-radius:8px;overflow:hidden;display:flex;flex-direction:column;outline:2px solid transparent}
+.tile.aud{outline-color:var(--hot)}.tile iframe{width:100%;aspect-ratio:16/9;border:0;display:block}
+.tile div{display:flex;gap:6px;align-items:center;background:var(--panel);padding:4px}.tile b{flex:1;padding-left:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;font-size:15px}
+.tile button{padding:0 10px;font-size:14px}
+#wall.focus{grid-template-columns:repeat(4,minmax(0,1fr))}#wall.focus .main{grid-column:1/4;grid-row:1/span 3;order:-1}
+#warn{background:#5a1e16;padding:12px 16px;border-radius:8px;margin:0 0 16px}
+#wall.focus .tile:not(.main) div{flex-wrap:wrap}#wall.focus .tile:not(.main) b{flex:1 0 100%}
+#wall:fullscreen{background:#000;padding:8px;overflow:auto;align-content:center}
+@media(max-width:700px){header svg,.wall header svg{height:130px}.head,.wall .head{position:static;display:block;padding:20px 16px 0}#wall,#wall.focus{grid-template-columns:minmax(0,1fr)}#wall.focus .main{grid-column:auto;grid-row:auto}#url{width:100%}}
+</style></head><body>
+<header><svg viewBox="0 0 1200 330" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><g id="fx"></g><g fill="#041414"><path d="M560 330V262h40v-34h34v-50h12v-16h10v16h12v62h26v-86l22-18 22 18v104h20v-70h44v46h18v-92h46v70h20v-44h36v66h24v-28h44v60h30V330z"/><path d="M0 330v-12h1200v12z"/></g><path d="M930 318Q1040 205 1200 232" fill="none" stroke="#041414" stroke-width="9"/><path d="M985 275v50M1035 246v80M1085 232v94M1135 228v98M1185 230v96" stroke="#041414" stroke-width="7"/></svg>
+<div class="head"><h1>Pacific New Year streams</h1><div><div id="clock">--:--:--</div><p id="next">until midnight Pacific</p></div></div></header>
+<main>
+<section class="wo"><div class="bar" id="lay"></div><div id="wall"></div>
+<form class="bar" id="add"><input id="url" size="38" placeholder="Paste any YouTube live link" aria-label="YouTube link"><button>Add to wall</button><small id="msg" role="status"></small></form></section>
+<div class="bar" id="filt"></div><div class="list" id="list"></div>
+<h2>What is on, and what the storm stopped</h2>
+<ul class="notes"><li><b>Disneyland</b>Midnight fireworks were still planned as of this afternoon. The parade and outdoor shows were canceled.</li><li><b>Las Vegas</b>Eight minutes from nine rooftops at midnight. Unsafe weather could push it as late as 1 AM.</li><li><b>San Francisco</b>Embarcadero show at midnight, rain or shine.</li><li><b>Seattle</b>Space Needle light shows at 10, 10:30, 11 and 11:30 PM, then midnight fireworks.</li><li><b>San Diego</b>No midnight city show found. SeaWorld was listed for 9 PM and Legoland for 6:45 PM.</li><li><b>Los Angeles</b>Grand Park and Marina del Rey are canceled.</li></ul>
+<p><small>Checked the evening of December 31, 2026. Streams were found through listings, not watched, so some may be offline.</small></p>
+</main>
+<script>{
+const WALL=true;
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// v = YouTube video id, c = YouTube channel id (its current live stream), u = page that only opens in a tab
+const S=[
+{p:'Disneyland',n:'Magical Goth Vibes',t:'Disneyland New Year’s Eve 2027 countdown. Started around 5 PM.',v:'lP8PKMgHNHg'},
+{p:'Disneyland',n:'Tony o Tower',t:'New Year’s Eve at Disneyland. Started around 6 PM.',v:'sCX-Wradh7Q'},
+{p:'Disneyland',n:'Zip-a-Dee-Doo Doug',t:'New Year’s Eve hangout. Scheduled for 8 PM.',v:'iEN8UnkJEYc'},
+{p:'Disneyland',n:'PopsDisneyAdventures',t:'Rides and shows. Live this morning, may have ended.',v:'g3qRyrqm5gY'},
+{p:'Disneyland',n:'DonnieLand',t:'Disneyland with live chat, rides and music.',v:'w_8ka6ZpLvY'},
+{p:'San Diego',n:'San Diego Web Cam',t:'Live city camera.',v:'edz0ux7JClE'},
+{p:'San Diego',n:'CBS 8 San Diego',t:'The station’s YouTube live stream, when it is on air.',c:'UCMscWako8oDvpdF4pppku-g'},
+{p:'San Diego',n:'NBC 7 San Diego',t:'The station’s YouTube live stream, when it is on air.',c:'UCUPU09hfdemclhLeO_ecgnA'},
+{p:'San Diego',n:'FOX 5 San Diego',t:'The station’s YouTube channel.',u:'https://www.youtube.com/@fox5sd'},
+{p:'Las Vegas',n:'Window 2 Vegas',t:'Midnight countdown, focused on the Sphere.',v:'EpjIQF52RIk'},
+{p:'Las Vegas',n:'Up Up & Our Way',t:'Las Vegas Strip New Year’s Eve live.',v:'dCW-fYcpqf4'},
+{p:'Las Vegas',n:'Strip fireworks',t:'The midnight Strip stream picked by BNO News.',v:'4lfOxa43Wfk'},
+{p:'Las Vegas',n:'Strip cam, Sphere view',t:'Live camera over the Strip.',v:'i_zHnBgVPeQ'},
+{p:'Las Vegas',n:'Fremont Street cam',t:'Downtown Las Vegas camera.',v:'ZvYvZLfPatQ'},
+{p:'Las Vegas',n:'City of Las Vegas TV',t:'The city announced live fireworks coverage here.',u:'https://www.youtube.com/@CityofLasVegasTV'},
+{p:'Las Vegas',n:'Watch The Sphere',t:'Unofficial 24-hour Sphere feed.',u:'https://www.youtube.com/@WatchTheSphere/live'},
+{p:'San Francisco',n:'KRON4 New Year’s Live',t:'From 11:30 PM, fireworks at midnight. Plays on KRON4’s own site.',u:'https://www.kron4.com/watch-kron4-news-online/'},
+{p:'Seattle',n:'KING 5, Space Needle',t:'From 11:30 PM, fireworks at midnight. Plays on KING 5’s own site.',u:'https://www.king5.com/watch'}];
+S.forEach(s=>s.id=s.v||s.c||s.u);
+const link=s=>s.u||(s.v?'https://www.youtube.com/watch?v='+s.v:'https://www.youtube.com/channel/'+s.c+'/live');
+let st={on:['lP8PKMgHNHg','EpjIQF52RIk','edz0ux7JClE','dCW-fYcpqf4'],lay:'2',main:'lP8PKMgHNHg',aud:'',mine:[]},place='All';
+if(WALL){if(matchMedia('(max-width:700px)').matches)st.on=[st.main];try{Object.assign(st,JSON.parse(localStorage.nye27||'{}'))}catch{}S.push(...st.mine)}
+const save=()=>{try{localStorage.nye27=JSON.stringify(st)}catch{}};
+const places=['All',...new Set(S.map(s=>s.p))];
+function list(){
+ $('filt').innerHTML=places.map(p=>`<button data-p="${esc(p)}" aria-pressed="${p===place}">${esc(p)}</button>`).join('');
+ $('list').innerHTML=S.filter(s=>place==='All'||s.p===place).map(s=>`<article class="card"><p>${esc(s.p)}</p><h3>${esc(s.n)}</h3><p>${esc(s.t)}</p><div class="row">${WALL&&!s.u?`<button data-id="${esc(s.id)}" aria-pressed="${st.on.includes(s.id)}">${st.on.includes(s.id)?'On the wall':'Add to wall'}</button>`:''}<a class="go ${WALL&&!s.u?'plain':''}" href="${esc(link(s))}" target="_blank" rel="noopener">${/youtube/.test(link(s))?'Open on YouTube':'Open live page'}</a><button data-s="${esc(s.id)}" aria-label="Share ${esc(s.n)}">Share</button></div></article>`).join('');
+}
+$('filt').onclick=e=>{const b=e.target.closest('button');if(b){place=b.dataset.p;list()}};
+const tiles={};
+async function share(title,url,b){
+ try{if(navigator.share&&matchMedia('(pointer:coarse)').matches)await navigator.share({title,url});
+ else{await navigator.clipboard.writeText(url);const t=b.textContent;if(t!=='Link copied'){b.textContent='Link copied';setTimeout(()=>b.textContent=t,1500)}}}catch{}
+}
+const src=s=>{const q='autoplay=1&mute=1&playsinline=1&enablejsapi=1&rel=0&origin='+encodeURIComponent(location.origin);return s.v?`https://www.youtube.com/embed/${s.v}?${q}`:`https://www.youtube.com/embed/live_stream?channel=${s.c}&${q}`};
+const cmd=(id,f)=>tiles[id]?.querySelector('iframe').contentWindow?.postMessage(JSON.stringify({event:'command',func:f,args:[]}),'https://www.youtube.com');
+function wall(){
+ // tiles are never moved in the DOM: moving an iframe restarts its video
+ st.on=st.on.filter(id=>S.some(s=>s.id===id));if(!st.on.includes(st.main))st.main=st.on[0]||'';if(!st.on.includes(st.aud))st.aud='';
+ for(const id in tiles)if(!st.on.includes(id)){tiles[id].remove();delete tiles[id]}
+ for(const id of st.on)if(!tiles[id]){const s=S.find(x=>x.id===id),d=document.createElement('div');d.className='tile';
+  d.innerHTML=`<iframe title="${esc(s.n)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div><b>${esc(s.n)}</b><button data-a="aud">Sound</button><button data-a="main">Big</button><button data-a="load">Reload</button><button data-a="off" aria-label="Remove ${esc(s.n)}">Remove</button></div>`;
+  d.dataset.id=id;d.querySelector('iframe').src=src(s);tiles[id]=d;$('wall').append(d)}
+ for(const id in tiles){const d=tiles[id];d.classList.toggle('aud',id===st.aud);d.classList.toggle('main',id===st.main);d.querySelector('[data-a=aud]').setAttribute('aria-pressed',id===st.aud)}
+ $('wall').className=st.lay==='focus'?'focus':'';$('wall').style.setProperty('--c',st.lay==='focus'?4:st.lay);
+ $('lay').innerHTML=[['1','One column'],['2','Two across'],['3','Three across'],['4','Four across'],['focus','One big']].map(([k,n])=>`<button data-l="${k}" aria-pressed="${st.lay===k}">${n}</button>`).join('')+'<button data-l="full">Full screen</button><button data-l="mute">Mute all</button><button data-l="share">Share this page</button>';
+ save();list();
+}
+const sound=()=>{for(const id in tiles)cmd(id,id===st.aud?'unMute':'mute')};
+if(WALL){document.body.classList.add('wall');st.aud='';
+ $('lay').onclick=e=>{const k=e.target.dataset.l;if(!k)return;if(k==='share')share(document.title,location.href.split('#')[0],e.target);else if(k==='full')$('wall').requestFullscreen?.().catch(()=>{});else{if(k==='mute')st.aud='';else st.lay=k;wall();sound()}};
+ $('wall').onclick=e=>{const a=e.target.dataset.a;if(!a)return;const id=e.target.closest('.tile').dataset.id;
+  if(a==='aud')st.aud=st.aud===id?'':id;if(a==='main'){st.main=id;st.lay='focus'}if(a==='off')st.on=st.on.filter(x=>x!==id);if(a==='load'){const f=tiles[id].querySelector('iframe');f.src=f.src;if(st.aud===id)st.aud=''}wall();sound()};
+ $('list').onclick=e=>{const sh=S.find(s=>s.id===e.target.dataset.s);if(sh)return share(sh.n,link(sh),e.target);const id=e.target.dataset.id;if(!id)return;st.on=st.on.includes(id)?st.on.filter(x=>x!==id):[...st.on,id];wall()};
+ $('add').onsubmit=e=>{e.preventDefault();const u=$('url').value.trim(),v=u.match(/(?:[?&]v=|youtu\.be\/|\/live\/|\/embed\/|\/shorts\/)([\w-]{11})/)?.[1],c=u.match(/channel\/(UC[\w-]{22})/)?.[1];
+  if(!v&&!c){$('msg').textContent='That link has no video in it. Open the stream and copy its watch link.';return}
+  const id=v||c;if(!S.some(s=>s.id===id)){const s={p:'Added by you',n:'Added stream '+(st.mine.length+1),t:u,v,c,id};S.push(s);st.mine.push(s);if(!places.includes(s.p))places.push(s.p)}
+  if(!st.on.includes(id))st.on.push(id);$('url').value='';$('msg').textContent='Added.';wall()};
+ wall()}else list();
+const end=Date.UTC(2027,0,1,8);
+function tick(){const d=Math.ceil((end-Date.now())/1e3),z=n=>String(n).padStart(2,'0');
+ if(d>0){$('clock').textContent=z(d/3600|0)+':'+z((d%3600)/60|0)+':'+z(d%60);$('next').textContent=d<=1800?'until midnight Pacific. Switch to your midnight stream now.':'until midnight Pacific. KRON4 and KING 5 start at 11:30 PM.'}
+ else{$('clock').textContent='Happy 2027';$('next').textContent='It is midnight or later in Pacific Time.'}}
+tick();setInterval(tick,1000);
+$('fx').innerHTML=[[690,80,74,'#ff7a66'],[900,62,56,'#f7e3a1'],[1070,104,82,'#6fd6c4'],[800,140,38,'#f0f7f3']].map(([x,y,r,c])=>Array.from({length:22},(_,i)=>{const a=i*Math.PI/11,k=i%2?.68:1,X=Math.cos(a),Y=Math.sin(a);return `<path d="M${x+X*r*.25} ${y+Y*r*.25}L${x+X*r*k} ${y+Y*r*k}" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/><circle cx="${x+X*r*k*1.12}" cy="${y+Y*r*k*1.12}" r="2.5" fill="${c}"/>`}).join('')).join('');
+}</script></body></html>

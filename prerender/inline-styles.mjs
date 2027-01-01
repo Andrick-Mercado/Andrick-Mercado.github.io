@@ -11,7 +11,9 @@ const root = path.join(here, 'output/wwwroot');
 
 const list = async (folder, isWanted) => (await fs.readdir(folder, { recursive: true }))
   .filter(isWanted).map((file) => path.join(folder, file));
-const pages = await list(root, (file) => file.endsWith('.html') && !file.startsWith('graphs'));
+// Pages that are not part of the app and bring their own styles.
+const standalone = ['graphs', 'new-year'];
+const pages = await list(root, (file) => file.endsWith('.html') && !standalone.includes(file.split(path.sep)[0]));
 const sources = await list(path.join(here, '../src'), (file) => /\.(razor|cs|js)$/.test(file) && !/(^|[\\/])(bin|obj)[\\/]/.test(file));
 
 const texts = await Promise.all([...pages, ...sources].map((file) => fs.readFile(file, 'utf8')));
