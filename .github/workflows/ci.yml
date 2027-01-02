@@ -75,7 +75,7 @@ jobs:
 
       - name: Prerender Blazor client
         # react-snap, rewritten in Blood. An exact version, because its output is deployed. Dependabot updates it.
-        uses: Andrick-Mercado/react-snap-blood@v0.4.0
+        uses: Andrick-Mercado/react-snap-blood@v0.5.0
         with:
           working-directory: prerender
           # Chrome stable, preinstalled on GitHub's Ubuntu runners.
